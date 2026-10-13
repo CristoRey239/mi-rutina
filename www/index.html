@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Rutina — Calistenia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#140B2B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Rutina">
+<style>
+  :root{
+    --bg:#140B2B;
+    --surface:#1E1440;
+    --surface-2:#2A1D5C;
+    --border:#3E2E78;
+    --accent:#7C5CFF;
+    --accent-text:#FFFFFF;
+    --mint:#2FE6A6;
+    --mint-deep:#122E22;
+    --mint-text:#0B2A1D;
+    --mint-on-dark:#5FF0BE;
+    --coral:#C13FB0;
+    --coral-deep:#391536;
+    --coral-text:#0B2A1D;
+    --coral-on-dark:#E68FDA;
+    --success:#2FE6A6;
+    --text:#F4F1FC;
+    --text-muted:#AA9FD6;
+    --text-faint:#71619F;
+    --danger:#E36B7A;
+    --cat-especifico:#7C5CFF;
+    --cat-fuerza:#C13FB0;
+    --cat-complementario:#2FE6A6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,92,255,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(193,63,176,0.12), transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:Arial, Helvetica, sans-serif;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .wrap{ max-width:620px; margin:0 auto; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 40px; }
+
+  header.top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  header.top h1{ font-size:19px; font-weight:700; margin:0; }
+  header.top h1 span{ color:var(--accent); }
+  .icon-btn{
+    background:none; border:1px solid var(--border); color:var(--text-muted);
+    border-radius:8px; width:34px;height:34px; display:flex;align-items:center;justify-content:center;
+    cursor:pointer; font-size:16px;
+  }
+  .icon-btn:hover{ border-color:var(--accent); color:var(--text); }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:18px; }
+  .tab-btn{
+    flex:1; text-align:center; padding:10px; border-radius:11px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text-muted); font-size:13.5px; font-weight:700; cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+
+  .empty{
+    background:var(--surface); border:1px dashed var(--border); border-radius:14px;
+    padding:32px 22px; text-align:left;
+  }
+  .empty h2{ font-size:16px; margin:0 0 8px; }
+  .empty p{ color:var(--text-muted); font-size:14px; line-height:1.55; margin:0 0 18px; }
+
+  /* Dashboard */
+  .ring-card{
+    background:var(--surface); border-radius:18px; padding:20px; margin-bottom:14px;
+    display:flex; align-items:center; gap:18px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.28); border:1px solid var(--border);
+  }
+  .ring-card .ring{ flex-shrink:0; }
+  .ring-card .info .label{ font-size:12.5px; color:var(--text-muted); margin-bottom:4px; }
+  .ring-card .info .big{ font-size:26px; font-weight:700; }
+  .ring-card .info .sub{ font-size:12.5px; color:var(--text-faint); margin-top:2px; }
+
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .stat-card{ background:var(--surface); border-radius:16px; padding:14px 14px; box-shadow:0 4px 16px rgba(0,0,0,0.22); }
+  .stat-card .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:8px; }
+  .stat-card .value{ font-size:20px; font-weight:700; }
+  .stat-card.mint{ background:var(--mint-deep); }
+  .stat-card.mint .label{ color:var(--mint-on-dark); opacity:0.75; }
+  .stat-card.mint .value{ color:var(--mint-on-dark); }
+  .stat-card.coral{ background:var(--coral-deep); }
+  .stat-card.coral .label{ color:var(--coral-on-dark); opacity:0.75; }
+  .stat-card.coral .value{ color:var(--coral-on-dark); }
+
+  .list-card{ background:var(--surface); border-radius:16px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 16px rgba(0,0,0,0.22); }
+  .list-card .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px; }
+  .cmp-row{ display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .cmp-row:last-child{ border-bottom:none; }
+  .cmp-row .name{ color:var(--text); flex:1; margin-right:8px; }
+  .cmp-row .vals{ color:var(--text-muted); flex-shrink:0; text-align:right; }
+  .cmp-row .vals b{ color:var(--text); }
+
+  .mood-hero{
+    position:relative; border-radius:18px; overflow:hidden; margin-bottom:14px;
+    background:var(--surface); box-shadow:0 8px 28px rgba(0,0,0,0.35);
+  }
+  .mood-hero img{ width:100%; height:300px; object-fit:cover; display:block; }
+  .mood-hero .caption{
+    position:relative; padding:16px 18px 18px;
+    background:linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
+  }
+  .mood-hero .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; }
+  .mood-hero .title{ font-size:18px; font-weight:700; margin-bottom:5px; }
+  .mood-hero .desc{ font-size:13px; color:var(--text-muted); line-height:1.55; }
+
+  /* Day switcher */
+  .day-switcher{
+    display:flex; align-items:center; justify-content:space-between; background:var(--surface);
+    border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.22);
+  }
+  .day-switcher button{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text); width:36px;height:36px;
+    border-radius:9px; font-size:16px; cursor:pointer;
+  }
+  .day-switcher button:disabled{ opacity:0.35; cursor:not-allowed; }
+  .day-switcher .center{ text-align:center; flex:1; }
+  .day-switcher .week{ font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-faint); margin-bottom:2px; }
+  .day-switcher .dayname{ font-size:16.5px; font-weight:700; }
+  .day-switcher .date{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .today-pill{
+    display:inline-block; margin-top:6px; font-size:11px; color:var(--accent-text); background:var(--accent);
+    padding:2px 8px; border-radius:20px; cursor:pointer; border:none; font-weight:700;
+  }
+
+  .warm-box{
+    background:var(--surface); border-left:3px solid var(--mint); border-radius:0 14px 14px 0;
+    padding:14px 16px; margin-bottom:14px;
+  }
+  .warm-box .h{ font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:var(--mint); font-weight:700; margin-bottom:8px; }
+  .warm-box ul{ margin:0; padding-left:18px; }
+  .warm-box li{ font-size:13px; color:var(--text-muted); line-height:1.6; }
+
+  .rest-card{ background:var(--surface); border-radius:14px; padding:36px 20px; text-align:center; color:var(--text-muted); }
+  .rest-card h3{ color:var(--text); margin:0 0 6px; font-size:16px; }
+
+  .progress-bar-card{ background:var(--surface); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  .progress-top{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-muted); margin-bottom:8px; }
+  .progress-top span:first-child{ color:var(--text); font-weight:700; }
+  .progress-track{ height:8px; background:var(--surface-2); border-radius:6px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--accent); border-radius:6px; width:0%; transition:width .3s ease; }
+
+  .coach-btn{
+    display:block; width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    border-radius:12px; padding:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;
+    margin:4px 0 4px;
+  }
+  .coach-btn:hover{ border-color:var(--accent); }
+
+  .rest-btn{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--mint-on-dark);
+    border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;
+    margin-bottom:10px;
+  }
+  .rest-btn:hover{ border-color:var(--mint); }
+
+  .rest-timer-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:var(--surface); border-top:1px solid var(--accent);
+    padding:14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 -4px 18px rgba(0,0,0,0.4);
+  }
+  .rt-label{ font-size:12.5px; color:var(--text-muted); }
+  .rt-time{ font-size:24px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .rt-cancel{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted);
+    border-radius:8px; padding:8px 14px; font-size:12.5px; cursor:pointer; font-family:inherit;
+  }
+
+  .exercise{
+    background:var(--surface); border-radius:14px; padding:16px 16px 14px; margin-bottom:12px;
+    border-left:4px solid var(--cat-complementario);
+    box-shadow:0 4px 16px rgba(0,0,0,0.22);
+    transition:opacity .2s ease;
+  }
+  .exercise[data-cat="especifico"]{ border-left-color:var(--cat-especifico); }
+  .exercise[data-cat="fuerza-base"]{ border-left-color:var(--cat-fuerza); }
+  .exercise[data-cat="complementario"]{ border-left-color:var(--cat-complementario); }
+  .exercise.done{ opacity:0.62; }
+  .cat-legend{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; padding:0 2px; }
+  .cat-legend .item{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); }
+  .cat-legend .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .cat-legend .dot.especifico{ background:var(--cat-especifico); }
+  .cat-legend .dot.fuerza-base{ background:var(--cat-fuerza); }
+  .cat-legend .dot.complementario{ background:var(--cat-complementario); }
+  .exercise-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px; }
+  .exercise-head h3{ font-size:15px; margin:0; font-weight:700; line-height:1.3; }
+  .check-toggle{
+    flex-shrink:0; width:26px;height:26px; border-radius:7px; border:1.5px solid var(--border);
+    background:var(--surface-2); cursor:pointer; display:flex;align-items:center;justify-content:center;
+    color:transparent; font-size:15px; transition:transform .15s ease;
+  }
+  .check-toggle.checked{ background:var(--mint); border-color:var(--mint); color:var(--mint-text); transform:scale(1.05); }
+  .tecnica-line{ font-size:12px; color:var(--text-faint); font-style:italic; margin-bottom:10px; line-height:1.5; }
+  .plan-line{ font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:12px; }
+  .plan-line b{ color:var(--text); font-weight:700; }
+  .plan-line .sep{ color:var(--text-faint); margin:0 6px; }
+
+  .actual-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .series-block{ margin-bottom:10px; }
+  .series-block .series-head{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px; }
+  .serie-row{ display:grid; grid-template-columns:52px 1fr 1fr; gap:8px; align-items:center; margin-bottom:6px; }
+  .serie-row.serie-row-bilateral{ grid-template-columns:52px 1fr 1fr 1fr; }
+  .serie-row .serie-num{ font-size:12.5px; color:var(--text-muted); font-weight:700; }
+  .serie-row input{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:8px 9px; font-size:13.5px; font-family:inherit;
+  }
+  .serie-row input:focus{ outline:none; border-color:var(--accent); }
+  .field label{ display:block; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; }
+  .field input, .field textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;
+  }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:var(--accent); }
+  .field.full{ grid-column:1 / -1; }
+  .field textarea{ resize:vertical; min-height:38px; }
+
+  .save-bar{ position:sticky; bottom:0; background:linear-gradient(180deg, transparent, var(--bg) 30%); padding:16px 0 4px; margin-top:6px; }
+  .save-btn{
+    width:100%; background:var(--accent); color:var(--accent-text); border:none; border-radius:12px;
+    padding:14px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .save-status{ text-align:center; font-size:12.5px; color:var(--text-muted); margin-top:8px; min-height:16px; }
+  .save-status.ok{ color:var(--mint-on-dark); }
+  .save-status.err{ color:var(--danger); }
+
+  .overlay{ position:fixed; inset:0; background:rgba(4,9,16,0.72); display:none; align-items:flex-end; justify-content:center; z-index:40; }
+  .overlay.show{ display:flex; }
+  .sheet{
+    background:var(--surface); width:100%; max-width:620px; border-radius:18px 18px 0 0; padding:22px 18px 28px;
+    max-height:88vh; overflow-y:auto; border:1px solid var(--border); border-bottom:none;
+  }
+  .sheet h2{ font-size:17px; margin:0 0 4px; }
+  .sheet .sub{ font-size:13px; color:var(--text-muted); margin:0 0 18px; line-height:1.5; }
+  .sheet label.block{ display:block; font-size:12px; color:var(--text-muted); margin:14px 0 6px; }
+  .sheet input[type=text], .sheet input[type=date], .sheet textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit;
+  }
+  .sheet textarea{ min-height:110px; font-family:monospace; font-size:12.5px; }
+  .sheet .row-btns{ display:flex; gap:10px; margin-top:18px; }
+  .sheet .row-btns button{
+    flex:1; border-radius:10px; padding:12px; font-size:14px; font-weight:700; cursor:pointer;
+    border:1px solid var(--border); font-family:inherit;
+  }
+  .sheet .primary{ background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+  .sheet .ghost{ background:transparent; color:var(--text-muted); }
+  .sheet .file-btn{
+    display:block; width:100%; text-align:center; background:var(--surface-2); border:1px dashed var(--border);
+    border-radius:10px; padding:14px; color:var(--text-muted); font-size:13.5px; cursor:pointer; margin-top:6px;
+  }
+  .sheet details{ margin-top:16px; border-top:1px solid var(--border); padding-top:12px; }
+  .sheet summary{ cursor:pointer; font-size:12.5px; color:var(--text-faint); }
+  .sheet .help{ font-size:12px; color:var(--text-muted); line-height:1.7; margin-top:10px; }
+  .sheet .help code{ background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:11.5px; }
+  .sheet .help pre{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px;
+    font-size:11px; overflow-x:auto; white-space:pre; line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Mi<span> Rutina</span></h1>
+    <button class="icon-btn" id="btnSettings" title="Configurar">&#9881;</button>
+  </header>
+
+  <div id="emptyState" class="empty" style="display:none;">
+    <h2>Todavía no has cargado una rutina</h2>
+    <p>Sube el archivo JSON de tu programa de entrenamiento para empezar. Si aún no lo tienes, pídeselo a Claude en el chat a partir de tu documento Word o PDF.</p>
+    <button class="save-btn" id="btnOpenSettingsEmpty">Cargar rutina</button>
+  </div>
+
+  <div id="appContent" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabDashboard">Dashboard</button>
+      <button class="tab-btn" id="tabDia">Hoy</button>
+    </div>
+
+    <div id="dashboardView"></div>
+
+    <div id="diaView" style="display:none;">
+      <div class="day-switcher">
+        <button id="btnPrev">‹</button>
+        <div class="center">
+          <div class="week" id="weekLabel">Semana 1</div>
+          <div class="dayname" id="dayLabel">Día 1</div>
+          <div class="date" id="dateLabel">9 sep 2026</div>
+          <button class="today-pill" id="btnToday" style="display:none;">Volver a hoy</button>
+        </div>
+        <button id="btnNext">›</button>
+      </div>
+      <div class="progress-bar-card">
+        <div class="progress-top">
+          <span id="progressPct">0% completado</span>
+          <span id="progressEta">—</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div id="dayBody"></div>
+      <button class="coach-btn" id="btnCoach">🧠 Preguntar a mi entrenador</button>
+      <div class="save-bar" id="saveBar" style="display:none;">
+        <button class="save-btn" id="btnSave">Guardar entrenamiento de hoy</button>
+        <div class="save-status" id="saveStatus"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rest-timer-bar" id="restTimerBar" style="display:none;">
+  <div class="rt-label" id="rtLabel">Descanso</div>
+  <div class="rt-time" id="rtTime">01:30</div>
+  <button class="rt-cancel" id="rtCancel">Cancelar</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h2>Configurar rutina</h2>
+    <p class="sub">Carga el JSON de tu programa y (opcional) la URL de tu Google Sheet para guardar tu progreso.</p>
+
+    <label class="block">Archivo JSON de la rutina</label>
+    <input type="file" id="fileInput" accept="application/json" style="display:none;">
+    <button class="file-btn" id="btnPickFile">Elegir archivo .json</button>
+    <div id="fileName" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+
+    <label class="block">O pega el JSON directamente</label>
+    <textarea id="jsonPaste" placeholder='{"programa": "...", "fechaInicio": "2026-09-09", "semanas": [...] }'></textarea>
+
+    <label class="block">Fecha de inicio (sobrescribe la del JSON, opcional)</label>
+    <input type="date" id="startDateInput">
+
+    <label class="block">URL de Google Apps Script (para guardar en Sheets)</label>
+    <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+
+    <div class="row-btns">
+      <button class="ghost" id="btnCancelSettings">Cancelar</button>
+      <button class="primary" id="btnApplySettings">Guardar</button>
+    </div>
+
+    <details>
+      <summary>Formato del JSON esperado</summary>
+      <div class="help">
+        Pídele a Claude en el chat que convierta tu rutina a este formato:
+        <pre>{
+  "programa": "Nombre",
+  "fechaInicio": "2026-09-09",
+  "semanas": [{
+    "semana": 1,
+    "dias": [{
+      "dia": 1,
+      "nombre": "Empuje / Push",
+      "descanso": false,
+      "calentamiento": ["Movilidad de hombro — 5 min"],
+      "ejercicios": [{
+        "nombre": "Flexiones",
+        "series": 4,
+        "repeticiones": "8-10",
+        "descansoEntreSeries": "90s",
+        "rir": 2,
+        "tecnica": "Bajada 3s, pausa 1s abajo"
+      }]
+    }]
+  }]
+}</pre>
+        <code>calentamiento</code> y <code>tecnica</code> son opcionales.
+      </div>
+    </details>
+
+    <details>
+      <summary>Cómo conectar tu Google Sheet</summary>
+      <div class="help">
+        1. Crea una hoja de cálculo nueva en Google Sheets.<br>
+        2. Ve a <code>Extensiones → Apps Script</code> y pega el código que te dio Claude.<br>
+        3. <code>Implementar → Nueva implementación → Aplicación web</code>.<br>
+        4. "Quién tiene acceso": <code>Cualquier usuario</code>. "Ejecutar como": tu cuenta.<br>
+        5. Copia la URL que termina en <code>/exec</code> y pégala arriba.
+      </div>
+    </details>
+
+    <details>
+      <summary style="color:var(--danger);">Borrar progreso guardado en este celular</summary>
+      <div class="help">
+        Esto borra el checklist, reps y RIR que tienes guardados localmente (no afecta tu Google Sheet). Úsalo solo si quieres empezar de cero.
+        <button class="file-btn" id="btnResetProgress" style="margin-top:10px;border-color:var(--danger);color:var(--danger);">Borrar todo mi progreso local</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+(function(){
+  const LS_ROUTINE = 'calistenia_rutina';
+  const LS_START = 'calistenia_fechaInicio';
+  const LS_SHEETS_URL = 'calistenia_sheetsUrl';
+  const LS_LOGS = 'calistenia_logsLocal';
+
+  let routine = null, flatDays = [], startDate = null, viewIndex = 0, todayIndex = 0, dayState = {};
+  const el = id => document.getElementById(id);
+
+  function parseDate(str){ const [y,m,d] = str.split('-').map(Number); return new Date(y, m-1, d); }
+  function fmtDate(date){ return date.toLocaleDateString('es-CL', {day:'numeric', month:'short', year:'numeric'}); }
+  function isoDate(date){ return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'); }
+  function daysBetween(a,b){
+    const MS = 24*60*60*1000;
+    const a0 = new Date(a.getFullYear(),a.getMonth(),a.getDate());
+    const b0 = new Date(b.getFullYear(),b.getMonth(),b.getDate());
+    return Math.round((b0-a0)/MS);
+  }
+  function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function flattenRoutine(r){
+    const out = [];
+    (r.semanas||[]).forEach(sem=>{
+      (sem.dias||[]).forEach(d=>{
+        out.push({
+          semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
+          descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || []
+        });
+      });
+    });
+    return out;
+  }
+
+  function loadFromStorage(){
+    const raw = localStorage.getItem(LS_ROUTINE);
+    const sd = localStorage.getItem(LS_START);
+    if(raw){
+      try{
+        routine = JSON.parse(raw);
+        flatDays = flattenRoutine(routine);
+        startDate = sd ? parseDate(sd) : (routine.fechaInicio ? parseDate(routine.fechaInicio) : new Date());
+        return true;
+      }catch(e){ return false; }
+    }
+    return false;
+  }
+
+  function computeTodayIndex(){
+    if(!flatDays.length) return 0;
+    const diff = daysBetween(startDate, new Date());
+    return Math.min(Math.max(diff,0), flatDays.length-1);
+  }
+
+  function allLogs(){ try{ return JSON.parse(localStorage.getItem(LS_LOGS)||'{}'); }catch(e){ return {}; } }
+  function loadDayState(idx){ return allLogs()[idx] || {}; }
+  function saveDayState(idx, state){ const logs = allLogs(); logs[idx] = state; localStorage.setItem(LS_LOGS, JSON.stringify(logs)); }
+
+  function serializePorSerie(porSerie){
+    if(!porSerie) return '';
+    return porSerie.map(s=>{
+      if(s.ladoA!==undefined) return `I:${s.ladoA||'-'}/D:${s.ladoB||'-'}`;
+      return s.reps || '—';
+    }).join(', ');
+  }
+  function analyzeRepType(ex){
+    const rp = String(ex.repeticiones||'');
+    const bilateral = /por lado/i.test(rp);
+    const timeBased = /\d\s*s\b/i.test(rp) || /\bmin\b/i.test(rp);
+    return {bilateral, timeBased};
+  }
+  function defaultExState(ex){
+    const n = Number.isInteger(ex.series) ? ex.series : 0;
+    const {bilateral} = analyzeRepType(ex);
+    return {
+      completado: false,
+      descripcion: '',
+      porSerie: n>0 ? Array.from({length:n}, ()=> bilateral ? {ladoA:'', ladoB:'', rir:''} : {reps:'', rir:''}) : null,
+      repsReal: '', rirReal: ''
+    };
+  }
+  function parseTimeToSeconds(str){
+    if(!str || str==='-') return null;
+    const s = String(str).toLowerCase();
+    const minMatch = s.match(/([\d.]+)\s*min/);
+    if(minMatch) return Math.round(parseFloat(minMatch[1])*60);
+    const secMatch = s.match(/([\d.]+)\s*s\b/);
+    if(secMatch) return Math.round(parseFloat(secMatch[1]));
+    return null;
+  }
+  function estimateExerciseSeconds(ex){
+    const restSec = parseTimeToSeconds(ex.descansoEntreSeries) ?? 60;
+    let activeSec = null;
+    const rs = String(ex.repeticiones||'');
+    const timeMatch = rs.match(/(\d+)(?:-(\d+))?\s*s\b/);
+    if(timeMatch){
+      const a = parseInt(timeMatch[1]), b = timeMatch[2]?parseInt(timeMatch[2]):a;
+      activeSec = (a+b)/2;
+    }
+    if(activeSec==null) activeSec = 40;
+    if(Number.isInteger(ex.series) && ex.series>0){
+      return ex.series * (activeSec + restSec);
+    }
+    const minMatch = rs.match(/(\d+)\s*min/);
+    if(minMatch) return parseInt(minMatch[1])*60;
+    return 5*60;
+  }
+  function fmtMinutes(totalSec){
+    const m = Math.round(totalSec/60);
+    if(m<=0) return '0 min';
+    return '~'+m+' min';
+  }
+  function fmtMMSS(totalSec){
+    const m = Math.floor(totalSec/60), s = totalSec%60;
+    return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+
+  function parseRirNumber(rir){
+    if(rir==null) return null;
+    const s = String(rir);
+    const m = s.match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  // ---------- Tabs ----------
+  el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
+  el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
+  function showTab(which){
+    el('tabDashboard').classList.toggle('active', which==='dashboard');
+    el('tabDia').classList.toggle('active', which==='dia');
+    el('dashboardView').style.display = which==='dashboard' ? 'block':'none';
+    el('diaView').style.display = which==='dia' ? 'block':'none';
+    if(which==='dashboard') renderDashboard();
+  }
+
+  // ---------- Mood illustration (original, no copyrighted characters) ----------
+  const MOOD_IMAGES = {
+    intenso: ['assets/intenso-1.jpg', 'assets/intenso-2.jpg', 'assets/intenso-3.jpg'],
+    calma: ['assets/calma-1.jpg', 'assets/calma-2.jpg', 'assets/calma-3.jpg'],
+    pierna: ['assets/pierna-1.jpg', 'assets/pierna-2.jpg']
+  };
+  function moodImg(mode, seedIdx){
+    const arr = MOOD_IMAGES[mode];
+    const pick = arr[Math.abs(seedIdx||0) % arr.length];
+    return `<img src="${pick}" alt="">`;
+  }
+
+  // ---------- Dashboard ----------
+  function weekIndicesFor(idx){
+    const sem = flatDays[idx].semana;
+    const out = [];
+    flatDays.forEach((d,i)=>{ if(d.semana===sem) out.push(i); });
+    return out;
+  }
+
+  function renderDashboard(){
+    todayIndex = computeTodayIndex();
+    const weekIdxs = weekIndicesFor(todayIndex);
+    let seriesPlan=0, seriesDone=0, diasEntrenadosSemana=0, diasPlanSemana=0;
+    weekIdxs.forEach(i=>{
+      const d = flatDays[i];
+      if(d.descanso || !d.ejercicios.length) return;
+      diasPlanSemana++;
+      const st = loadDayState(i);
+      let algunoHecho=false;
+      d.ejercicios.forEach((ex,ei)=>{
+        const s = ex.series || 0;
+        seriesPlan += s;
+        const done = st[ei] && st[ei].completado;
+        if(done){ seriesDone += s; algunoHecho=true; }
+      });
+      if(algunoHecho) diasEntrenadosSemana++;
+    });
+    const pct = seriesPlan>0 ? Math.round((seriesDone/seriesPlan)*100) : 0;
+
+    let diasEntrenadosTotal=0, diasPlanTotal=0;
+    flatDays.forEach((d,i)=>{
+      if(d.descanso || !d.ejercicios.length) return;
+      diasPlanTotal++;
+      const st = loadDayState(i);
+      const algunoHecho = d.ejercicios.some((ex,ei)=> st[ei] && st[ei].completado);
+      if(algunoHecho) diasEntrenadosTotal++;
+    });
+
+    const today = flatDays[todayIndex];
+    const todaySt = loadDayState(todayIndex);
+    let repsRows = '', rirRows = '', avgRirVals = [];
+    if(!today.descanso && today.ejercicios.length){
+      today.ejercicios.forEach((ex,ei)=>{
+        const st = todaySt[ei] || {};
+        const repsRealStr = st.porSerie ? serializePorSerie(st.porSerie) : (st.repsReal||'—');
+        repsRows += `<div class="cmp-row"><span class="name">${escapeHtml(ex.nombre)}</span><span class="vals"><b>${escapeHtml(repsRealStr)}</b> / plan ${escapeHtml(String(ex.repeticiones??'—'))}</span></div>`;
+        rirRows += `<div class="cmp-row"><span class="name">${escapeHtml(ex.nombre)}</span><span class="vals">RIR objetivo <b>${ex.rir??'—'}</b></span></div>`;
+        const rn = parseRirNumber(ex.rir);
+        if(rn!=null) avgRirVals.push(rn);
+      });
+    }
+    const avgRir = avgRirVals.length ? (avgRirVals.reduce((a,b)=>a+b,0)/avgRirVals.length) : null;
+    const esDiaDescanso = today.descanso || !today.ejercicios.length;
+    const esPierna = today.tipo === 'pierna-core';
+    const mode = esPierna ? 'pierna' : ((avgRir!=null && avgRir<=2) ? 'intenso' : 'calma');
+    const moodTitle = esPierna ? 'Día de pierna + core' : (mode==='intenso' ? 'Modo intenso' : 'Modo enfoque / recuperación');
+    const moodDesc = esPierna
+      ? 'Trabajo de tren inferior y core complementario. No se registra en la Google Sheet.'
+      : (mode==='intenso'
+        ? 'RIR bajo hoy: quedan pocas repeticiones en reserva. Prioriza técnica y descansos completos.'
+        : 'RIR más alto hoy: es un día de trabajo técnico o de recuperación activa.');
+
+    const R = 40, C = 2*Math.PI*R;
+    const dash = C * (pct/100);
+
+    const heroHtml = esDiaDescanso
+      ? `<div class="rest-card" style="margin-bottom:14px;"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento de parque hoy. Aprovecha para recuperar.</p></div>`
+      : `<div class="mood-hero">
+        ${moodImg(mode, todayIndex)}
+        <div class="caption">
+          <div class="label">${today.nombre}</div>
+          <div class="title">${moodTitle}</div>
+          <div class="desc">${moodDesc}</div>
+        </div>
+      </div>`;
+
+    el('dashboardView').innerHTML = `
+      ${heroHtml}
+
+      <div class="ring-card">
+        <svg class="ring" width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="${R}" stroke="var(--surface-2)" stroke-width="10" fill="none"/>
+          <circle cx="48" cy="48" r="${R}" stroke="var(--accent)" stroke-width="10" fill="none"
+            stroke-dasharray="${dash} ${C}" stroke-linecap="round" transform="rotate(-90 48 48)"/>
+          <text x="48" y="53" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${pct}%</text>
+        </svg>
+        <div class="info">
+          <div class="label">Series completadas — semana ${today.semana}</div>
+          <div class="big">${seriesDone} / ${seriesPlan}</div>
+          <div class="sub">${diasEntrenadosSemana} de ${diasPlanSemana} días entrenados esta semana</div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card mint">
+          <div class="label">Días entrenados (total)</div>
+          <div class="value">${diasEntrenadosTotal}/${diasPlanTotal}</div>
+        </div>
+        <div class="stat-card coral">
+          <div class="label">Cumplimiento semanal</div>
+          <div class="value">${pct}%</div>
+        </div>
+      </div>
+
+      ${repsRows ? `<div class="list-card"><div class="label">Reps hoy — real vs plan</div>${repsRows}</div>` : ''}
+      ${rirRows ? `<div class="list-card"><div class="label">Intensidad a aplicar hoy (RIR)</div>${rirRows}</div>` : ''}
+    `;
+  }
+
+  // ---------- Day view ----------
+  function renderDay(){
+    if(!routine || !flatDays.length){
+      el('emptyState').style.display='block';
+      el('appContent').style.display='none';
+      return;
+    }
+    el('emptyState').style.display='none';
+    el('appContent').style.display='block';
+
+    todayIndex = computeTodayIndex();
+    viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
+
+    const d = flatDays[viewIndex];
+    const viewDate = new Date(startDate);
+    viewDate.setDate(viewDate.getDate()+viewIndex);
+
+    el('weekLabel').textContent = 'Semana '+d.semana;
+    el('dayLabel').textContent = d.nombre;
+    el('dateLabel').textContent = fmtDate(viewDate);
+    el('btnToday').style.display = (viewIndex!==todayIndex) ? 'inline-block':'none';
+    el('btnPrev').disabled = viewIndex<=0;
+    el('btnNext').disabled = viewIndex>=flatDays.length-1;
+
+    dayState = loadDayState(viewIndex);
+    const body = el('dayBody');
+    body.innerHTML='';
+
+    if(d.descanso || !d.ejercicios.length){
+      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>`;
+      el('saveBar').style.display='none';
+      el('btnCoach').style.display='none';
+      document.querySelector('.progress-bar-card').style.display='none';
+      return;
+    }
+    document.querySelector('.progress-bar-card').style.display='block';
+    el('btnCoach').style.display='block';
+
+    if(d.sinRegistro){
+      body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
+    }
+
+    if(d.calentamiento && d.calentamiento.length){
+      const items = d.calentamiento.map(w=>`<li>${escapeHtml(w)}</li>`).join('');
+      body.innerHTML += `<div class="warm-box"><div class="h">Calentamiento</div><ul>${items}</ul></div>`;
+    }
+
+    body.innerHTML += `<div class="cat-legend">
+      <div class="item"><span class="dot especifico"></span>Específico</div>
+      <div class="item"><span class="dot fuerza-base"></span>Fuerza base</div>
+      <div class="item"><span class="dot complementario"></span>Complementario</div>
+    </div>`;
+
+    d.ejercicios.forEach((ex, i)=>{
+      const st = dayState[i] || defaultExState(ex);
+      const card = document.createElement('div');
+      card.className = 'exercise' + (st.completado ? ' done':'');
+      card.setAttribute('data-cat', ex.categoria || 'complementario');
+
+      let recordHtml;
+      const {bilateral, timeBased} = analyzeRepType(ex);
+      if(st.porSerie){
+        if(bilateral){
+          const rows = st.porSerie.map((s,si)=>`
+            <div class="serie-row serie-row-bilateral">
+              <div class="serie-num">Serie ${si+1}</div>
+              <input type="text" data-field="porSerieLadoA" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoA)}" placeholder="Izq (s)">
+              <input type="text" data-field="porSerieLadoB" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoB)}" placeholder="Der (s)">
+              <input type="text" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">
+            </div>`).join('');
+          recordHtml = `<div class="series-block"><div class="series-head">Tiempo por lado · RIR por serie</div>${rows}</div>`;
+        } else {
+          const repLabel = timeBased ? 'tiempo' : 'reps';
+          const rows = st.porSerie.map((s,si)=>`
+            <div class="serie-row">
+              <div class="serie-num">Serie ${si+1}</div>
+              <input type="text" inputmode="${timeBased?'text':'numeric'}" data-field="porSerieReps" data-i="${i}" data-s="${si}" value="${escapeHtml(s.reps)}" placeholder="${repLabel}">
+              <input type="text" inputmode="numeric" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">
+            </div>`).join('');
+          recordHtml = `<div class="series-block"><div class="series-head">${timeBased?'Tiempo':'Reps'} · RIR por serie</div>${rows}</div>`;
+        }
+      } else {
+        recordHtml = `<div class="actual-grid">
+          <div class="field"><label>${timeBased?'Tiempo real':'Reps reales'}</label>
+            <input type="text" data-field="repsReal" data-i="${i}" value="${escapeHtml(st.repsReal)}" placeholder="ej: 10,9,8"></div>
+          <div class="field"><label>RIR real</label>
+            <input type="text" inputmode="numeric" data-field="rirReal" data-i="${i}" value="${escapeHtml(st.rirReal)}" placeholder="ej: 1"></div>
+        </div>`;
+      }
+
+      const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
+      const restBtnHtml = restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : '';
+
+      card.innerHTML = `
+        <div class="exercise-head">
+          <h3>${escapeHtml(ex.nombre)}</h3>
+          <button class="check-toggle ${st.completado?'checked':''}" data-i="${i}">&#10003;</button>
+        </div>
+        ${ex.tecnica ? `<div class="tecnica-line">${escapeHtml(ex.tecnica)}</div>` : ''}
+        <div class="plan-line">
+          <b>${ex.series ?? '—'}</b> series<span class="sep">·</span>
+          <b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps<span class="sep">·</span>
+          <b>${escapeHtml(String(ex.descansoEntreSeries ?? '—'))}</b> descanso<span class="sep">·</span>
+          RIR <b>${ex.rir ?? '—'}</b>
+        </div>
+        ${restBtnHtml}
+        ${recordHtml}
+        <div class="actual-grid" style="margin-top:2px;">
+          <div class="field full"><label>Notas del ejercicio</label>
+            <textarea data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor, etc.">${escapeHtml(st.descripcion)}</textarea></div>
+        </div>
+      `;
+      body.appendChild(card);
+    });
+
+    el('saveBar').style.display='block';
+    el('saveStatus').textContent='';
+    el('saveStatus').className='save-status';
+
+    updateProgressBar(d);
+
+    body.querySelectorAll('.rest-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        startRestTimer(parseInt(btn.dataset.rest), btn.dataset.label);
+      });
+    });
+
+    body.querySelectorAll('.check-toggle').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = btn.dataset.i;
+        const ex = d.ejercicios[i];
+        dayState[i] = dayState[i] || defaultExState(ex);
+        dayState[i].completado = !dayState[i].completado;
+        saveDayState(viewIndex, dayState);
+        renderDay();
+      });
+    });
+    body.querySelectorAll('[data-field="porSerieReps"], [data-field="porSerieRir"], [data-field="porSerieLadoA"], [data-field="porSerieLadoB"]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const i = inp.dataset.i, s = inp.dataset.s, f = inp.dataset.field;
+        const ex = d.ejercicios[i];
+        dayState[i] = dayState[i] || defaultExState(ex);
+        if(!dayState[i].porSerie) dayState[i].porSerie = defaultExState(ex).porSerie;
+        const key = f==='porSerieReps' ? 'reps' : f==='porSerieRir' ? 'rir' : f==='porSerieLadoA' ? 'ladoA' : 'ladoB';
+        dayState[i].porSerie[s][key] = inp.value;
+        saveDayState(viewIndex, dayState);
+      });
+    });
+    body.querySelectorAll('[data-field="repsReal"], [data-field="rirReal"], [data-field="descripcion"]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const i = inp.dataset.i, f = inp.dataset.field;
+        const ex = d.ejercicios[i];
+        dayState[i] = dayState[i] || defaultExState(ex);
+        dayState[i][f] = inp.value;
+        saveDayState(viewIndex, dayState);
+      });
+    });
+  }
+
+  function updateProgressBar(d){
+    const total = d.ejercicios.length;
+    let done = 0, remainingSec = 0;
+    d.ejercicios.forEach((ex,i)=>{
+      const st = dayState[i];
+      if(st && st.completado){ done++; }
+      else { remainingSec += estimateExerciseSeconds(ex); }
+    });
+    const pct = total>0 ? Math.round((done/total)*100) : 0;
+    el('progressFill').style.width = pct+'%';
+    el('progressPct').textContent = pct+'% completado ('+done+'/'+total+')';
+    el('progressEta').textContent = pct>=100 ? '¡Listo! 🎉' : fmtMinutes(remainingSec)+' restantes (aprox.)';
+  }
+
+  // ---------- Rest timer (modo manos libres) ----------
+  let restInterval = null, restEndsAt = null, audioCtx = null;
+  function ensureAudioCtx(){
+    if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playAlarm(){
+    try{
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
+      [0, 0.4, 0.8, 1.3, 1.7, 2.1].forEach((t, idx)=>{
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square';
+        o.frequency.value = idx%2===0 ? 1000 : 1300;
+        g.gain.value = 0.0001;
+        g.gain.exponentialRampToValueAtTime(0.28, now+t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now+t+0.26);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now+t); o.stop(now+t+0.3);
+      });
+    }catch(e){}
+    if(navigator.vibrate) navigator.vibrate([300,150,300,150,300,150,500]);
+  }
+
+  // ---------- Notificación nativa de fin de descanso (solo en la app Android) ----------
+  // Se programa para la hora exacta de término, así llega aunque la app esté en
+  // segundo plano o con la pantalla apagada (ahí el setInterval queda pausado).
+  const REST_NOTIF_ID = 1001;
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const LocalNotif = isNative ? window.Capacitor.Plugins.LocalNotifications : null;
+  let notifReady = null;
+  function setupNotifications(){
+    if(!LocalNotif) return Promise.resolve(false);
+    if(!notifReady){
+      notifReady = (async ()=>{
+        try{
+          let perm = await LocalNotif.checkPermissions();
+          if(perm.display !== 'granted') perm = await LocalNotif.requestPermissions();
+          if(perm.display !== 'granted') return false;
+          await LocalNotif.createChannel({
+            id:'descanso', name:'Fin del descanso',
+            description:'Aviso cuando termina el temporizador de descanso',
+            importance:5, visibility:1, vibration:true
+          });
+          return true;
+        }catch(e){ notifReady = null; return false; }
+      })();
+    }
+    return notifReady;
+  }
+  async function scheduleRestNotification(endsAt, label){
+    if(!(await setupNotifications())) return;
+    try{
+      await LocalNotif.cancel({notifications:[{id:REST_NOTIF_ID}]});
+      await LocalNotif.schedule({notifications:[{
+        id: REST_NOTIF_ID,
+        title: '¡Descanso terminado! 💪',
+        body: 'A la siguiente serie: '+label,
+        channelId: 'descanso',
+        schedule: { at: new Date(endsAt), allowWhileIdle: true }
+      }]});
+    }catch(e){}
+  }
+  function cancelRestNotification(){
+    if(LocalNotif) LocalNotif.cancel({notifications:[{id:REST_NOTIF_ID}]}).catch(()=>{});
+  }
+  setupNotifications(); // pide el permiso al abrir la app, no a mitad de un descanso
+
+  function startRestTimer(seconds, label){
+    if(restInterval) clearInterval(restInterval);
+    ensureAudioCtx(); // desbloquea audio mientras hay gesto del usuario (el click)
+    restEndsAt = Date.now() + seconds*1000;
+    scheduleRestNotification(restEndsAt, label);
+    el('rtLabel').textContent = 'Descanso — '+label;
+    el('rtCancel').textContent = 'Cancelar';
+    el('restTimerBar').style.display = 'flex';
+    tickRestTimer();
+    restInterval = setInterval(tickRestTimer, 250);
+  }
+  function tickRestTimer(){
+    const remaining = Math.round((restEndsAt - Date.now())/1000);
+    if(remaining <= 0){
+      el('rtTime').textContent = '00:00';
+      el('rtLabel').textContent = '¡Descanso terminado! 💪';
+      el('rtCancel').textContent = 'Listo, continuar';
+      clearInterval(restInterval); restInterval = null;
+      playAlarm();
+      return;
+    }
+    el('rtTime').textContent = fmtMMSS(remaining);
+  }
+  el('rtCancel').addEventListener('click', ()=>{
+    if(restInterval) clearInterval(restInterval);
+    restInterval = null;
+    cancelRestNotification();
+    el('restTimerBar').style.display = 'none';
+  });
+
+  // ---------- Botón entrenador ----------
+  const COACH_PROJECT_URL = 'https://claude.ai/project/01a08ba7-4090-72d3-9cf1-b9baaf130149';
+  el('btnCoach').addEventListener('click', async ()=>{
+    const d = flatDays[viewIndex];
+    let resumen = `Estoy en la Semana ${d.semana}, ${d.nombre} de mi programa de calistenia (macrociclo ATR).\nEjercicios de hoy:\n`;
+    d.ejercicios.forEach(ex=>{
+      resumen += `- ${ex.nombre}: ${ex.series ?? '—'} series x ${ex.repeticiones ?? '—'}, descanso ${ex.descansoEntreSeries ?? '—'}, RIR ${ex.rir ?? '—'}`;
+      if(ex.tecnica) resumen += ` — Técnica: ${ex.tecnica}`;
+      resumen += '\n';
+    });
+    resumen += '\nMi pregunta: ';
+    try{
+      await navigator.clipboard.writeText(resumen);
+      el('btnCoach').textContent = '✓ Copiado — pega en el chat';
+    }catch(e){
+      el('btnCoach').textContent = 'No se pudo copiar, ábrelo igual';
+    }
+    window.open(COACH_PROJECT_URL, '_blank');
+    setTimeout(()=>{ el('btnCoach').textContent = '🧠 Preguntar a mi entrenador'; }, 3000);
+  });
+
+  el('btnPrev').addEventListener('click', ()=>{ viewIndex--; renderDay(); });
+  el('btnNext').addEventListener('click', ()=>{ viewIndex++; renderDay(); });
+  el('btnToday').addEventListener('click', ()=>{ viewIndex = todayIndex; renderDay(); });
+
+  function openSettings(){
+    el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
+    el('startDateInput').value = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
+    el('overlay').classList.add('show');
+  }
+  function closeSettings(){ el('overlay').classList.remove('show'); }
+  el('btnSettings').addEventListener('click', openSettings);
+  el('btnOpenSettingsEmpty').addEventListener('click', openSettings);
+  el('btnCancelSettings').addEventListener('click', closeSettings);
+  el('btnResetProgress').addEventListener('click', ()=>{
+    if(confirm('¿Seguro que quieres borrar todo tu progreso guardado en este celular? Esto no se puede deshacer (tu Google Sheet no se ve afectado).')){
+      localStorage.removeItem(LS_LOGS);
+      closeSettings();
+      renderDay();
+      if(routine) renderDashboard();
+    }
+  });
+  el('btnPickFile').addEventListener('click', ()=> el('fileInput').click());
+  el('fileInput').addEventListener('change', (e)=>{
+    const f = e.target.files[0]; if(!f) return;
+    el('fileName').textContent = f.name;
+    const reader = new FileReader();
+    reader.onload = ()=>{ el('jsonPaste').value = reader.result; };
+    reader.readAsText(f);
+  });
+
+  el('btnApplySettings').addEventListener('click', ()=>{
+    const txt = el('jsonPaste').value.trim();
+    if(txt){
+      try{
+        const parsed = JSON.parse(txt);
+        localStorage.setItem(LS_ROUTINE, JSON.stringify(parsed));
+      }catch(e){ alert('El JSON no es válido. Revisa el formato e intenta de nuevo.'); return; }
+    }
+    const sd = el('startDateInput').value;
+    if(sd) localStorage.setItem(LS_START, sd);
+    const su = el('sheetsUrlInput').value.trim();
+    if(su) localStorage.setItem(LS_SHEETS_URL, su); else localStorage.removeItem(LS_SHEETS_URL);
+    loadFromStorage();
+    viewIndex = computeTodayIndex();
+    closeSettings();
+    renderDay();
+    showTab('dashboard');
+  });
+
+  el('btnSave').addEventListener('click', async ()=>{
+    const url = localStorage.getItem(LS_SHEETS_URL);
+    const statusEl = el('saveStatus');
+    const d = flatDays[viewIndex];
+    const viewDate = new Date(startDate); viewDate.setDate(viewDate.getDate()+viewIndex);
+
+    if(d.sinRegistro){
+      statusEl.textContent = 'Guardado solo en el celular (este entrenamiento no se registra en Sheets).';
+      statusEl.className = 'save-status';
+      return;
+    }
+
+    const payload = {
+      fecha: isoDate(viewDate), semana: d.semana, dia: d.dia, nombreDia: d.nombre,
+      ejercicios: d.ejercicios.map((ex,i)=>{
+        const st = dayState[i] || {};
+        let repsReal, rirReal;
+        if(st.porSerie){
+          repsReal = serializePorSerie(st.porSerie);
+          rirReal = st.porSerie.map(s=>s.rir||'-').join(',');
+        } else {
+          repsReal = st.repsReal||''; rirReal = st.rirReal||'';
+        }
+        return { nombre: ex.nombre, seriesPlan: ex.series, repsPlan: ex.repeticiones, descansoPlan: ex.descansoEntreSeries,
+          rirPlan: ex.rir, completado: !!st.completado, repsReal, rirReal, descripcion: st.descripcion||'' };
+      })
+    };
+    if(!url){ statusEl.textContent = 'Guardado localmente. Conecta tu Google Sheet en ⚙ para sincronizar.'; statusEl.className='save-status'; return; }
+    statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
+    try{
+      await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
+      statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓'; statusEl.className='save-status ok';
+    }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en ⚙.'; statusEl.className='save-status err'; }
+  });
+
+  loadFromStorage();
+  if(routine) viewIndex = computeTodayIndex();
+  renderDay();
+  if(routine) renderDashboard();
+})();
+</script>
+
+</body>
+</html>
