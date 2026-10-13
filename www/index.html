@@ -387,6 +387,34 @@
   .test-row .n{ color:var(--text); flex:1; min-width:0; }
   .test-row .v{ color:var(--text-muted); text-align:right; flex-shrink:0; }
   .test-row .v b{ color:var(--text); }
+  .ex-band-plan{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); margin-top:6px; }
+  .ex-band-plan b{ color:var(--text); }
+  .band-dot{ width:12px; height:12px; border-radius:50%; flex-shrink:0; display:inline-block; border:1.5px solid rgba(255,255,255,0.35); }
+  .band-dot.libre{ background:transparent; border-style:dashed; }
+  .band-box{ background:var(--surface-2); border-radius:10px; padding:10px 12px; margin:2px 0 12px; }
+  .band-box .lbl{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; font-weight:700; margin-bottom:8px; }
+  .band-opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .band-opt{
+    display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 12px; border-radius:10px;
+    background:var(--surface); border:1.5px solid var(--border); color:var(--text-muted); font-size:13.5px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .band-opt small{ font-size:11px; font-weight:400; color:var(--text-faint); }
+  .band-opt.on{ border-color:var(--mint); background:var(--mint-deep); color:var(--mint-on-dark); }
+  .band-opt.on small{ color:var(--mint-on-dark); opacity:.8; }
+  .band-diff{ margin-top:8px; font-size:12.5px; color:#E6B450; }
+  .band-warn{ margin-top:8px; font-size:12.5px; color:var(--danger); font-weight:700; }
+  .rpe-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin:4px 0 12px; }
+  .rpe-h{ font-size:15px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; }
+  .rpe-val{ font-size:12.5px; background:var(--accent); color:#fff; border-radius:20px; padding:2px 9px; }
+  .rpe-sub{ font-size:12.5px; color:var(--text-muted); line-height:1.5; margin:4px 0 10px; }
+  .rpe-opts{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+  .rpe-opt{ min-height:46px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .rpe-opt.on.n1{ background:#1F7A55; border-color:#2FE6A6; }
+  .rpe-opt.on.n2{ background:#2C6E8F; border-color:#5FB8E6; }
+  .rpe-opt.on.n3{ background:#8A6A1F; border-color:#E6B450; }
+  .rpe-opt.on.n4{ background:#8F3A2C; border-color:#E6785F; }
+  .rpe-opt.on.n5{ background:#7A1F3D; border-color:#E36B7A; }
+  .rpe-scale{ font-size:11.5px; color:var(--text-faint); margin-top:10px; line-height:1.5; }
   .ex-extra.cortes{ border-left:3px solid var(--danger); border-radius:0 10px 10px 0; }
   .prog-steps{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   .prog-step{ font-size:12.5px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:4px 8px; line-height:1.4; }
@@ -922,6 +950,91 @@
     return `<div class="prog-steps">${pasos.map(p=>`<span class="prog-step${re.test(p) ? ' now' : ''}">${md(p)}</span>`).join('<span class="prog-arrow">→</span>')}</div>`;
   }
 
+  // ---------- Bandas elásticas ----------
+  const BANDA_COLORES = {azul:'#3B82F6', verde:'#22C55E', negra:'#111111', roja:'#EF4444', amarilla:'#EAB308', morada:'#A855F7', naranja:'#F97316', gris:'#9CA3AF', rosada:'#EC4899'};
+  function bandasCatalogo(){
+    const m = manual();
+    return m ? arr(m.bandas).filter(b=>isObj(b) && typeof b.id==='string') : [];
+  }
+  function bandaLabel(id){
+    if(id==='libre') return 'Libre';
+    const b = bandasCatalogo().find(x=>x.id===id);
+    return b ? txt(b.nombre || b.id) + (b.resistencia ? ' · '+txt(b.resistencia) : '') : id;
+  }
+  function bandDot(id){
+    if(id==='libre') return '<span class="band-dot libre"></span>';
+    const b = bandasCatalogo().find(x=>x.id===id);
+    const color = BANDA_COLORES[sinTildes(id)] || (b && BANDA_COLORES[sinTildes(txt(b.nombre))]) || 'var(--text-faint)';
+    return `<span class="band-dot" style="background:${color}"></span>`;
+  }
+  // Valor guardado: ids separados por "+", o "libre". Marcar Libre desmarca las demás.
+  function toggleBanda(actual, id, combinar){
+    let sel = actual ? String(actual).split('+') : [];
+    if(id==='libre') sel = sel.includes('libre') ? [] : ['libre'];
+    else {
+      sel = sel.filter(x=>x!=='libre');
+      if(sel.includes(id)) sel = sel.filter(x=>x!==id);
+      else sel = combinar ? sel.concat(id) : [id];
+    }
+    const orden = bandasCatalogo().map(b=>b.id);
+    sel.sort((a,b)=>orden.indexOf(a)-orden.indexOf(b));
+    return sel.join('+');
+  }
+  function tieneRegistro(st){
+    if(!st) return false;
+    if(st.porSerie) return st.porSerie.some(s=>[s.reps, s.ladoA, s.ladoB].some(v=>v!=null && String(v).trim()!==''));
+    return !!(st.repsReal && String(st.repsReal).trim());
+  }
+  function bandBoxInner(ex, st){
+    const combinar = ex.banda.permiteCombinar===true;
+    const sel = st && st.banda ? String(st.banda).split('+') : [];
+    const opciones = bandasCatalogo().map(b=>b.id).concat('libre');
+    const botones = opciones.map(id=>{
+      const b = bandasCatalogo().find(x=>x.id===id);
+      const nombre = id==='libre' ? 'Libre' : txt(b.nombre || b.id);
+      return `<button type="button" class="band-opt${sel.includes(id)?' on':''}" data-band="${escapeHtml(id)}" aria-pressed="${sel.includes(id)}">${bandDot(id)}${escapeHtml(nombre)}${b && b.resistencia ? `<small>${escapeHtml(txt(b.resistencia))}</small>` : ''}</button>`;
+    }).join('');
+    let aviso = '';
+    const sugerida = typeof ex.banda.sugerida==='string' ? ex.banda.sugerida : null;
+    if(sel.length && sugerida && st.banda!==sugerida) aviso = `<div class="band-diff">Distinta a la del plan (${escapeHtml(bandaLabel(sugerida))})</div>`;
+    else if(!sel.length && st && (st.completado || tieneRegistro(st))) aviso = `<div class="band-warn">¿Qué banda usaste?</div>`;
+    return `<div class="lbl">🎗️ Banda usada${combinar ? ' · puedes combinar' : ''}</div><div class="band-opts">${botones}</div>${aviso}`;
+  }
+
+  // ---------- RPE de la sesión ----------
+  function rpeActivo(){ const m = manual(); return !!(m && isObj(m.registro) && m.registro.rpeSesion===true); }
+  function rpeCardInner(valor){
+    const nivel = v => v<=3 ? 'n1' : v<=5 ? 'n2' : v<=7 ? 'n3' : v<=9 ? 'n4' : 'n5';
+    const botones = Array.from({length:10}, (_,k)=>k+1).map(v=>`<button type="button" class="rpe-opt ${nivel(v)}${valor===v?' on':''}" data-v="${v}" aria-pressed="${valor===v}">${v}</button>`).join('');
+    return `<div class="rpe-h">💢 RPE de la sesión${valor ? ` <span class="rpe-val">${valor}/10</span>` : ''}</div>
+      <div class="rpe-sub">¿Qué tan dura fue la sesión completa? Regístralo al terminar, idealmente 10-30 min después del último ejercicio.</div>
+      <div class="rpe-opts">${botones}</div>
+      <div class="rpe-scale">1-3 muy fácil · 4-5 moderada · 6-7 exigente · 8-9 muy dura · 10 máxima</div>`;
+  }
+
+  // Clics de bandas y RPE: un solo listener delegado (el contenido del día se redibuja seguido).
+  el('dayBody').addEventListener('click', e=>{
+    const d = flatDays[viewIndex];
+    if(!d) return;
+    const bandBtn = e.target.closest('.band-opt');
+    if(bandBtn){
+      const box = bandBtn.closest('.band-box'), i = box.dataset.i, ex = d.ejercicios[i];
+      dayState[i] = dayState[i] || defaultExState(ex);
+      const v = toggleBanda(dayState[i].banda, bandBtn.dataset.band, ex.banda.permiteCombinar===true);
+      if(v) dayState[i].banda = v; else delete dayState[i].banda;
+      saveDayState(viewIndex, dayState);
+      box.innerHTML = bandBoxInner(ex, dayState[i]);
+      return;
+    }
+    const rpeBtn = e.target.closest('.rpe-opt');
+    if(rpeBtn){
+      const v = Number(rpeBtn.dataset.v);
+      if(dayState.rpeSesion===v) delete dayState.rpeSesion; else dayState.rpeSesion = v;
+      saveDayState(viewIndex, dayState);
+      rpeBtn.closest('.rpe-card').innerHTML = rpeCardInner(dayState.rpeSesion);
+    }
+  });
+
   // ---------- Tests: máximos de referencia ----------
   // Se guardan aparte de los registros (sobreviven al cambio de plan), por test, etiqueta y fecha:
   // corregir un número el mismo día lo reemplaza; repetir el test otro día conserva el mejor.
@@ -1277,6 +1390,7 @@
           <div class="ex-sum-main">
             <h3>${escapeHtml(ex.nombre)}</h3>
             ${desc ? `<div class="ex-desc">${escapeHtml(desc)}</div>` : ''}
+            ${isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? `<div class="ex-band-plan">${bandDot(ex.banda.sugerida)}Banda del plan: <b>${escapeHtml(bandaLabel(ex.banda.sugerida))}</b></div>` : ''}
             <div class="ex-chips">
               ${testChip}
               <span class="ex-chip"><b>${ex.series ?? '—'}</b> series</span>
@@ -1299,6 +1413,7 @@
             ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
             ${restBtnHtml}
             ${recordHtml}
+            ${isObj(ex.banda) && ex.banda.registrar===true ? `<div class="band-box" data-i="${i}">${bandBoxInner(ex, st)}</div>` : ''}
             <div class="actual-grid" style="margin-top:2px;">
               <div class="field full"><label>Cómo lo realicé</label>
                 <textarea data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor, etc.">${escapeHtml(st.descripcion)}</textarea></div>
@@ -1309,6 +1424,13 @@
       `;
       (grupo || body).appendChild(card);
     });
+
+    if(rpeActivo()){
+      const rpe = document.createElement('div');
+      rpe.className = 'rpe-card';
+      rpe.innerHTML = rpeCardInner(dayState.rpeSesion);
+      body.appendChild(rpe);
+    }
 
     el('saveBar').style.display='block';
     el('saveStatus').textContent='';
@@ -1342,6 +1464,8 @@
         card.classList.toggle('done', done);
         card.querySelector('.ex-status').setAttribute('aria-label', done ? 'Completado' : 'Pendiente');
         btn.innerHTML = done ? '&#10003; Completado' : 'Marcar como completado';
+        const bandBox = card.querySelector('.band-box');
+        if(bandBox) bandBox.innerHTML = bandBoxInner(ex, dayState[i]);
         updateProgressBar(d);
       });
     });
@@ -1577,6 +1701,7 @@
     str:  {test: v=>typeof v==='string', desc:'texto'},
     int:  {test: v=>Number.isInteger(v), desc:'un número entero'},
     num:  {test: v=>typeof v==='number' && isFinite(v), desc:'un número'},
+    bool: {test: v=>typeof v==='boolean', desc:'true o false (sin comillas)'},
     date: {test: v=>isValidIsoDate(v), desc:'una fecha "AAAA-MM-DD"'},
     time: {test: v=>typeof v==='string' && (v.trim()==='-' || parseTimeToSeconds(v)!=null), desc:'un tiempo con unidad ("90s", "2 min")'},
     enum: (...o)=>({test: v=>o.includes(v), desc:'uno de: '+o.map(x=>'"'+x+'"').join(', ')}),
@@ -1627,8 +1752,12 @@
     progresion:S.str,
     test:S.obj({id:S.str, etiqueta:S.str, unidad:S.enum('reps','s','intentos')}, ['id','etiqueta']),
     metronomo:S.obj({bpm:S.num, subida:S.int, bajada:S.int, porcentaje:S.num, testRef:S.str, etiquetaRef:S.str}, ['bpm']),
-    cortes:strList
+    cortes:strList,
+    banda:S.obj({registrar:S.bool, permiteCombinar:S.bool, sugerida:S.str})
   });
+  // Catálogo de bandas y datos extra de registro (no son secciones visibles del manual).
+  const BANDAS_SHAPE = S.list(S.obj({id:S.str, nombre:S.str, resistencia:S.str}, ['id']));
+  const REGISTRO_SHAPE = S.obj({rpeSesion:S.bool});
 
   function validateExtension(r, warnings){
     const semanasPlan = new Set(r.semanas.map(s=>s.semana));
@@ -1647,6 +1776,8 @@
           else checkShape(v, shape, path, warnings);
         }
         const m = r.manual;
+        checkShape(m.bandas, BANDAS_SHAPE, 'Manual › bandas', warnings);
+        checkShape(m.registro, REGISTRO_SHAPE, 'Manual › registro', warnings);
         if(m.macrociclo && Array.isArray(m.macrociclo.fases)) m.macrociclo.fases.forEach((f,i)=> isObj(f) && fueraDelPlan(f.semanas, `Manual › macrociclo › fases #${i+1}`));
         if(m.tests) fueraDelPlan(m.tests.semanas, 'Manual › tests');
         if(Array.isArray(m.ajustesPorFase)) m.ajustesPorFase.forEach((a,i)=> isObj(a) && fueraDelPlan(a.semanas, `Manual › ajustesPorFase #${i+1}`));
@@ -1656,6 +1787,8 @@
 
     // Semanas, días y ejercicios
     const tests = new Set(), testsEtiqueta = new Set(), refs = [];
+    const idsBanda = new Set(isObj(r.manual) && Array.isArray(r.manual.bandas) ? r.manual.bandas.filter(b=>isObj(b) && typeof b.id==='string').map(b=>b.id) : []);
+    let bandaSinCatalogo = 0;
     r.semanas.forEach((s, si)=>{
       if(!isObj(s)) return;
       const wl = 'Semana '+(Number.isInteger(s.semana) ? s.semana : '#'+(si+1));
@@ -1674,6 +1807,11 @@
             if(ex.metronomo.porcentaje!=null && ex.metronomo.testRef==null) warnings.push(`${el_} › metronomo: trae "porcentaje" pero no "testRef"; se mostrarán las repeticiones tal cual.`);
             if(typeof ex.metronomo.testRef==='string') refs.push({ref: ex.metronomo.testRef, etiqueta: ex.metronomo.etiquetaRef, path: el_});
           }
+          if(isObj(ex.banda)){
+            if(ex.banda.registrar===true && !idsBanda.size) bandaSinCatalogo++;
+            if(typeof ex.banda.sugerida==='string' && idsBanda.size && !idsBanda.has(ex.banda.sugerida))
+              warnings.push(`${el_} › banda: la sugerida ${JSON.stringify(ex.banda.sugerida)} no está en "manual.bandas".`);
+          }
           // Los ejercicios de un mismo bloque deben ir seguidos para agruparlos.
           const bid = isObj(ex.bloque) && typeof ex.bloque.id==='string' ? ex.bloque.id : null;
           if(bid && vistos.includes(bid) && vistos[vistos.length-1]!==bid) warnings.push(`${el_}: el bloque "${bid}" no va seguido de sus otros ejercicios; ordénalos juntos para agruparlos.`);
@@ -1681,6 +1819,7 @@
         });
       });
     });
+    if(bandaSinCatalogo) warnings.push(`${bandaSinCatalogo} ${bandaSinCatalogo===1?'ejercicio pide':'ejercicios piden'} registrar la banda, pero el plan no trae "manual.bandas": solo se podrá marcar "Libre".`);
     refs.forEach(({ref, etiqueta, path})=>{
       if(!tests.has(ref)) warnings.push(`${path} › metronomo: "testRef" ${JSON.stringify(ref)} no corresponde a ningún "test.id" del plan.`);
       else if(etiqueta!=null && !testsEtiqueta.has(ref+'|'+etiqueta)) warnings.push(`${path} › metronomo: no hay un test ${JSON.stringify(ref)} con etiqueta ${JSON.stringify(etiqueta)} en el plan.`);
@@ -1691,14 +1830,17 @@
   function extensionSummary(r){
     // "atleta" no se muestra en la app, así que tampoco se anuncia.
     const secciones = isObj(r.manual) ? Object.entries(MANUAL_SECCIONES).filter(([k])=>k!=='atleta' && r.manual[k]!=null).map(([,v])=>v[0]) : [];
-    let tests = 0, metronomo = 0; const bloques = new Set();
+    let tests = 0, metronomo = 0, conBanda = 0; const bloques = new Set();
     r.semanas.forEach(s=>(s.dias||[]).forEach((d,di)=>(d.ejercicios||[]).forEach(ex=>{
       if(!isObj(ex)) return;
       if(isObj(ex.test)) tests++;
       if(isObj(ex.metronomo)) metronomo++;
+      if(isObj(ex.banda) && ex.banda.registrar===true) conBanda++;
       if(isObj(ex.bloque) && ex.bloque.id!=null) bloques.add(s.semana+'|'+di+'|'+ex.bloque.id);
     })));
-    return {secciones, tests, metronomo, bloques: bloques.size};
+    const bandas = isObj(r.manual) && Array.isArray(r.manual.bandas) ? r.manual.bandas.filter(isObj).length : 0;
+    const rpe = isObj(r.manual) && isObj(r.manual.registro) && r.manual.registro.rpeSesion===true;
+    return {secciones, tests, metronomo, bloques: bloques.size, bandas, conBanda, rpe};
   }
 
   // Texto con **negrita** simple (markdown) → HTML seguro.
@@ -1857,7 +1999,9 @@
         ext.secciones.length ? `Manual con: <b>${ext.secciones.join(', ')}</b>` : null,
         ext.tests ? `${ext.tests} ${ext.tests===1?'ejercicio':'ejercicios'} de test` : null,
         ext.metronomo ? `${ext.metronomo} con metrónomo` : null,
-        ext.bloques ? `${ext.bloques} ${ext.bloques===1?'bloque':'bloques'} de superserie/alternado` : null
+        ext.bloques ? `${ext.bloques} ${ext.bloques===1?'bloque':'bloques'} de superserie/alternado` : null,
+        ext.bandas ? `${ext.bandas} bandas (registro en ${ext.conBanda} ejercicios)` : null,
+        ext.rpe ? 'RPE de la sesión' : null
       ].filter(Boolean);
       if(extras.length) html += `<div class="pv-box info"><h3>📘 Información adicional del plan</h3>${extras.join(' · ')}</div>`;
 
@@ -2009,14 +2153,22 @@
           repsReal = st.repsReal||''; rirReal = st.rirReal||'';
         }
         return { nombre: ex.nombre, seriesPlan: ex.series, repsPlan: ex.repeticiones, descansoPlan: ex.descansoEntreSeries,
-          rirPlan: ex.rir, completado: !!st.completado, repsReal, rirReal, descripcion: st.descripcion||'' };
-      })
+          rirPlan: ex.rir, completado: !!st.completado, repsReal, rirReal, descripcion: st.descripcion||'',
+          banda: st.banda || '',
+          // Banda que pedía el plan: el Apps Script destaca la celda si la usada es distinta
+          bandaPlan: isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? ex.banda.sugerida : '' };
+      }),
+      // Columnas nuevas al final de la hoja: Banda (por ejercicio) y RPE sesión (se repite en las filas del día)
+      rpeSesion: dayState.rpeSesion ?? ''
     };
-    if(!url){ statusEl.textContent = 'Guardado localmente. Conecta tu Google Sheet en ⚙ para sincronizar.'; statusEl.className='save-status'; return; }
+    // Aviso (no bloquea): ejercicios que registran banda, con datos, pero sin banda marcada.
+    const sinBanda = d.ejercicios.filter((ex,i)=> isObj(ex.banda) && ex.banda.registrar===true && !(dayState[i]||{}).banda && ((dayState[i]||{}).completado || tieneRegistro(dayState[i])));
+    const avisoBanda = sinBanda.length ? ' · ⚠️ ¿Qué banda usaste? Falta en: ' + sinBanda.map(ex=>ex.nombre).join(', ') : '';
+    if(!url){ statusEl.textContent = 'Guardado localmente. Conecta tu Google Sheet en ⚙ para sincronizar.' + avisoBanda; statusEl.className='save-status'; return; }
     statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
     try{
       await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
-      statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓'; statusEl.className='save-status ok';
+      statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
     }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en ⚙.'; statusEl.className='save-status err'; }
   });
 

@@ -34,7 +34,8 @@ Reglas generales:
 > 9. En cada semana agrega `fase`, `tipo`, `objetivo` y, si aplica, `nota`. En cada día de entrenamiento agrega `objetivo`, `duracionEstimada` y `material`.
 > 10. Agrupa superseries, alternados y circuitos con `bloque` (mismo `id`, ejercicios **seguidos**). Escribe `progresion` como `"S11: … → S12: … → S13: …"` y agrega `cortes` cuando haya criterios técnicos para cortar la serie.
 > 11. Marca los tests con `test` (mismo `id` en todas las semanas de test, `etiqueta` como `"S10"`) y, en los ejercicios que dependen de un test, agrega `metronomo` con `porcentaje`, `testRef` y `etiquetaRef`.
-> 12. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
+> 12. Incluye en `manual.bandas` el catálogo de bandas elásticas y, en los ejercicios asistidos, `banda` con `registrar: true` (y `sugerida` con el `id` de la banda del plan). Activa el RPE con `"registro": { "rpeSesion": true }`.
+> 13. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
 
 ---
 
@@ -97,6 +98,7 @@ Reglas generales:
 | `cortes` | lista de textos | No | Criterios técnicos para cortar la serie (✂️). Ej: `["Codos abiertos hacia afuera"]`. |
 | `test` | objeto | No | Marca el ejercicio como test. Ver [4.2](#42-test). |
 | `metronomo` | objeto | No | Datos de metrónomo y reps objetivo. Ver [4.3](#43-metronomo). |
+| `banda` | objeto | No | Registro de la banda elástica usada. Ver [4.4](#44-banda). |
 
 ### 4.1 `bloque`
 
@@ -137,6 +139,22 @@ Reglas generales:
 | `porcentaje` | número | No | % del máximo del test para calcular las reps objetivo. Requiere `testRef`. |
 | `testRef` | texto | No | `id` del test de referencia. Debe existir un ejercicio con ese `test.id` (si no, advertencia). |
 | `etiquetaRef` | texto | No | Etiqueta del test de referencia (ej: `"S10"`). Si falta, se usa el mejor de todas las etiquetas. |
+
+### 4.4 `banda`
+
+```json
+"banda": { "registrar": true, "permiteCombinar": true, "sugerida": "verde" }
+```
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `registrar` | `true` / `false` | No | Con `true`, al registrar el ejercicio aparece **una casilla por cada banda** de `manual.bandas` más **Libre** (sin banda). Las casillas parten vacías. |
+| `permiteCombinar` | `true` / `false` | No | Con `true` se pueden marcar varias (ej: azul + verde). Marcar **Libre** desmarca las demás. |
+| `sugerida` | texto | No | `id` de la banda del plan. Se muestra bajo el nombre del ejercicio ("Banda del plan: Verde · 15 kg") y **no marca ninguna casilla**. Si no está en `manual.bandas`, advertencia. |
+
+- La banda se registra **por ejercicio** (no por serie): si cambias a mitad, marca la última usada y anota el cambio en "Cómo lo realicé".
+- Valor guardado y enviado a Sheets: ids separados por `+` (`"verde"`, `"azul+verde"`) o `"libre"`.
+- Si la banda marcada es distinta de la sugerida, la tarjeta lo indica. Si el ejercicio tiene datos o está completado sin banda marcada, aparece **"¿Qué banda usaste?"** (también al guardar; no bloquea).
 
 ## 5. Convenciones de `repeticiones`
 
@@ -186,6 +204,8 @@ La autorregulación también se abre desde la vista Hoy (🧭).
 | `ajustesPorFase` | lista de `{ ambito, semanas: [enteros], ajuste }`. |
 | `protocolos` | lista de `{ titulo, descripcion, casos: [ { condicion, accion } ] }`. |
 | `notas` | lista de textos. |
+| `bandas` | lista de `{ "id", "nombre", "resistencia" }` (ej: `{ "id": "verde", "nombre": "Verde", "resistencia": "15 kg" }`). `id` en minúsculas y sin espacios. Catálogo para el registro de bandas; no es una sección visible. Si hay ejercicios con `banda.registrar` y falta el catálogo, advertencia. |
+| `registro` | `{ "rpeSesion": true }`. Con `true`, cada día de entrenamiento muestra al final el selector **RPE de la sesión (1-10)** con la escala: 1-3 muy fácil · 4-5 moderada · 6-7 exigente · 8-9 muy dura · 10 máxima. No es obligatorio llenarlo. |
 
 `tipo` de fase (en `macrociclo.fases` y en cada semana): `"carga"`, `"descarga"`, `"test"`,
 `"realizacion"`, `"taper"`, `"competencia"` o `"transicion"` (en minúsculas y sin tilde).
@@ -204,6 +224,15 @@ La autorregulación también se abre desde la vista Hoy (🧭).
 - **Reps objetivo del metrónomo:** `piso(máximo × porcentaje / 100)`, mínimo 1.
   Ej: máximo S10 = 12 reps, 85 % → **10 reps**. Si todavía no hay test guardado,
   se muestran las `repeticiones` del plan tal cual.
+
+---
+
+### Google Sheets
+
+Cada fila de la hoja es un ejercicio. Orden de columnas: Fecha, Semana, Día, Nombre día, Ejercicio,
+Series plan, Reps plan, Descanso plan, RIR plan, Completado, Reps real, RIR real, Notas,
+**Banda**, **RPE sesión**. Banda va vacía si el ejercicio no la registra; RPE sesión se repite en
+todas las filas del día. Los días con `"sinRegistro": true` no se envían.
 
 ---
 
@@ -232,6 +261,11 @@ La autorregulación también se abre desde la vista Hoy (🧭).
         { "dia": "Martes", "carga": "descanso", "foco": "Descanso" }
       ]
     },
+    "bandas": [
+      { "id": "azul", "nombre": "Azul", "resistencia": "5 kg" },
+      { "id": "verde", "nombre": "Verde", "resistencia": "15 kg" }
+    ],
+    "registro": { "rpeSesion": true },
     "autorregulacion": {
       "principio": "El objetivo de la semana **no cambia**; se ajusta volumen o intensidad.",
       "grupos": [
@@ -283,6 +317,7 @@ La autorregulación también se abre desde la vista Hoy (🧭).
               "descansoEntreSeries": "90s",
               "rir": "1-2",
               "categoria": "especifico",
+              "banda": { "registrar": true, "permiteCombinar": true, "sugerida": "verde" },
               "bloque": { "id": "A", "orden": 2, "modo": "alternado", "descansoEntreEjercicios": "90s" }
             },
             {
@@ -337,3 +372,5 @@ La autorregulación también se abre desde la vista Hoy (🧭).
 | Advertencia: `el bloque "A" no va seguido de sus otros ejercicios` | Ejercicios del bloque separados | Ordenarlos juntos |
 | Advertencia: `la(s) semana(s) N no existen en el plan` | Semanas del manual fuera del plan | Corregir los números de semana |
 | Advertencia: `… › duracionEstimada: debe ser un tiempo con unidad` | `"58"` | `"58 min"` |
+| Advertencia: `N ejercicios piden registrar la banda, pero el plan no trae "manual.bandas"` | Falta el catálogo | Agregar `manual.bandas` |
+| Advertencia: `… › banda: la sugerida "…" no está en "manual.bandas"` | `id` distinto al del catálogo | Usar el mismo `id` |
