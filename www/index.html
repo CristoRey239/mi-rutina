@@ -362,6 +362,21 @@
   .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
   .micro .d{ color:var(--text); font-weight:700; }
   .micro .f{ color:var(--text-muted); }
+  .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(124,92,255,0.05); }
+  .block-head{ display:flex; align-items:center; gap:8px; padding:0 6px; }
+  .block-id{ width:26px; height:26px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .block-modo{ font-size:13.5px; font-weight:700; color:var(--text); }
+  .block-meta{ font-size:12px; color:var(--text-muted); padding:4px 6px 10px; line-height:1.45; }
+  .block-group .exercise{ margin-bottom:8px; }
+  .ex-extra{ background:var(--surface-2); border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+  .ex-extra .lbl{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; font-weight:700; margin-bottom:6px; }
+  .ex-extra ul{ margin:0; padding-left:18px; }
+  .ex-extra li{ font-size:13px; color:var(--text-muted); line-height:1.5; }
+  .ex-extra.cortes{ border-left:3px solid var(--danger); border-radius:0 10px 10px 0; }
+  .prog-steps{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .prog-step{ font-size:12.5px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:4px 8px; line-height:1.4; }
+  .prog-step.now{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .prog-arrow{ color:var(--text-faint); font-size:12px; }
   .week-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px; }
   .week-card .wk-top{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; color:var(--text); }
   .week-card .wk-obj{ font-size:13px; color:var(--text-muted); margin-top:4px; line-height:1.5; }
@@ -797,7 +812,11 @@
     microciclo: ['📆', mc => {
       const o = Array.isArray(mc) ? {dias: mc} : (isObj(mc) ? mc : null);
       if(!o) return '';
-      const filas = arr(o.dias).filter(isObj).map(d=>`<span class="d">${md(d.dia)}</span>${chip(d.carga) || '<span></span>'}<span class="f">${md(d.foco)}</span>`).join('');
+      const hoy = DIAS_SEMANA[new Date().getDay()];
+      const filas = arr(o.dias).filter(isObj).map(d=>{
+        const esHoy = sinTildes(txt(d.dia)) === hoy;
+        return `<span class="d">${md(d.dia)}</span>${chip(d.carga) || '<span></span>'}<span class="f">${md(d.foco)}${esHoy ? ' '+chip('now','Hoy') : ''}</span>`;
+      }).join('');
       return (Number.isInteger(o.aplicaDesde)?`<p class="man-p">Rige desde la <b>semana ${o.aplicaDesde}</b>.</p>`:'')
         + (filas?`<div class="micro">${filas}</div>`:'') + (o.nota?`<div class="man-h">Nota</div><p class="man-p">${md(o.nota)}</p>`:'');
     }],
@@ -839,7 +858,7 @@
   // Secciones del manual para la pantalla de inicio (las que estaban abiertas siguen abiertas).
   // A la vista: macrociclo y autorregulación siempre; tests y criterios de salida solo en su semana.
   // El resto va agrupado en "Más del manual".
-  const MANUAL_SIEMPRE = ['macrociclo','autorregulacion'];
+  const MANUAL_SIEMPRE = ['macrociclo','microciclo','autorregulacion'];
   function manualSectionsHtml(abiertas){
     const m = manual();
     if(!m) return '';
@@ -864,6 +883,28 @@
     const resto = claves.filter(k=>!visibles.includes(k)).map(k=>seccion(k, true)).filter(Boolean);
     return visibles.map(k=>seccion(k, false)).join('')
       + (resto.length ? `<details class="man-sec more" data-k="mas" ${abiertas.has('mas')?'open':''}><summary><span class="ico">📚</span>Más del manual <span class="count">${resto.length}</span>${chev}</summary><div class="man-body more-body">${resto.join('')}</div></details>` : '');
+  }
+
+  // Encabezado de un bloque de ejercicios (superserie, alternado o circuito).
+  const MODO_BLOQUE = {
+    alternado: ['🔁 Alternado', 'Alterna una serie de cada ejercicio'],
+    superserie: ['⚡ Superserie', 'Seguidos, uno tras otro'],
+    circuito: ['🔄 Circuito', 'En ronda, uno tras otro']
+  };
+  function blockHeaderHtml(b){
+    const [modo, ayuda] = MODO_BLOQUE[b.modo] || ['Bloque', ''];
+    const desc = b.descansoEntreEjercicios==null ? null
+      : (txt(b.descansoEntreEjercicios).trim()==='-' ? 'sin descanso entre ejercicios' : fmtRestSeconds(b.descansoEntreEjercicios)+' entre ejercicios');
+    const meta = [ayuda, desc, b.duracion ? '⏱ '+escapeHtml(txt(b.duracion)) : null].filter(Boolean).join(' · ');
+    return `<div class="block-head"><span class="block-id">${escapeHtml(txt(b.id))}</span><span class="block-modo">${modo}</span></div>${meta ? `<div class="block-meta">${meta}</div>` : ''}`;
+  }
+
+  // "S11: 4×2 → S12: 4×3 → S13: …" en pasos, con el de la semana vista destacado.
+  function progresionHtml(texto, semana){
+    const pasos = txt(texto).split(/\s*→\s*/).filter(Boolean);
+    if(pasos.length < 2) return `<div class="man-p" style="margin:0;">${md(texto)}</div>`;
+    const re = new RegExp('^S'+semana+'\\b');
+    return `<div class="prog-steps">${pasos.map(p=>`<span class="prog-step${re.test(p) ? ' now' : ''}">${md(p)}</span>`).join('<span class="prog-arrow">→</span>')}</div>`;
   }
 
   // Tarjeta de la semana (vista Hoy): fase, tipo, objetivo, nota y, en su semana, los criterios de salida.
@@ -1031,7 +1072,19 @@
       <div class="item"><span class="dot complementario"></span>Complementario</div>
     </div>`;
 
+    // Los ejercicios seguidos con el mismo bloque.id se agrupan en un marco con su modo y descansos.
+    let grupo = null, grupoId = null;
     d.ejercicios.forEach((ex, i)=>{
+      const bid = isObj(ex.bloque) && ex.bloque.id!=null ? txt(ex.bloque.id) : null;
+      if(bid !== grupoId){
+        grupoId = bid;
+        grupo = bid ? document.createElement('div') : null;
+        if(grupo){
+          grupo.className = 'block-group';
+          grupo.innerHTML = blockHeaderHtml(ex.bloque);
+          body.appendChild(grupo);
+        }
+      }
       const st = dayState[i] || defaultExState(ex);
       const card = document.createElement('div');
       card.className = 'exercise' + (st.completado ? ' done':'');
@@ -1095,6 +1148,8 @@
         <div class="ex-body" ${isOpen ? '' : 'inert'}>
           <div class="ex-body-inner"><div class="ex-body-content">
             ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
+            ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
+            ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">✂️ Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
             ${restBtnHtml}
             ${recordHtml}
             <div class="actual-grid" style="margin-top:2px;">
@@ -1105,7 +1160,7 @@
           </div></div>
         </div>
       `;
-      body.appendChild(card);
+      (grupo || body).appendChild(card);
     });
 
     el('saveBar').style.display='block';
