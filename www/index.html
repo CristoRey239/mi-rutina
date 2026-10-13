@@ -349,6 +349,46 @@
   }
   .plan-banner b{ color:var(--text); }
 
+  /* Pestaña Manual */
+  .man-sec{ background:var(--surface); border-radius:14px; margin-bottom:10px; box-shadow:0 4px 16px rgba(0,0,0,0.22); }
+  .man-sec > summary{
+    list-style:none; cursor:pointer; padding:14px 16px; min-height:52px; display:flex; align-items:center; gap:10px;
+    font-size:15px; font-weight:700; -webkit-tap-highlight-color:transparent;
+  }
+  .man-sec > summary::-webkit-details-marker{ display:none; }
+  .man-sec > summary .ico{ font-size:18px; width:24px; text-align:center; }
+  .man-sec > summary .chev{ margin-left:auto; color:var(--text-faint); transition:transform .25s ease; }
+  .man-sec[open] > summary .chev{ transform:rotate(180deg); }
+  .man-body{ padding:0 16px 16px; border-top:1px solid var(--border); margin:0 0 0 0; padding-top:12px; }
+  .man-h{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin:14px 0 6px; }
+  .man-h:first-child{ margin-top:2px; }
+  .man-body ul, .man-body ol{ margin:0; padding-left:20px; }
+  .man-body li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:4px; }
+  .man-body li b, .man-p b, .man-row b{ color:var(--text); }
+  .man-p{ font-size:13.5px; color:var(--text-muted); line-height:1.55; margin:0 0 8px; }
+  .man-callout{ background:var(--surface-2); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:10px 12px; font-size:13.5px; line-height:1.55; color:var(--text); margin-bottom:10px; }
+  .man-row{ background:var(--surface-2); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13.5px; line-height:1.5; color:var(--text-muted); }
+  .man-row.now{ outline:2px solid var(--accent); }
+  .man-row .top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--text); font-weight:700; margin-bottom:2px; }
+  .man-row .sub{ font-size:12px; color:var(--text-faint); }
+  .rule{ display:grid; grid-template-columns:auto 1fr; gap:2px 8px; background:var(--surface-2); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13.5px; line-height:1.5; }
+  .rule .k{ color:var(--text-faint); font-size:12px; font-weight:700; text-transform:uppercase; padding-top:2px; }
+  .rule .v{ color:var(--text-muted); }
+  .rule .v.acc{ color:var(--text); }
+  .chip{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--surface); color:var(--text-muted); border:1px solid var(--border); text-transform:none; }
+  .chip.alta, .chip.principal, .chip.competencia{ background:var(--coral-deep); color:var(--coral-on-dark); border-color:transparent; }
+  .chip.media, .chip.carga, .chip.realizacion{ background:rgba(124,92,255,0.18); color:#B9A8FF; border-color:transparent; }
+  .chip.baja, .chip.descarga, .chip.transicion, .chip.taper{ background:var(--mint-deep); color:var(--mint-on-dark); border-color:transparent; }
+  .chip.now{ background:var(--accent); color:#fff; border-color:transparent; }
+  .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
+  .micro .d{ color:var(--text); font-weight:700; }
+  .micro .f{ color:var(--text-muted); }
+  .quick-btn{
+    display:block; width:100%; min-height:46px; margin:0 0 14px; background:var(--surface); border:1px solid var(--border);
+    color:var(--text); border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .sheet .close-btn{ width:100%; min-height:46px; margin-top:14px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -402,9 +442,11 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabDashboard">Dashboard</button>
       <button class="tab-btn" id="tabDia">Hoy</button>
+      <button class="tab-btn" id="tabManual" style="display:none;">Manual</button>
     </div>
 
     <div id="dashboardView"></div>
+    <div id="manualView" style="display:none;"></div>
 
     <div id="diaView" style="display:none;">
       <div class="day-switcher">
@@ -424,6 +466,7 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
+      <button class="quick-btn" id="btnAutoreg" style="display:none;">🧭 Reglas de autorregulación</button>
       <div id="dayBody"></div>
       <button class="coach-btn" id="btnCoach">🧠 Preguntar a mi entrenador</button>
       <div class="save-bar" id="saveBar" style="display:none;">
@@ -516,6 +559,10 @@
       </div>
     </details>
   </div>
+</div>
+
+<div class="overlay" id="infoOverlay">
+  <div class="sheet" id="infoSheet"></div>
 </div>
 
 <div class="overlay" id="previewOverlay">
@@ -706,12 +753,139 @@
   // ---------- Tabs ----------
   el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
   el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
+  el('tabManual').addEventListener('click', ()=>{ showTab('manual'); });
   function showTab(which){
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
+    el('tabManual').classList.toggle('active', which==='manual');
     el('dashboardView').style.display = which==='dashboard' ? 'block':'none';
     el('diaView').style.display = which==='dia' ? 'block':'none';
+    el('manualView').style.display = which==='manual' ? 'block':'none';
     if(which==='dashboard') renderDashboard();
+    if(which==='manual') renderManual();
+  }
+
+  // ---------- Manual del plan ----------
+  // El plan puede cargarse con advertencias, así que todo se lee defensivamente.
+  const arr = v => Array.isArray(v) ? v : [];
+  const txt = v => v==null ? '' : (typeof v==='string' ? v : String(v));
+  const md = v => mdInline(txt(v));
+  function manual(){ return routine && isObj(routine.manual) ? routine.manual : null; }
+  const ETIQUETA_TIPO = {carga:'carga', descarga:'descarga', test:'test', realizacion:'realización', taper:'taper', competencia:'competencia', transicion:'transición'};
+  const chip = (v, label) => v ? `<span class="chip ${escapeHtml(txt(v))}">${escapeHtml(label || ETIQUETA_TIPO[v] || txt(v))}</span>` : '';
+  const ulist = items => { const li = arr(items).filter(x=>x!=null).map(x=>`<li>${md(x)}</li>`).join(''); return li ? `<ul>${li}</ul>` : ''; };
+  const rangoSemanas = s => { const n = arr(s).filter(Number.isInteger); if(!n.length) return ''; const mn=Math.min(...n), mx=Math.max(...n); return mn===mx ? 'S'+mn : (mx-mn+1===n.length ? `S${mn}–S${mx}` : n.map(x=>'S'+x).join(', ')); };
+  const reglas = list => arr(list).filter(isObj).map(r=>`<div class="rule"><span class="k">Si</span><span class="v">${md(r.condicion)}</span><span class="k">→</span><span class="v acc">${md(r.accion)}</span></div>`).join('');
+  function semanaActual(){
+    if(!flatDays.length) return null;
+    const off = rawTodayOffset();
+    return (off>=0 && off<flatDays.length) ? flatDays[off].semana : null;
+  }
+  function cuentaRegresiva(fecha){
+    if(!isValidIsoDate(fecha)) return '';
+    const n = daysBetween(new Date(), parseDate(fecha));
+    return n===0 ? 'hoy' : (n>0 ? `en ${n} ${n===1?'día':'días'}` : `hace ${-n} ${n===-1?'día':'días'}`);
+  }
+
+  const MANUAL_RENDER = {
+    atleta: ['🧍', a => !isObj(a) ? '' : [
+      ['Perfil', ulist(a.perfil)], ['Equipamiento', ulist(a.equipamiento)], ['Salud', ulist(a.salud)],
+      ['Limitaciones técnicas', ulist(a.limitaciones)],
+      ['Combos', arr(a.combos).filter(isObj).map(c=>`<div class="man-row"><div class="top">${md(c.nombre)}</div>${c.secuencia?`<div>${md(c.secuencia)}</div>`:''}${c.registro?`<div class="sub">Registro: ${md(c.registro)}</div>`:''}</div>`).join('')],
+      ['Ajustes vigentes', ulist(a.ajustesVigentes)]
+    ].filter(([,h])=>h).map(([t,h])=>`<div class="man-h">${t}</div>${h}`).join('')],
+
+    macrociclo: ['🗓️', m => {
+      if(!isObj(m)) return '';
+      const ahora = semanaActual();
+      const fases = arr(m.fases).filter(isObj).map(f=>{
+        const esAhora = ahora!=null && arr(f.semanas).includes(ahora);
+        return `<div class="man-row ${esAhora?'now':''}"><div class="top">${rangoSemanas(f.semanas)} · ${md(f.nombre)} ${chip(f.tipo)} ${esAhora?chip('now','Ahora'):''}</div>${f.objetivo?`<div>${md(f.objetivo)}</div>`:''}</div>`;
+      }).join('');
+      const eventos = arr(m.eventos).filter(isObj).map(e=>{
+        const cuenta = cuentaRegresiva(e.fecha);
+        const pasado = /^hace/.test(cuenta);
+        return `<div class="man-row" style="${pasado?'opacity:.55':''}"><div class="top">${md(e.nombre)} ${chip(e.importancia)}</div><div class="sub">${isValidIsoDate(e.fecha)?fmtDate(parseDate(e.fecha)):escapeHtml(txt(e.fecha))}${cuenta?' · '+cuenta:''}</div></div>`;
+      }).join('');
+      return (fases?`<div class="man-h">Fases</div>${fases}`:'') + (eventos?`<div class="man-h">Eventos</div>${eventos}`:'') + (m.nota?`<div class="man-h">Nota</div><p class="man-p">${md(m.nota)}</p>`:'');
+    }],
+
+    microciclo: ['📆', mc => {
+      const o = Array.isArray(mc) ? {dias: mc} : (isObj(mc) ? mc : null);
+      if(!o) return '';
+      const filas = arr(o.dias).filter(isObj).map(d=>`<span class="d">${md(d.dia)}</span>${chip(d.carga) || '<span></span>'}<span class="f">${md(d.foco)}</span>`).join('');
+      return (Number.isInteger(o.aplicaDesde)?`<p class="man-p">Rige desde la <b>semana ${o.aplicaDesde}</b>.</p>`:'')
+        + (filas?`<div class="micro">${filas}</div>`:'') + (o.nota?`<div class="man-h">Nota</div><p class="man-p">${md(o.nota)}</p>`:'');
+    }],
+
+    tests: ['📏', t => !isObj(t) ? '' :
+      (arr(t.semanas).length?`<p class="man-p">Semanas de test: <b>${arr(t.semanas).map(n=>'S'+n).join(', ')}</b></p>`:'')
+      + (arr(t.instrucciones).length?`<div class="man-h">Instrucciones</div>${ulist(t.instrucciones)}`:'')
+      + (arr(t.estandares).length?`<div class="man-h">Estándares</div>${arr(t.estandares).filter(isObj).map(e=>`<div class="man-row"><div class="top">${md(e.nombre)}</div><div>${md(e.texto)}</div></div>`).join('')}`:'')
+      + (arr(t.registro).length?`<div class="man-h">Qué registrar</div>${ulist(t.registro)}`:'')
+      + (t.nota?`<div class="man-h">Nota</div><p class="man-p">${md(t.nota)}</p>`:'')],
+
+    autorregulacion: ['🧭', a => renderAutoreg(a)],
+
+    criteriosSalida: ['🚪', list => arr(list).filter(isObj).map(c=>`
+      <div class="man-h">${md(c.fase)}${c.evaluacion?' · '+md(c.evaluacion):''}${Number.isInteger(c.semanaEvaluacion)?' (S'+c.semanaEvaluacion+')':''}</div>
+      ${arr(c.criterios).filter(isObj).map(k=>`<div class="rule"><span class="k">✓</span><span class="v acc"><b>${md(k.elemento)}:</b> ${md(k.criterio)}</span></div>`).join('')}
+      ${c.siNoCumple?`<p class="man-p"><b>Si no se cumple:</b> ${md(c.siNoCumple)}</p>`:''}`).join('')],
+
+    progresiones: ['📈', list => arr(list).filter(isObj).map(p=>`
+      <div class="man-row"><div class="top">${md(p.ejercicio)}</div>
+      ${arr(p.pasos).length?`<ol>${arr(p.pasos).map(s=>`<li>${md(s)}</li>`).join('')}</ol>`:''}
+      ${p.nota?`<div class="sub">${md(p.nota)}</div>`:''}</div>`).join('')],
+
+    ajustesPorFase: ['🔧', list => arr(list).filter(isObj).map(a=>`
+      <div class="man-row"><div class="top">${md(a.ambito)}${arr(a.semanas).length?' · '+rangoSemanas(a.semanas):''}</div><div>${md(a.ajuste)}</div></div>`).join('')],
+
+    protocolos: ['📋', list => arr(list).filter(isObj).map(p=>`
+      <div class="man-h">${md(p.titulo)}</div>${p.descripcion?`<p class="man-p">${md(p.descripcion)}</p>`:''}${reglas(p.casos)}`).join('')],
+
+    notas: ['📝', list => ulist(list)]
+  };
+
+  function renderAutoreg(a){
+    if(!isObj(a)) return '';
+    return (a.principio?`<div class="man-callout">${md(a.principio)}</div>`:'')
+      + arr(a.grupos).filter(isObj).map(g=>`<div class="man-h">${md(g.titulo)}</div>${reglas(g.reglas)}`).join('');
+  }
+
+  function renderManual(){
+    const m = manual();
+    if(!m){ el('manualView').innerHTML = ''; return; }
+    const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>';
+    const abiertas = new Set([...el('manualView').querySelectorAll('details[open]')].map(d=>d.dataset.k));
+    el('manualView').innerHTML = Object.entries(MANUAL_SECCIONES).map(([k, [titulo]])=>{
+      if(m[k]==null) return '';
+      let body = '';
+      try{ body = MANUAL_RENDER[k][1](m[k]); }catch(e){ body = ''; }
+      if(!body) return '';
+      return `<details class="man-sec" data-k="${k}" ${abiertas.has(k)?'open':''}><summary><span class="ico">${MANUAL_RENDER[k][0]}</span>${titulo}${chev}</summary><div class="man-body">${body}</div></details>`;
+    }).join('') || '<div class="empty"><p>El manual de este plan no tiene contenido para mostrar.</p></div>';
+  }
+
+  // Hoja de información reutilizable (autorregulación, criterios de salida…)
+  function openInfoSheet(titulo, html){
+    el('infoSheet').innerHTML = `<h2>${titulo}</h2>${html}<button class="close-btn" id="infoClose">Cerrar</button>`;
+    el('infoOverlay').classList.add('show');
+    el('infoSheet').scrollTop = 0;
+    el('infoClose').addEventListener('click', closeInfoSheet);
+  }
+  function closeInfoSheet(){ el('infoOverlay').classList.remove('show'); }
+  el('infoOverlay').addEventListener('click', e=>{ if(e.target===el('infoOverlay')) closeInfoSheet(); });
+  el('btnAutoreg').addEventListener('click', ()=>{
+    const m = manual();
+    if(m) openInfoSheet('🧭 Autorregulación', `<div class="man-body" style="border:none;padding:0;">${renderAutoreg(m.autorregulacion)}</div>`);
+  });
+
+  // Pestaña Manual y botón de autorregulación: solo si el plan los trae.
+  function updateManualUi(){
+    const m = manual();
+    el('tabManual').style.display = m ? '' : 'none';
+    if(!m && el('tabManual').classList.contains('active')) showTab('dashboard');
+    if(el('tabManual').classList.contains('active')) renderManual();
   }
 
   // ---------- Mood illustration (original, no copyrighted characters) ----------
@@ -857,6 +1031,7 @@
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
     renderPlanBanner();
+    updateManualUi();
 
     const d = flatDays[viewIndex];
     const viewDate = new Date(startDate);
@@ -877,11 +1052,13 @@
       body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>`;
       el('saveBar').style.display='none';
       el('btnCoach').style.display='none';
+      el('btnAutoreg').style.display='none';
       document.querySelector('.progress-bar-card').style.display='none';
       return;
     }
     document.querySelector('.progress-bar-card').style.display='block';
     el('btnCoach').style.display='block';
+    el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'block' : 'none';
 
     if(d.sinRegistro){
       body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
