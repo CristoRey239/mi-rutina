@@ -14,6 +14,21 @@ Reglas generales:
 
 ---
 
+## 0. Instrucciones para el entrenador (copiar y pegar)
+
+> Cuando generes o actualices mi plan de entrenamiento para la app "Mi Rutina":
+>
+> 1. Responde **solo con el JSON** (sin texto antes ni después), siguiendo exactamente el formato de `FORMATO_RUTINA.md`.
+> 2. Cada semana debe tener **7 días consecutivos**, incluidos los de descanso (`"descanso": true`).
+> 3. Marca **`intensidad`** en cada día de entrenamiento según la carga real del día: `"alta"` (fuerza máxima, RIR 0-2 en los ejercicios principales, competencia o simulación), `"media"` o `"baja"`. Las descargas, tests, días técnicos y de transición son `"media"` o `"baja"` aunque repitan los ejercicios de una semana normal. "Media-alta" se marca como `"media"`.
+> 4. En cada ejercicio incluye siempre `series`, `repeticiones`, `descansoEntreSeries` (con unidad: `"90s"`, `"2 min"` o `"-"`) y `rir` (número, rango como `"1-2"`, o `null`).
+> 5. Agrega una `descripcion` breve (menos de 70 caracteres) y deja los detalles en `tecnica`.
+> 6. Usa `categoria` en minúsculas y sin tilde: `"especifico"`, `"fuerza-base"` o `"complementario"`.
+> 7. Si un día no debe registrarse en Google Sheets, agrega `"sinRegistro": true`; si es de pierna y core, `"tipo": "pierna-core"`.
+> 8. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
+
+---
+
 ## 1. Raíz del plan
 
 | Campo | Tipo | Obligatorio | Descripción |
@@ -43,7 +58,8 @@ Reglas generales:
 | `descanso` | `true` / `false` | No | `true` = día de descanso. Por defecto `false`. |
 | `ejercicios` | lista de [Ejercicio](#4-ejercicio) | **Sí, salvo si `descanso` es `true`** | Al menos un ejercicio en los días de entrenamiento. En días de descanso se puede omitir. |
 | `calentamiento` | lista de textos | No | Ej: `["Movilidad de hombro — 5 min"]`. |
-| `tipo` | texto | No | Valor especial: `"pierna-core"` → el dashboard muestra el modo "Día de pierna + core". Otros valores (ej: `"parque"`) se aceptan y no cambian nada. |
+| `intensidad` | `"alta"` / `"media"` / `"baja"` | Recomendado en días de entrenamiento | Define la imagen del dashboard: **solo `"alta"`** usa las imágenes de intensidad; `"media"` y `"baja"` usan las de calma. En minúsculas; otro valor es un error. Si falta, la app lo deduce (ver [sección 6](#6-imagen-del-día-intenso-o-calma)). |
+| `tipo` | texto | No | Valor especial: `"pierna-core"` → el dashboard muestra el modo "Día de pierna + core" (tiene prioridad sobre `intensidad`). Otros valores (ej: `"parque"`) se aceptan y no cambian nada. |
 | `sinRegistro` | `true` / `false` | No | `true` = el entrenamiento de ese día **no se envía a Google Sheets** (solo se guarda en el celular). |
 
 ## 4. Ejercicio
@@ -72,9 +88,23 @@ La app adapta los campos de registro según el texto:
 El tiempo de `repeticiones` y de `descansoEntreSeries` también se usa para estimar
 los minutos restantes del día.
 
+## 6. Imagen del día (intenso o calma)
+
+El dashboard elige la imagen del día en este orden:
+
+1. `"tipo": "pierna-core"` → imágenes de pierna.
+2. Si el día trae `intensidad`: `"alta"` → **intenso**; `"media"` o `"baja"` → **calma**.
+3. Si no trae `intensidad`, la app lo deduce del **nombre** del día:
+   - Contiene *media, baja, descarga, técnica, transición, test, activación* o *suave* → **calma**.
+   - Contiene *alta, competencia* o *fuerza máxima* → **intenso**.
+4. Si el nombre no dice nada: RIR promedio del día de 2 o menos → **intenso**; si no → **calma**.
+
+Para que la imagen sea siempre la correcta, **marca `intensidad` en cada día de
+entrenamiento**. La vista previa avisa cuántos días no la traen.
+
 ---
 
-## 6. Ejemplo completo (1 semana, 2 días)
+## 7. Ejemplo completo (1 semana, 2 días)
 
 > Ejemplo corto para ilustrar el formato. En un plan real, cada semana debería tener
 > 7 días (ver la nota de calendario en la sección 2).
@@ -91,6 +121,7 @@ los minutos restantes del día.
           "dia": 1,
           "nombre": "Lunes — Empuje",
           "descanso": false,
+          "intensidad": "alta",
           "calentamiento": [
             "Movilidad de hombro — 5 min",
             "Flexiones escapulares — 2x10"
@@ -138,7 +169,7 @@ los minutos restantes del día.
 
 ---
 
-## 7. Errores frecuentes
+## 8. Errores frecuentes
 
 | Error que muestra la app | Causa típica | Corrección |
 |---|---|---|
@@ -149,3 +180,5 @@ los minutos restantes del día.
 | `falta el descanso ("descansoEntreSeries"…)` | Campo omitido | `"descansoEntreSeries": "90s"` o `"-"` |
 | `no se entiende el descanso "…"` | `"90"`, `"un rato"`, `90` | `"90s"`, `"2 min"` o `"-"` |
 | `"fechaInicio" debe ser una fecha AAAA-MM-DD` | `"02-11-2026"` | `"2026-11-02"` |
+| `"intensidad" debe ser "alta", "media" o "baja"` | `"Alta"`, `"media-alta"`, `"fuerte"` | `"alta"` / `"media"` / `"baja"` |
+| Advertencia: `N días de entrenamiento no traen "intensidad"` | Falta el campo (no impide cargar) | Agregar `"intensidad"` a cada día de entrenamiento |

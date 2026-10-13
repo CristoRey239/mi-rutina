@@ -539,7 +539,7 @@
         out.push({
           semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
           descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || [],
-          tipo: d.tipo || null, sinRegistro: !!d.sinRegistro
+          tipo: d.tipo || null, sinRegistro: !!d.sinRegistro, intensidad: d.intensidad || null
         });
       });
     });
@@ -679,6 +679,16 @@
     return `<img src="${pick}" alt="">`;
   }
 
+  // Solo los días de intensidad "alta" usan las imágenes intensas; todo lo demás, calma.
+  // Si el día no trae "intensidad", se deduce del nombre y, si el nombre no dice nada, del RIR.
+  function esDiaIntenso(d, avgRir){
+    if(d.intensidad) return d.intensidad === 'alta';
+    const n = (d.nombre||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if(/\b(media|baja)\b|descarga|transicion|tecnica|test|activacion|suave/.test(n)) return false;
+    if(/\balta\b|competencia|fuerza maxima/.test(n)) return true;
+    return avgRir!=null && avgRir<=2;
+  }
+
   // ---------- Dashboard ----------
   function weekIndicesFor(idx){
     const sem = flatDays[idx].semana;
@@ -732,13 +742,13 @@
     const avgRir = avgRirVals.length ? (avgRirVals.reduce((a,b)=>a+b,0)/avgRirVals.length) : null;
     const esDiaDescanso = today.descanso || !today.ejercicios.length;
     const esPierna = today.tipo === 'pierna-core';
-    const mode = esPierna ? 'pierna' : ((avgRir!=null && avgRir<=2) ? 'intenso' : 'calma');
+    const mode = esPierna ? 'pierna' : (esDiaIntenso(today, avgRir) ? 'intenso' : 'calma');
     const moodTitle = esPierna ? 'Día de pierna + core' : (mode==='intenso' ? 'Modo intenso' : 'Modo enfoque / recuperación');
     const moodDesc = esPierna
       ? 'Trabajo de tren inferior y core complementario. No se registra en la Google Sheet.'
       : (mode==='intenso'
-        ? 'RIR bajo hoy: quedan pocas repeticiones en reserva. Prioriza técnica y descansos completos.'
-        : 'RIR más alto hoy: es un día de trabajo técnico o de recuperación activa.');
+        ? 'Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos.'
+        : 'Día de intensidad media o baja: trabajo técnico, de volumen o de recuperación activa.');
 
     const R = 40, C = 2*Math.PI*R;
     const dash = C * (pct/100);
@@ -1165,6 +1175,7 @@
 
   // ---------- Validación del plan ----------
   const CATEGORIAS = ['especifico','fuerza-base','complementario'];
+  const INTENSIDADES = ['alta','media','baja'];
   function isObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v); }
   function isBlank(v){ return v==null || (typeof v==='string' && !v.trim()); }
   function isValidIsoDate(v){
@@ -1194,6 +1205,7 @@
   // Devuelve {errors, warnings}. Los errores impiden cargar el plan; las advertencias no.
   function validateRoutine(r){
     const errors = [], warnings = [];
+    let sinIntensidad = 0;
     const q = v => JSON.stringify(v);
     if(!isObj(r)){ errors.push('El plan debe ser un objeto { ... } que contenga "semanas".'); return {errors, warnings}; }
     if(r.programa!=null && typeof r.programa!=='string') errors.push('"programa" debe ser texto.');
@@ -1214,6 +1226,9 @@
         if(d.descanso!=null && typeof d.descanso!=='boolean') errors.push(`${dl}: "descanso" debe ser true o false (sin comillas); llegó ${q(d.descanso)}.`);
         if(d.sinRegistro!=null && typeof d.sinRegistro!=='boolean') errors.push(`${dl}: "sinRegistro" debe ser true o false (sin comillas).`);
         if(d.tipo!=null && typeof d.tipo!=='string') errors.push(`${dl}: "tipo" debe ser texto.`);
+        if(d.intensidad!=null && !INTENSIDADES.includes(d.intensidad))
+          errors.push(`${dl}: "intensidad" debe ser "alta", "media" o "baja" (en minúsculas); llegó ${q(d.intensidad)}.`);
+        else if(d.intensidad==null && d.descanso!==true && d.tipo!=='pierna-core') sinIntensidad++;
         if(d.calentamiento!=null && !(Array.isArray(d.calentamiento) && d.calentamiento.every(c=>typeof c==='string')))
           errors.push(`${dl}: "calentamiento" debe ser una lista de textos, ej: ["Movilidad de hombro — 5 min"].`);
 
@@ -1242,6 +1257,7 @@
         });
       });
     });
+    if(sinIntensidad) warnings.push(`${sinIntensidad} ${sinIntensidad===1 ? 'día de entrenamiento no trae' : 'días de entrenamiento no traen'} "intensidad"; la imagen (intenso/calma) se deducirá del nombre del día y del RIR.`);
     return {errors, warnings};
   }
 
