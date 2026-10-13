@@ -120,6 +120,7 @@
   .warm-box li{ font-size:13px; color:var(--text-muted); line-height:1.6; }
 
   .rest-card{ background:var(--surface); border-radius:14px; padding:36px 20px; text-align:center; color:var(--text-muted); }
+  .rest-card .rest-week{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-faint); margin-bottom:4px; }
   .rest-card h3{ color:var(--text); margin:0 0 6px; font-size:16px; }
 
   .progress-bar-card{ background:var(--surface); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
@@ -332,6 +333,12 @@
   .man-sec > summary .chev{ margin-left:auto; color:var(--text-faint); transition:transform .25s ease; }
   .man-sec[open] > summary .chev{ transform:rotate(180deg); }
   .man-body{ padding:0 16px 16px; border-top:1px solid var(--border); margin:0 0 0 0; padding-top:12px; }
+  .man-sec .count{ font-size:12px; font-weight:700; color:var(--text-faint); background:var(--surface-2); border-radius:20px; padding:1px 8px; }
+  .man-sec.more > .more-body{ padding:12px 10px 6px; }
+  .man-sec.inner{ background:var(--surface-2); box-shadow:none; margin-bottom:8px; }
+  .man-sec.inner > summary{ font-size:14px; min-height:48px; padding:12px 14px; }
+  .man-sec.inner .man-body{ padding:12px 14px 14px; }
+  .man-sec.inner .man-row, .man-sec.inner .rule{ background:var(--surface); }
   .man-h{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin:14px 0 6px; }
   .man-h:first-child{ margin-top:2px; }
   .man-body ul, .man-body ol{ margin:0; padding-left:20px; }
@@ -813,17 +820,33 @@
   }
 
   // Secciones del manual para la pantalla de inicio (las que estaban abiertas siguen abiertas).
+  // A la vista: macrociclo y autorregulación siempre; tests y criterios de salida solo en su semana.
+  // El resto va agrupado en "Más del manual".
+  const MANUAL_SIEMPRE = ['macrociclo','autorregulacion'];
   function manualSectionsHtml(abiertas){
     const m = manual();
     if(!m) return '';
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>';
-    return Object.entries(MANUAL_SECCIONES).map(([k, [titulo]])=>{
+    const sem = semanaActual();
+    const deEstaSemana = new Set();
+    if(sem!=null && isObj(m.tests) && arr(m.tests.semanas).includes(sem)) deEstaSemana.add('tests');
+    if(sem!=null && arr(m.criteriosSalida).some(c=>isObj(c) && c.semanaEvaluacion===sem)) deEstaSemana.add('criteriosSalida');
+
+    const seccion = (k, interna) => {
       if(m[k]==null || !MANUAL_RENDER[k]) return '';
       let body = '';
       try{ body = MANUAL_RENDER[k][1](m[k]); }catch(e){ body = ''; }
       if(!body) return '';
-      return `<details class="man-sec" data-k="${k}" ${abiertas.has(k)?'open':''}><summary><span class="ico">${MANUAL_RENDER[k][0]}</span>${titulo}${chev}</summary><div class="man-body">${body}</div></details>`;
-    }).join('');
+      const etiqueta = deEstaSemana.has(k) ? ' '+chip('now','Esta semana') : '';
+      return `<details class="man-sec${interna?' inner':''}" data-k="${k}" ${abiertas.has(k)?'open':''}><summary><span class="ico">${MANUAL_RENDER[k][0]}</span>${MANUAL_SECCIONES[k][0]}${etiqueta}${chev}</summary><div class="man-body">${body}</div></details>`;
+    };
+    const claves = Object.keys(MANUAL_RENDER);
+    const visibles = claves.filter(k=>MANUAL_SIEMPRE.includes(k) || deEstaSemana.has(k));
+    // Orden de las visibles: lo de esta semana primero (es lo urgente), luego las fijas.
+    visibles.sort((a,b)=> (deEstaSemana.has(b)?1:0) - (deEstaSemana.has(a)?1:0));
+    const resto = claves.filter(k=>!visibles.includes(k)).map(k=>seccion(k, true)).filter(Boolean);
+    return visibles.map(k=>seccion(k, false)).join('')
+      + (resto.length ? `<details class="man-sec more" data-k="mas" ${abiertas.has('mas')?'open':''}><summary><span class="ico">📚</span>Más del manual <span class="count">${resto.length}</span>${chev}</summary><div class="man-body more-body">${resto.join('')}</div></details>` : '');
   }
 
   // Hoja de información reutilizable (autorregulación, criterios de salida…)
@@ -886,11 +909,11 @@
     else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
 
     const heroHtml = esDiaDescanso
-      ? `<div class="rest-card" style="margin-bottom:14px;"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento hoy. Aprovecha para recuperar.</p></div>`
+      ? `<div class="rest-card" style="margin-bottom:14px;"><div class="rest-week">Semana ${today.semana}</div><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento hoy. Aprovecha para recuperar.</p></div>`
       : `<div class="mood-hero">
         ${moodImg(mode, todayIndex)}
         <div class="caption">
-          <div class="label">${escapeHtml(today.nombre)}</div>
+          <div class="label">Semana ${today.semana} · ${escapeHtml(today.nombre)}</div>
           <div class="title">${moodTitle}</div>
           ${intensidadChip ? `<div class="chips">${intensidadChip}</div>` : ""}
           <div class="desc">${moodDesc}</div>
