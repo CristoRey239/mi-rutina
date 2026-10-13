@@ -106,9 +106,9 @@
   .day-switcher .week{ font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-faint); margin-bottom:2px; }
   .day-switcher .dayname{ font-size:16.5px; font-weight:700; }
   .day-switcher .date{ font-size:12px; color:var(--text-muted); margin-top:2px; }
-  .today-pill{
-    display:inline-block; margin-top:6px; font-size:11px; color:var(--accent-text); background:var(--accent);
-    padding:2px 8px; border-radius:20px; cursor:pointer; border:none; font-weight:700;
+  .today-pill, .day-switcher button.today-pill{
+    display:inline-block; margin-top:8px; font-size:12px; color:var(--accent-text); background:var(--accent);
+    width:auto; height:auto; min-height:32px; padding:6px 14px; border-radius:20px; cursor:pointer; border:none; font-weight:700; white-space:nowrap;
   }
 
   .warm-box{
@@ -362,6 +362,19 @@
   .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
   .micro .d{ color:var(--text); font-weight:700; }
   .micro .f{ color:var(--text-muted); }
+  .week-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px; }
+  .week-card .wk-top{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; color:var(--text); }
+  .week-card .wk-obj{ font-size:13px; color:var(--text-muted); margin-top:4px; line-height:1.5; }
+  .week-card .wk-nota{ font-size:12.5px; color:#E6B450; margin-top:6px; line-height:1.5; }
+  .week-card .wk-crit{ margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
+  .week-card .wk-crit > summary{ cursor:pointer; font-size:13.5px; font-weight:700; color:var(--text); min-height:40px; display:flex; align-items:center; }
+  .week-card .wk-crit .man-body{ border:none; padding:6px 0 0; }
+  .day-info{ background:var(--surface); border-left:3px solid var(--accent); border-radius:0 14px 14px 0; padding:12px 14px; margin-bottom:14px; }
+  .day-info .obj{ font-size:14px; font-weight:700; color:var(--text); line-height:1.45; }
+  .day-info .meta{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  .day-info .meta .lbl{ font-size:14px; }
+  .day-info .meta .chip{ font-size:12px; font-weight:400; }
+  .day-info .nota{ font-size:12.5px; color:#E6B450; margin-top:8px; line-height:1.5; }
   .quick-btn{
     display:block; width:100%; min-height:46px; margin:0 0 14px; background:var(--surface); border:1px solid var(--border);
     color:var(--text); border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;
@@ -436,6 +449,7 @@
         </div>
         <button id="btnNext">›</button>
       </div>
+      <div id="weekInfo"></div>
       <div class="progress-bar-card">
         <div class="progress-top">
           <span id="progressPct">0% completado</span>
@@ -574,7 +588,10 @@
         out.push({
           semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
           descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || [],
-          tipo: d.tipo || null, sinRegistro: !!d.sinRegistro, intensidad: d.intensidad || null
+          tipo: d.tipo || null, sinRegistro: !!d.sinRegistro, intensidad: d.intensidad || null,
+          // Extensión "manual": info de la semana y del día
+          semanaInfo: {fase: sem.fase, tipo: sem.tipo, objetivo: sem.objetivo, nota: sem.nota},
+          objetivo: d.objetivo, nota: d.nota, duracionEstimada: d.duracionEstimada, material: d.material
         });
       });
     });
@@ -795,7 +812,7 @@
     autorregulacion: ['🧭', a => renderAutoreg(a)],
 
     criteriosSalida: ['🚪', list => arr(list).filter(isObj).map(c=>`
-      <div class="man-h">${md(c.fase)}${c.evaluacion?' · '+md(c.evaluacion):''}${Number.isInteger(c.semanaEvaluacion)?' (S'+c.semanaEvaluacion+')':''}</div>
+      <div class="man-h">${md(c.fase)}${c.evaluacion?' · '+md(c.evaluacion):''}${Number.isInteger(c.semanaEvaluacion) && !new RegExp('\\bS'+c.semanaEvaluacion+'\\b').test(txt(c.evaluacion))?' (S'+c.semanaEvaluacion+')':''}</div>
       ${arr(c.criterios).filter(isObj).map(k=>`<div class="rule"><span class="k">✓</span><span class="v acc"><b>${md(k.elemento)}:</b> ${md(k.criterio)}</span></div>`).join('')}
       ${c.siNoCumple?`<p class="man-p"><b>Si no se cumple:</b> ${md(c.siNoCumple)}</p>`:''}`).join('')],
 
@@ -847,6 +864,36 @@
     const resto = claves.filter(k=>!visibles.includes(k)).map(k=>seccion(k, true)).filter(Boolean);
     return visibles.map(k=>seccion(k, false)).join('')
       + (resto.length ? `<details class="man-sec more" data-k="mas" ${abiertas.has('mas')?'open':''}><summary><span class="ico">📚</span>Más del manual <span class="count">${resto.length}</span>${chev}</summary><div class="man-body more-body">${resto.join('')}</div></details>` : '');
+  }
+
+  // Tarjeta de la semana (vista Hoy): fase, tipo, objetivo, nota y, en su semana, los criterios de salida.
+  function weekInfoHtml(d){
+    const w = isObj(d.semanaInfo) ? d.semanaInfo : {};
+    const m = manual();
+    const criterios = m ? arr(m.criteriosSalida).filter(c=>isObj(c) && c.semanaEvaluacion===d.semana) : [];
+    if(!w.fase && !w.tipo && !w.objetivo && !w.nota && !criterios.length) return '';
+    let html = `<div class="week-card">`;
+    if(w.fase || w.tipo) html += `<div class="wk-top">${w.fase ? md(w.fase) : ''} ${chip(w.tipo)}</div>`;
+    if(w.objetivo) html += `<div class="wk-obj">${md(w.objetivo)}</div>`;
+    if(w.nota) html += `<div class="wk-nota">ℹ️ ${md(w.nota)}</div>`;
+    if(criterios.length){
+      let body = ''; try{ body = MANUAL_RENDER.criteriosSalida[1](criterios); }catch(e){}
+      if(body) html += `<details class="wk-crit"><summary>🚪 Criterios de salida de esta semana</summary><div class="man-body">${body}</div></details>`;
+    }
+    return html + `</div>`;
+  }
+
+  // Tarjeta del día (vista Hoy): objetivo, duración estimada, material y nota.
+  function dayInfoHtml(d){
+    const material = arr(d.material).filter(x=>x!=null);
+    if(!d.objetivo && !d.nota && !d.duracionEstimada && !material.length) return '';
+    const meta = (d.duracionEstimada ? `<span class="chip">⏱ ${escapeHtml(txt(d.duracionEstimada))}</span>` : '')
+      + (material.length ? `<span class="lbl">🧰</span>` + material.map(x=>`<span class="chip">${md(x)}</span>`).join('') : '');
+    return `<div class="day-info">
+      ${d.objetivo ? `<div class="obj">🎯 ${md(d.objetivo)}</div>` : ''}
+      ${meta ? `<div class="meta">${meta}</div>` : ''}
+      ${d.nota ? `<div class="nota">📌 ${md(d.nota)}</div>` : ''}
+    </div>`;
   }
 
   // Hoja de información reutilizable (autorregulación, criterios de salida…)
@@ -949,12 +996,14 @@
     el('btnPrev').disabled = viewIndex<=0;
     el('btnNext').disabled = viewIndex>=flatDays.length-1;
 
+    el('weekInfo').innerHTML = weekInfoHtml(d);
+
     dayState = loadDayState(viewIndex);
     const body = el('dayBody');
     body.innerHTML='';
 
     if(d.descanso || !d.ejercicios.length){
-      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>`;
+      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>` + dayInfoHtml(d);
       el('saveBar').style.display='none';
       el('btnCoach').style.display='none';
       el('btnAutoreg').style.display='none';
@@ -964,6 +1013,8 @@
     document.querySelector('.progress-bar-card').style.display='block';
     el('btnCoach').style.display='block';
     el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'block' : 'none';
+
+    body.innerHTML += dayInfoHtml(d);
 
     if(d.sinRegistro){
       body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
