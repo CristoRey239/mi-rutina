@@ -340,6 +340,15 @@
     #splash .sp-icon, #splash .sp-ripple, #splash .sp-orbit{ animation:none; }
   }
 
+  .date-hint{ font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-top:8px; min-height:18px; }
+  .date-hint b{ color:var(--text); }
+  .date-hint .warn{ color:#E6B450; display:block; margin-top:4px; }
+  .plan-banner{
+    background:var(--surface); border:1px solid var(--accent); border-radius:12px;
+    padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.5; color:var(--text-muted);
+  }
+  .plan-banner b{ color:var(--text); }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -389,6 +398,7 @@
   </div>
 
   <div id="appContent" style="display:none;">
+    <div class="plan-banner" id="planBanner" style="display:none;"></div>
     <div class="tabs">
       <button class="tab-btn active" id="tabDashboard">Dashboard</button>
       <button class="tab-btn" id="tabDia">Hoy</button>
@@ -444,8 +454,9 @@
     <label class="block">O pega el JSON directamente</label>
     <textarea id="jsonPaste" placeholder='{"programa": "...", "fechaInicio": "2026-09-09", "semanas": [...] }'></textarea>
 
-    <label class="block">Fecha de inicio (sobrescribe la del JSON, opcional)</label>
+    <label class="block">Fecha de inicio del plan (día 1 de la semana 1)</label>
     <input type="date" id="startDateInput">
+    <div class="date-hint" id="startDateHint"></div>
 
     <label class="block">URL de Google Apps Script (para guardar en Sheets)</label>
     <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
@@ -558,6 +569,42 @@
       }catch(e){ return false; }
     }
     return false;
+  }
+
+  // Días desde el inicio del plan hasta hoy, sin recortar (negativo = aún no empieza).
+  function rawTodayOffset(sd){ return daysBetween(sd || startDate, new Date()); }
+  function planEndDate(sd){ const e = new Date(sd || startDate); e.setDate(e.getDate()+flatDays.length-1); return e; }
+
+  function renderPlanBanner(){
+    const off = rawTodayOffset();
+    const banner = el('planBanner');
+    if(off < 0){
+      banner.innerHTML = `📅 Tu plan empieza el <b>${fmtDate(startDate)}</b> (faltan ${-off} ${-off===1?'día':'días'}). Mientras tanto ves el primer día. Puedes cambiar la fecha de inicio en ⚙.`;
+    } else if(off >= flatDays.length){
+      banner.innerHTML = `🏁 Tu plan terminó el <b>${fmtDate(planEndDate())}</b>. Ves el último día; carga un plan nuevo desde ⚙ o compártelo desde tu entrenador.`;
+    } else { banner.style.display = 'none'; return; }
+    banner.style.display = 'block';
+  }
+
+  const DIAS_SEMANA = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+  const sinTildes = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // Texto bajo la fecha de inicio en ⚙: qué día del plan sería hoy con la fecha elegida.
+  function updateStartDateHint(){
+    const hint = el('startDateHint');
+    const iso = el('startDateInput').value;
+    if(!iso || !routine || !flatDays.length){ hint.innerHTML = ''; return; }
+    const sd = parseDate(iso);
+    const off = rawTodayOffset(sd);
+    let html;
+    if(off < 0) html = `El plan empezaría el ${fmtDate(sd)}: faltan ${-off} ${-off===1?'día':'días'}. Hasta entonces verás el primer día.`;
+    else if(off >= flatDays.length) html = `Con esta fecha el plan ya terminó (el ${fmtDate(planEndDate(sd))}).`;
+    else html = `Con esta fecha, hoy corresponde a: <b>Semana ${flatDays[off].semana} · ${escapeHtml(flatDays[off].nombre)}</b>.`;
+    const primerNombre = sinTildes(String(flatDays[0].nombre||'').split(/[\s—-]/)[0]);
+    const diaFecha = DIAS_SEMANA[sd.getDay()];
+    if(DIAS_SEMANA.includes(primerNombre) && primerNombre !== diaFecha){
+      html += `<span class="warn">⚠️ El día 1 del plan es «${escapeHtml(String(flatDays[0].nombre).split(/\s/)[0])}», pero el ${fmtDate(sd)} es ${diaFecha.replace('miercoles','miércoles').replace('sabado','sábado')}.</span>`;
+    }
+    hint.innerHTML = html;
   }
 
   function computeTodayIndex(){
@@ -809,6 +856,7 @@
 
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
+    renderPlanBanner();
 
     const d = flatDays[viewIndex];
     const viewDate = new Date(startDate);
@@ -1149,6 +1197,7 @@
     el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
     settingsInitialStart = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
     el('startDateInput').value = settingsInitialStart;
+    updateStartDateHint();
     renderBackupBox();
     el('overlay').classList.add('show');
   }
@@ -1156,6 +1205,8 @@
   el('btnSettings').addEventListener('click', openSettings);
   el('btnOpenSettingsEmpty').addEventListener('click', openSettings);
   el('btnCancelSettings').addEventListener('click', closeSettings);
+  el('startDateInput').addEventListener('input', updateStartDateHint);
+  el('startDateInput').addEventListener('change', updateStartDateHint);
   el('btnResetProgress').addEventListener('click', ()=>{
     if(confirm('¿Seguro que quieres borrar todo tu progreso guardado en este celular? Esto no se puede deshacer (tu Google Sheet no se ve afectado).')){
       localStorage.removeItem(LS_LOGS);
