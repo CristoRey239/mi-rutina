@@ -166,7 +166,7 @@
   .rest-btn{
     background:var(--surface-2); border:1px solid var(--border); color:var(--mint-on-dark);
     border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;
-    margin-bottom:10px;
+    margin-bottom:12px; min-height:44px; padding:10px 14px;
   }
   .rest-btn:hover{ border-color:var(--mint); }
 
@@ -184,33 +184,61 @@
   }
 
   .exercise{
-    background:var(--surface); border-radius:14px; padding:16px 16px 14px; margin-bottom:12px;
+    background:var(--surface); border-radius:14px; margin-bottom:12px;
     border-left:4px solid var(--cat-complementario);
     box-shadow:0 4px 16px rgba(0,0,0,0.22);
-    transition:opacity .2s ease;
+    transition:opacity .2s ease, box-shadow .2s ease;
+    scroll-margin-top:12px;
   }
+  .exercise.open{ box-shadow:0 8px 26px rgba(0,0,0,0.38); }
   .exercise[data-cat="especifico"]{ border-left-color:var(--cat-especifico); }
   .exercise[data-cat="fuerza-base"]{ border-left-color:var(--cat-fuerza); }
   .exercise[data-cat="complementario"]{ border-left-color:var(--cat-complementario); }
-  .exercise.done{ opacity:0.62; }
+  .exercise.done:not(.open){ opacity:0.62; }
   .cat-legend{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; padding:0 2px; }
   .cat-legend .item{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); }
   .cat-legend .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
   .cat-legend .dot.especifico{ background:var(--cat-especifico); }
   .cat-legend .dot.fuerza-base{ background:var(--cat-fuerza); }
   .cat-legend .dot.complementario{ background:var(--cat-complementario); }
-  .exercise-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px; }
-  .exercise-head h3{ font-size:15px; margin:0; font-weight:700; line-height:1.3; }
-  .check-toggle{
-    flex-shrink:0; width:26px;height:26px; border-radius:7px; border:1.5px solid var(--border);
-    background:var(--surface-2); cursor:pointer; display:flex;align-items:center;justify-content:center;
-    color:transparent; font-size:15px; transition:transform .15s ease;
+  /* Tarjeta desplegable: resumen (siempre visible) + cuerpo que se abre */
+  .ex-summary{
+    display:flex; align-items:flex-start; gap:12px; padding:14px 14px 14px 16px; min-height:64px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; border-radius:0 14px 14px 0;
   }
-  .check-toggle.checked{ background:var(--mint); border-color:var(--mint); color:var(--mint-text); transform:scale(1.05); }
-  .tecnica-line{ font-size:12px; color:var(--text-faint); font-style:italic; margin-bottom:10px; line-height:1.5; }
-  .plan-line{ font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:12px; }
-  .plan-line b{ color:var(--text); font-weight:700; }
-  .plan-line .sep{ color:var(--text-faint); margin:0 6px; }
+  .ex-summary:active{ background:rgba(255,255,255,0.03); }
+  .ex-summary:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .ex-sum-main{ flex:1; min-width:0; }
+  .ex-sum-main h3{ font-size:15px; margin:0; font-weight:700; line-height:1.3; }
+  .ex-desc{ font-size:12.5px; color:var(--text-faint); line-height:1.45; margin-top:3px; }
+  .ex-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .ex-chip{ background:var(--surface-2); border-radius:7px; padding:4px 8px; font-size:12px; color:var(--text-muted); white-space:nowrap; }
+  .ex-chip b{ color:var(--text); font-weight:700; }
+  .ex-side{ display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0; padding-top:1px; }
+  .ex-status{
+    width:28px; height:28px; border-radius:50%; border:1.5px solid var(--border); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; font-size:15px; color:transparent;
+    transition:background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .exercise.done .ex-status{ background:var(--mint); border-color:var(--mint); color:var(--mint-text); }
+  .ex-chevron{ width:20px; height:20px; color:var(--text-faint); transition:transform .25s ease; }
+  .exercise.open .ex-chevron{ transform:rotate(180deg); }
+
+  .ex-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
+  .exercise.open .ex-body{ grid-template-rows:1fr; }
+  .ex-body-inner{ overflow:hidden; min-height:0; }
+  .ex-body-content{ margin:0 14px 0 16px; padding:14px 0 16px; border-top:1px solid var(--border); }
+  .tecnica-line{ font-size:12.5px; color:var(--text-muted); font-style:italic; margin-bottom:12px; line-height:1.5; }
+  .tecnica-line b{ font-style:normal; color:var(--text-faint); font-weight:700; }
+  .done-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:48px; margin-top:12px;
+    background:var(--surface-2); border:1.5px solid var(--border); color:var(--text); border-radius:11px;
+    font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .2s ease, border-color .2s ease;
+  }
+  .exercise.done .done-btn{ background:var(--mint); border-color:var(--mint); color:var(--mint-text); }
+  @media (prefers-reduced-motion: reduce){
+    .ex-body, .ex-chevron, .ex-status{ transition:none; }
+  }
 
   .actual-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
   .series-block{ margin-bottom:10px; }
@@ -220,13 +248,13 @@
   .serie-row .serie-num{ font-size:12.5px; color:var(--text-muted); font-weight:700; }
   .serie-row input{
     width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
-    border-radius:8px; padding:8px 9px; font-size:13.5px; font-family:inherit;
+    border-radius:8px; padding:8px 9px; font-size:14px; font-family:inherit; min-height:44px;
   }
   .serie-row input:focus{ outline:none; border-color:var(--accent); }
   .field label{ display:block; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; }
   .field input, .field textarea{
     width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
-    border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;
+    border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit; min-height:44px;
   }
   .field input:focus, .field textarea:focus{ outline:none; border-color:var(--accent); }
   .field.full{ grid-column:1 / -1; }
@@ -526,6 +554,26 @@
     if(secMatch) return Math.round(parseFloat(secMatch[1]));
     return null;
   }
+  // "90s" → "90 s", "2.5 min" → "150 s", "4-5 min" → "240–300 s", "-" → "sin descanso"
+  function fmtRestSeconds(str){
+    if(str==null) return '—';
+    const s = String(str).trim();
+    if(s==='-' || s==='') return 'sin descanso';
+    const range = s.match(/([\d.]+)\s*-\s*([\d.]+)\s*(min|s)\b/i);
+    if(range){
+      const k = /min/i.test(range[3]) ? 60 : 1;
+      return Math.round(parseFloat(range[1])*k)+'–'+Math.round(parseFloat(range[2])*k)+' s';
+    }
+    const sec = parseTimeToSeconds(s);
+    return sec==null ? s : sec+' s';
+  }
+  // Descripción breve para la tarjeta cerrada: "descripcion" del JSON, o el inicio de "tecnica".
+  function shortDesc(ex){
+    const src = (typeof ex.descripcion==='string' && ex.descripcion.trim()) || (typeof ex.tecnica==='string' && ex.tecnica.trim()) || '';
+    const first = src.split('\n')[0];
+    return first.length>70 ? first.slice(0,67).trimEnd()+'…' : first;
+  }
+
   function estimateExerciseSeconds(ex){
     const restSec = parseTimeToSeconds(ex.descansoEntreSeries) ?? 60;
     let activeSec = null;
@@ -783,24 +831,39 @@
 
       const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
       const restBtnHtml = restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : '';
+      const desc = shortDesc(ex);
+      const isOpen = openEx && openEx.day===viewIndex && openEx.i===i;
+      if(isOpen) card.classList.add('open');
+      card.dataset.i = i;
 
       card.innerHTML = `
-        <div class="exercise-head">
-          <h3>${escapeHtml(ex.nombre)}</h3>
-          <button class="check-toggle ${st.completado?'checked':''}" data-i="${i}">&#10003;</button>
+        <div class="ex-summary" role="button" tabindex="0" aria-expanded="${isOpen}">
+          <div class="ex-sum-main">
+            <h3>${escapeHtml(ex.nombre)}</h3>
+            ${desc ? `<div class="ex-desc">${escapeHtml(desc)}</div>` : ''}
+            <div class="ex-chips">
+              <span class="ex-chip"><b>${ex.series ?? '—'}</b> series</span>
+              <span class="ex-chip"><b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps</span>
+              <span class="ex-chip">desc. <b>${escapeHtml(fmtRestSeconds(ex.descansoEntreSeries))}</b></span>
+              <span class="ex-chip">RIR <b>${escapeHtml(String(ex.rir ?? '—'))}</b></span>
+            </div>
+          </div>
+          <div class="ex-side">
+            <span class="ex-status" aria-label="${st.completado?'Completado':'Pendiente'}">&#10003;</span>
+            <svg class="ex-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+          </div>
         </div>
-        ${ex.tecnica ? `<div class="tecnica-line">${escapeHtml(ex.tecnica)}</div>` : ''}
-        <div class="plan-line">
-          <b>${ex.series ?? '—'}</b> series<span class="sep">·</span>
-          <b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps<span class="sep">·</span>
-          <b>${escapeHtml(String(ex.descansoEntreSeries ?? '—'))}</b> descanso<span class="sep">·</span>
-          RIR <b>${ex.rir ?? '—'}</b>
-        </div>
-        ${restBtnHtml}
-        ${recordHtml}
-        <div class="actual-grid" style="margin-top:2px;">
-          <div class="field full"><label>Notas del ejercicio</label>
-            <textarea data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor, etc.">${escapeHtml(st.descripcion)}</textarea></div>
+        <div class="ex-body" ${isOpen ? '' : 'inert'}>
+          <div class="ex-body-inner"><div class="ex-body-content">
+            ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${escapeHtml(ex.tecnica)}</div>` : ''}
+            ${restBtnHtml}
+            ${recordHtml}
+            <div class="actual-grid" style="margin-top:2px;">
+              <div class="field full"><label>Cómo lo realicé</label>
+                <textarea data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor, etc.">${escapeHtml(st.descripcion)}</textarea></div>
+            </div>
+            <button class="done-btn" data-i="${i}">${st.completado ? '&#10003; Completado' : 'Marcar como completado'}</button>
+          </div></div>
         </div>
       `;
       body.appendChild(card);
@@ -818,14 +881,27 @@
       });
     });
 
-    body.querySelectorAll('.check-toggle').forEach(btn=>{
+    body.querySelectorAll('.ex-summary').forEach(sum=>{
+      sum.addEventListener('click', ()=> toggleExercise(sum.parentElement));
+      sum.addEventListener('keydown', e=>{
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleExercise(sum.parentElement); }
+      });
+    });
+
+    // Marcar completado sin redibujar: la tarjeta sigue abierta y no salta.
+    body.querySelectorAll('.done-btn').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const i = btn.dataset.i;
         const ex = d.ejercicios[i];
         dayState[i] = dayState[i] || defaultExState(ex);
         dayState[i].completado = !dayState[i].completado;
         saveDayState(viewIndex, dayState);
-        renderDay();
+        const done = dayState[i].completado;
+        const card = btn.closest('.exercise');
+        card.classList.toggle('done', done);
+        card.querySelector('.ex-status').setAttribute('aria-label', done ? 'Completado' : 'Pendiente');
+        btn.innerHTML = done ? '&#10003; Completado' : 'Marcar como completado';
+        updateProgressBar(d);
       });
     });
     body.querySelectorAll('[data-field="porSerieReps"], [data-field="porSerieRir"], [data-field="porSerieLadoA"], [data-field="porSerieLadoB"]').forEach(inp=>{
@@ -848,6 +924,28 @@
         saveDayState(viewIndex, dayState);
       });
     });
+  }
+
+  // Acordeón: abrir una tarjeta cierra la anterior.
+  let openEx = null; // {day, i}
+  function setCardOpen(card, open){
+    card.classList.toggle('open', open);
+    card.querySelector('.ex-summary').setAttribute('aria-expanded', open);
+    card.querySelector('.ex-body').inert = !open;
+  }
+  function toggleExercise(card){
+    const i = Number(card.dataset.i);
+    const willOpen = !card.classList.contains('open');
+    el('dayBody').querySelectorAll('.exercise.open').forEach(c=>{ if(c!==card) setCardOpen(c, false); });
+    setCardOpen(card, willOpen);
+    openEx = willOpen ? {day: viewIndex, i} : null;
+    if(willOpen){
+      // Cuando termina la animación (y la anterior se cerró), asegurar que el inicio de la tarjeta se vea.
+      setTimeout(()=>{
+        const top = card.getBoundingClientRect().top;
+        if(top < 0 || top > window.innerHeight*0.6) card.scrollIntoView({block:'start', behavior:'smooth'});
+      }, 270);
+    }
   }
 
   function updateProgressBar(d){
