@@ -665,7 +665,7 @@
   // Descripción breve para la tarjeta cerrada: "descripcion" del JSON, o el inicio de "tecnica".
   function shortDesc(ex){
     const src = (typeof ex.descripcion==='string' && ex.descripcion.trim()) || (typeof ex.tecnica==='string' && ex.tecnica.trim()) || '';
-    const first = src.split('\n')[0];
+    const first = src.split('\n')[0].replace(/\*\*/g, ''); // texto plano: no cortar una negrita a la mitad
     return first.length>70 ? first.slice(0,67).trimEnd()+'…' : first;
   }
 
@@ -961,7 +961,7 @@
         </div>
         <div class="ex-body" ${isOpen ? '' : 'inert'}>
           <div class="ex-body-inner"><div class="ex-body-content">
-            ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${escapeHtml(ex.tecnica)}</div>` : ''}
+            ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
             ${restBtnHtml}
             ${recordHtml}
             <div class="actual-grid" style="margin-top:2px;">
@@ -1227,6 +1227,139 @@
   // ---------- Validación del plan ----------
   const CATEGORIAS = ['especifico','fuerza-base','complementario'];
   const INTENSIDADES = ['alta','media','baja'];
+
+  // ---------- Extensión "manual": mini-esquema (solo genera advertencias, nunca bloquea) ----------
+  const S = {
+    str:  {test: v=>typeof v==='string', desc:'texto'},
+    int:  {test: v=>Number.isInteger(v), desc:'un número entero'},
+    num:  {test: v=>typeof v==='number' && isFinite(v), desc:'un número'},
+    date: {test: v=>isValidIsoDate(v), desc:'una fecha "AAAA-MM-DD"'},
+    time: {test: v=>typeof v==='string' && (v.trim()==='-' || parseTimeToSeconds(v)!=null), desc:'un tiempo con unidad ("90s", "2 min")'},
+    enum: (...o)=>({test: v=>o.includes(v), desc:'uno de: '+o.map(x=>'"'+x+'"').join(', ')}),
+    list: of=>({list: of}),
+    obj:  (fields, req=[])=>({fields, req})
+  };
+  function checkShape(v, shape, path, out){
+    if(v==null) return;
+    if(shape.list){
+      if(!Array.isArray(v)){ out.push(`${path}: debe ser una lista [ ... ].`); return; }
+      v.forEach((x,i)=> checkShape(x, shape.list, `${path} #${i+1}`, out));
+    } else if(shape.fields){
+      if(!isObj(v)){ out.push(`${path}: debe ser un objeto { ... }.`); return; }
+      shape.req.forEach(k=>{ if(v[k]==null) out.push(`${path}: falta "${k}".`); });
+      for(const k in shape.fields) checkShape(v[k], shape.fields[k], `${path} › ${k}`, out);
+    } else if(!shape.test(v)){
+      out.push(`${path}: debe ser ${shape.desc}; llegó ${JSON.stringify(v)}.`);
+    }
+  }
+  const TIPOS_FASE = ['carga','descarga','test','realizacion','taper','competencia','transicion'];
+  const strList = S.list(S.str), intList = S.list(S.int);
+  const condAcc = S.obj({condicion:S.str, accion:S.str}, ['condicion','accion']);
+  const MICRO_DIA = S.obj({dia:S.str, carga:S.enum('alta','media','baja','descanso'), foco:S.str, aplicaDesde:S.int, nota:S.str}, ['dia']);
+  const MANUAL_SECCIONES = {
+    atleta: ['Atleta', S.obj({perfil:strList, equipamiento:strList, salud:strList, limitaciones:strList,
+      combos:S.list(S.obj({nombre:S.str, secuencia:S.str, registro:S.str}, ['nombre'])), ajustesVigentes:strList})],
+    macrociclo: ['Macrociclo', S.obj({
+      fases:S.list(S.obj({semanas:intList, nombre:S.str, tipo:S.enum(...TIPOS_FASE), objetivo:S.str}, ['semanas','nombre'])),
+      eventos:S.list(S.obj({fecha:S.date, nombre:S.str, importancia:S.enum('principal','secundaria')}, ['fecha','nombre'])),
+      nota:S.str})],
+    // Se acepta como lista de días o como { dias: [...], aplicaDesde, nota }.
+    microciclo: ['Microciclo', null],
+    tests: ['Tests', S.obj({semanas:intList, instrucciones:strList,
+      estandares:S.list(S.obj({nombre:S.str, texto:S.str}, ['nombre','texto'])), registro:strList, nota:S.str})],
+    autorregulacion: ['Autorregulación', S.obj({principio:S.str,
+      grupos:S.list(S.obj({titulo:S.str, reglas:S.list(condAcc)}, ['titulo','reglas']))})],
+    criteriosSalida: ['Criterios de salida', S.list(S.obj({fase:S.str, evaluacion:S.str, semanaEvaluacion:S.int,
+      criterios:S.list(S.obj({elemento:S.str, criterio:S.str}, ['elemento','criterio'])), siNoCumple:S.str}, ['criterios']))],
+    progresiones: ['Progresiones', S.list(S.obj({ejercicio:S.str, pasos:strList, nota:S.str}, ['ejercicio','pasos']))],
+    ajustesPorFase: ['Ajustes por fase', S.list(S.obj({ambito:S.str, semanas:intList, ajuste:S.str}, ['ajuste']))],
+    protocolos: ['Protocolos', S.list(S.obj({titulo:S.str, descripcion:S.str, casos:S.list(condAcc)}, ['titulo']))],
+    notas: ['Notas', strList]
+  };
+  const SEMANA_EXT = S.obj({fase:S.str, tipo:S.enum(...TIPOS_FASE), objetivo:S.str, nota:S.str});
+  const DIA_EXT = S.obj({objetivo:S.str, duracionEstimada:S.time, nota:S.str, material:strList});
+  const EJ_EXT = S.obj({
+    bloque:S.obj({id:S.str, orden:S.int, modo:S.enum('alternado','superserie','circuito'), descansoEntreEjercicios:S.time, duracion:S.time}, ['id']),
+    progresion:S.str,
+    test:S.obj({id:S.str, etiqueta:S.str, unidad:S.enum('reps','s','intentos')}, ['id','etiqueta']),
+    metronomo:S.obj({bpm:S.num, subida:S.int, bajada:S.int, porcentaje:S.num, testRef:S.str, etiquetaRef:S.str}, ['bpm']),
+    cortes:strList
+  });
+
+  function validateExtension(r, warnings){
+    const semanasPlan = new Set(r.semanas.map(s=>s.semana));
+    const fueraDelPlan = (lista, path)=>{
+      if(!Array.isArray(lista)) return;
+      const malas = lista.filter(n=>Number.isInteger(n) && !semanasPlan.has(n));
+      if(malas.length) warnings.push(`${path}: la(s) semana(s) ${malas.join(', ')} no existen en el plan.`);
+    };
+    if(r.manual!=null){
+      if(!isObj(r.manual)) warnings.push('Manual: debe ser un objeto { ... }; se ignorará.');
+      else {
+        for(const [k, [titulo, shape]] of Object.entries(MANUAL_SECCIONES)){
+          const v = r.manual[k], path = 'Manual › '+k;
+          if(v==null) continue;
+          if(k==='microciclo') checkShape(v, Array.isArray(v) ? S.list(MICRO_DIA) : S.obj({dias:S.list(MICRO_DIA), aplicaDesde:S.int, nota:S.str}, ['dias']), path, warnings);
+          else checkShape(v, shape, path, warnings);
+        }
+        const m = r.manual;
+        if(m.macrociclo && Array.isArray(m.macrociclo.fases)) m.macrociclo.fases.forEach((f,i)=> isObj(f) && fueraDelPlan(f.semanas, `Manual › macrociclo › fases #${i+1}`));
+        if(m.tests) fueraDelPlan(m.tests.semanas, 'Manual › tests');
+        if(Array.isArray(m.ajustesPorFase)) m.ajustesPorFase.forEach((a,i)=> isObj(a) && fueraDelPlan(a.semanas, `Manual › ajustesPorFase #${i+1}`));
+        if(Array.isArray(m.criteriosSalida)) m.criteriosSalida.forEach((c,i)=> isObj(c) && fueraDelPlan([c.semanaEvaluacion], `Manual › criteriosSalida #${i+1}`));
+      }
+    }
+
+    // Semanas, días y ejercicios
+    const tests = new Set(), testsEtiqueta = new Set(), refs = [];
+    r.semanas.forEach((s, si)=>{
+      if(!isObj(s)) return;
+      const wl = 'Semana '+(Number.isInteger(s.semana) ? s.semana : '#'+(si+1));
+      checkShape(s, SEMANA_EXT, wl, warnings);
+      (s.dias||[]).forEach((d, di)=>{
+        if(!isObj(d)) return;
+        const dl = `${wl}, Día ${di+1}` + (typeof d.nombre==='string' && d.nombre.trim() ? ` «${d.nombre.trim()}»` : '');
+        checkShape(d, DIA_EXT, dl, warnings);
+        const vistos = [];
+        (Array.isArray(d.ejercicios) ? d.ejercicios : []).forEach((ex, ei)=>{
+          if(!isObj(ex)) return;
+          const el_ = `${dl}, ejercicio ${ei+1}` + (typeof ex.nombre==='string' ? ` «${ex.nombre}»` : '');
+          checkShape(ex, EJ_EXT, el_, warnings);
+          if(isObj(ex.test) && typeof ex.test.id==='string'){ tests.add(ex.test.id); testsEtiqueta.add(ex.test.id+'|'+ex.test.etiqueta); }
+          if(isObj(ex.metronomo)){
+            if(ex.metronomo.porcentaje!=null && ex.metronomo.testRef==null) warnings.push(`${el_} › metronomo: trae "porcentaje" pero no "testRef"; se mostrarán las repeticiones tal cual.`);
+            if(typeof ex.metronomo.testRef==='string') refs.push({ref: ex.metronomo.testRef, etiqueta: ex.metronomo.etiquetaRef, path: el_});
+          }
+          // Los ejercicios de un mismo bloque deben ir seguidos para agruparlos.
+          const bid = isObj(ex.bloque) && typeof ex.bloque.id==='string' ? ex.bloque.id : null;
+          if(bid && vistos.includes(bid) && vistos[vistos.length-1]!==bid) warnings.push(`${el_}: el bloque "${bid}" no va seguido de sus otros ejercicios; ordénalos juntos para agruparlos.`);
+          vistos.push(bid);
+        });
+      });
+    });
+    refs.forEach(({ref, etiqueta, path})=>{
+      if(!tests.has(ref)) warnings.push(`${path} › metronomo: "testRef" ${JSON.stringify(ref)} no corresponde a ningún "test.id" del plan.`);
+      else if(etiqueta!=null && !testsEtiqueta.has(ref+'|'+etiqueta)) warnings.push(`${path} › metronomo: no hay un test ${JSON.stringify(ref)} con etiqueta ${JSON.stringify(etiqueta)} en el plan.`);
+    });
+  }
+
+  // Resumen de lo que trae la extensión, para la vista previa.
+  function extensionSummary(r){
+    const secciones = isObj(r.manual) ? Object.entries(MANUAL_SECCIONES).filter(([k])=>r.manual[k]!=null).map(([,v])=>v[0]) : [];
+    let tests = 0, metronomo = 0; const bloques = new Set();
+    r.semanas.forEach(s=>(s.dias||[]).forEach((d,di)=>(d.ejercicios||[]).forEach(ex=>{
+      if(!isObj(ex)) return;
+      if(isObj(ex.test)) tests++;
+      if(isObj(ex.metronomo)) metronomo++;
+      if(isObj(ex.bloque) && ex.bloque.id!=null) bloques.add(s.semana+'|'+di+'|'+ex.bloque.id);
+    })));
+    return {secciones, tests, metronomo, bloques: bloques.size};
+  }
+
+  // Texto con **negrita** simple (markdown) → HTML seguro.
+  function mdInline(s){
+    return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  }
   function isObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v); }
   function isBlank(v){ return v==null || (typeof v==='string' && !v.trim()); }
   function isValidIsoDate(v){
@@ -1308,6 +1441,7 @@
         });
       });
     });
+    if(!errors.length) validateExtension(r, warnings);
     if(sinIntensidad) warnings.push(`${sinIntensidad} ${sinIntensidad===1 ? 'día de entrenamiento no trae' : 'días de entrenamiento no traen'} "intensidad"; la imagen (intenso/calma) se deducirá del nombre del día y del RIR.`);
     return {errors, warnings};
   }
@@ -1373,7 +1507,16 @@
         <div class="pv-stat"><div class="k">Fecha de inicio</div><div class="v">${fmtDate(parseDate(fecha))}</div>${fechaNota ? `<div class="k" style="margin:2px 0 0;text-transform:none;">${fechaNota.trim()}</div>` : ''}</div>
       </div>`;
 
-      if(warnings.length) html += listBox('warn', '⚠️ Advertencias (se puede cargar igual)', warnings, 8);
+      const ext = extensionSummary(plan);
+      const extras = [
+        ext.secciones.length ? `Manual con: <b>${ext.secciones.join(', ')}</b>` : null,
+        ext.tests ? `${ext.tests} ${ext.tests===1?'ejercicio':'ejercicios'} de test` : null,
+        ext.metronomo ? `${ext.metronomo} con metrónomo` : null,
+        ext.bloques ? `${ext.bloques} ${ext.bloques===1?'bloque':'bloques'} de superserie/alternado` : null
+      ].filter(Boolean);
+      if(extras.length) html += `<div class="pv-box info"><h3>📘 Información adicional del plan</h3>${extras.join(' · ')}</div>`;
+
+      if(warnings.length) html += listBox('warn', '⚠️ Advertencias (se puede cargar igual)', warnings, 12);
 
       if(s.primerDia){
         const exs = s.primerDia.ejercicios.map(ex=>{
