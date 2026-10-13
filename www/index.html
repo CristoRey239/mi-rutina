@@ -76,36 +76,6 @@
   .empty h2{ font-size:16px; margin:0 0 8px; }
   .empty p{ color:var(--text-muted); font-size:14px; line-height:1.55; margin:0 0 18px; }
 
-  /* Dashboard */
-  .ring-card{
-    background:var(--surface); border-radius:18px; padding:20px; margin-bottom:14px;
-    display:flex; align-items:center; gap:18px;
-    box-shadow:0 6px 24px rgba(0,0,0,0.28); border:1px solid var(--border);
-  }
-  .ring-card .ring{ flex-shrink:0; }
-  .ring-card .info .label{ font-size:12.5px; color:var(--text-muted); margin-bottom:4px; }
-  .ring-card .info .big{ font-size:26px; font-weight:700; }
-  .ring-card .info .sub{ font-size:12.5px; color:var(--text-faint); margin-top:2px; }
-
-  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
-  .stat-card{ background:var(--surface); border-radius:16px; padding:14px 14px; box-shadow:0 4px 16px rgba(0,0,0,0.22); }
-  .stat-card .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:8px; }
-  .stat-card .value{ font-size:20px; font-weight:700; }
-  .stat-card.mint{ background:var(--mint-deep); }
-  .stat-card.mint .label{ color:var(--mint-on-dark); opacity:0.75; }
-  .stat-card.mint .value{ color:var(--mint-on-dark); }
-  .stat-card.coral{ background:var(--coral-deep); }
-  .stat-card.coral .label{ color:var(--coral-on-dark); opacity:0.75; }
-  .stat-card.coral .value{ color:var(--coral-on-dark); }
-
-  .list-card{ background:var(--surface); border-radius:16px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 16px rgba(0,0,0,0.22); }
-  .list-card .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px; }
-  .cmp-row{ display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
-  .cmp-row:last-child{ border-bottom:none; }
-  .cmp-row .name{ color:var(--text); flex:1; margin-right:8px; }
-  .cmp-row .vals{ color:var(--text-muted); flex-shrink:0; text-align:right; }
-  .cmp-row .vals b{ color:var(--text); }
-
   .mood-hero{
     position:relative; border-radius:18px; overflow:hidden; margin-bottom:14px;
     background:var(--surface); box-shadow:0 8px 28px rgba(0,0,0,0.35);
@@ -117,6 +87,8 @@
   }
   .mood-hero .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; }
   .mood-hero .title{ font-size:18px; font-weight:700; margin-bottom:5px; }
+  .mood-hero .chips{ margin:2px 0 8px; }
+  .mood-hero .chips .chip{ font-size:12px; padding:3px 10px; }
   .mood-hero .desc{ font-size:13px; color:var(--text-muted); line-height:1.55; }
 
   /* Day switcher */
@@ -440,13 +412,11 @@
   <div id="appContent" style="display:none;">
     <div class="plan-banner" id="planBanner" style="display:none;"></div>
     <div class="tabs">
-      <button class="tab-btn active" id="tabDashboard">Dashboard</button>
+      <button class="tab-btn active" id="tabDashboard">Inicio</button>
       <button class="tab-btn" id="tabDia">Hoy</button>
-      <button class="tab-btn" id="tabManual" style="display:none;">Manual</button>
     </div>
 
     <div id="dashboardView"></div>
-    <div id="manualView" style="display:none;"></div>
 
     <div id="diaView" style="display:none;">
       <div class="day-switcher">
@@ -753,16 +723,12 @@
   // ---------- Tabs ----------
   el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
   el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
-  el('tabManual').addEventListener('click', ()=>{ showTab('manual'); });
   function showTab(which){
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
-    el('tabManual').classList.toggle('active', which==='manual');
     el('dashboardView').style.display = which==='dashboard' ? 'block':'none';
     el('diaView').style.display = which==='dia' ? 'block':'none';
-    el('manualView').style.display = which==='manual' ? 'block':'none';
     if(which==='dashboard') renderDashboard();
-    if(which==='manual') renderManual();
   }
 
   // ---------- Manual del plan ----------
@@ -787,14 +753,8 @@
     return n===0 ? 'hoy' : (n>0 ? `en ${n} ${n===1?'día':'días'}` : `hace ${-n} ${n===-1?'día':'días'}`);
   }
 
+  // "atleta" se valida pero no se muestra en la app.
   const MANUAL_RENDER = {
-    atleta: ['🧍', a => !isObj(a) ? '' : [
-      ['Perfil', ulist(a.perfil)], ['Equipamiento', ulist(a.equipamiento)], ['Salud', ulist(a.salud)],
-      ['Limitaciones técnicas', ulist(a.limitaciones)],
-      ['Combos', arr(a.combos).filter(isObj).map(c=>`<div class="man-row"><div class="top">${md(c.nombre)}</div>${c.secuencia?`<div>${md(c.secuencia)}</div>`:''}${c.registro?`<div class="sub">Registro: ${md(c.registro)}</div>`:''}</div>`).join('')],
-      ['Ajustes vigentes', ulist(a.ajustesVigentes)]
-    ].filter(([,h])=>h).map(([t,h])=>`<div class="man-h">${t}</div>${h}`).join('')],
-
     macrociclo: ['🗓️', m => {
       if(!isObj(m)) return '';
       const ahora = semanaActual();
@@ -852,18 +812,18 @@
       + arr(a.grupos).filter(isObj).map(g=>`<div class="man-h">${md(g.titulo)}</div>${reglas(g.reglas)}`).join('');
   }
 
-  function renderManual(){
+  // Secciones del manual para la pantalla de inicio (las que estaban abiertas siguen abiertas).
+  function manualSectionsHtml(abiertas){
     const m = manual();
-    if(!m){ el('manualView').innerHTML = ''; return; }
+    if(!m) return '';
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>';
-    const abiertas = new Set([...el('manualView').querySelectorAll('details[open]')].map(d=>d.dataset.k));
-    el('manualView').innerHTML = Object.entries(MANUAL_SECCIONES).map(([k, [titulo]])=>{
-      if(m[k]==null) return '';
+    return Object.entries(MANUAL_SECCIONES).map(([k, [titulo]])=>{
+      if(m[k]==null || !MANUAL_RENDER[k]) return '';
       let body = '';
       try{ body = MANUAL_RENDER[k][1](m[k]); }catch(e){ body = ''; }
       if(!body) return '';
       return `<details class="man-sec" data-k="${k}" ${abiertas.has(k)?'open':''}><summary><span class="ico">${MANUAL_RENDER[k][0]}</span>${titulo}${chev}</summary><div class="man-body">${body}</div></details>`;
-    }).join('') || '<div class="empty"><p>El manual de este plan no tiene contenido para mostrar.</p></div>';
+    }).join('');
   }
 
   // Hoja de información reutilizable (autorregulación, criterios de salida…)
@@ -880,13 +840,6 @@
     if(m) openInfoSheet('🧭 Autorregulación', `<div class="man-body" style="border:none;padding:0;">${renderAutoreg(m.autorregulacion)}</div>`);
   });
 
-  // Pestaña Manual y botón de autorregulación: solo si el plan los trae.
-  function updateManualUi(){
-    const m = manual();
-    el('tabManual').style.display = m ? '' : 'none';
-    if(!m && el('tabManual').classList.contains('active')) showTab('dashboard');
-    if(el('tabManual').classList.contains('active')) renderManual();
-  }
 
   // ---------- Mood illustration (original, no copyrighted characters) ----------
   const MOOD_IMAGES = {
@@ -910,112 +863,42 @@
     return avgRir!=null && avgRir<=2;
   }
 
-  // ---------- Dashboard ----------
-  function weekIndicesFor(idx){
-    const sem = flatDays[idx].semana;
-    const out = [];
-    flatDays.forEach((d,i)=>{ if(d.semana===sem) out.push(i); });
-    return out;
-  }
-
+  // ---------- Inicio: imagen del día con su intensidad + secciones del manual ----------
+  const ETIQUETA_INTENSIDAD = {alta:"Intensidad alta", media:"Intensidad media", baja:"Intensidad baja"};
   function renderDashboard(){
     todayIndex = computeTodayIndex();
-    const weekIdxs = weekIndicesFor(todayIndex);
-    let seriesPlan=0, seriesDone=0, diasEntrenadosSemana=0, diasPlanSemana=0;
-    weekIdxs.forEach(i=>{
-      const d = flatDays[i];
-      if(d.descanso || !d.ejercicios.length) return;
-      diasPlanSemana++;
-      const st = loadDayState(i);
-      let algunoHecho=false;
-      d.ejercicios.forEach((ex,ei)=>{
-        const s = ex.series || 0;
-        seriesPlan += s;
-        const done = st[ei] && st[ei].completado;
-        if(done){ seriesDone += s; algunoHecho=true; }
-      });
-      if(algunoHecho) diasEntrenadosSemana++;
-    });
-    const pct = seriesPlan>0 ? Math.round((seriesDone/seriesPlan)*100) : 0;
-
-    let diasEntrenadosTotal=0, diasPlanTotal=0;
-    flatDays.forEach((d,i)=>{
-      if(d.descanso || !d.ejercicios.length) return;
-      diasPlanTotal++;
-      const st = loadDayState(i);
-      const algunoHecho = d.ejercicios.some((ex,ei)=> st[ei] && st[ei].completado);
-      if(algunoHecho) diasEntrenadosTotal++;
-    });
-
     const today = flatDays[todayIndex];
-    const todaySt = loadDayState(todayIndex);
-    let repsRows = '', rirRows = '', avgRirVals = [];
-    if(!today.descanso && today.ejercicios.length){
-      today.ejercicios.forEach((ex,ei)=>{
-        const st = todaySt[ei] || {};
-        const repsRealStr = st.porSerie ? serializePorSerie(st.porSerie) : (st.repsReal||'—');
-        repsRows += `<div class="cmp-row"><span class="name">${escapeHtml(ex.nombre)}</span><span class="vals"><b>${escapeHtml(repsRealStr)}</b> / plan ${escapeHtml(String(ex.repeticiones??'—'))}</span></div>`;
-        rirRows += `<div class="cmp-row"><span class="name">${escapeHtml(ex.nombre)}</span><span class="vals">RIR objetivo <b>${ex.rir??'—'}</b></span></div>`;
-        const rn = parseRirNumber(ex.rir);
-        if(rn!=null) avgRirVals.push(rn);
-      });
-    }
-    const avgRir = avgRirVals.length ? (avgRirVals.reduce((a,b)=>a+b,0)/avgRirVals.length) : null;
+    const rirs = today.ejercicios.map(ex=>parseRirNumber(ex.rir)).filter(v=>v!=null);
+    const avgRir = rirs.length ? rirs.reduce((a,b)=>a+b,0)/rirs.length : null;
     const esDiaDescanso = today.descanso || !today.ejercicios.length;
-    const esPierna = today.tipo === 'pierna-core';
-    const mode = esPierna ? 'pierna' : (esDiaIntenso(today, avgRir) ? 'intenso' : 'calma');
-    const moodTitle = esPierna ? 'Día de pierna + core' : (mode==='intenso' ? 'Modo intenso' : 'Modo enfoque / recuperación');
+    const esPierna = today.tipo === "pierna-core";
+    const intenso = esDiaIntenso(today, avgRir);
+    const mode = esPierna ? "pierna" : (intenso ? "intenso" : "calma");
+    const moodTitle = esPierna ? "Día de pierna + core" : (mode==="intenso" ? "Modo intenso" : "Modo enfoque / recuperación");
     const moodDesc = esPierna
-      ? 'Trabajo de tren inferior y core complementario. No se registra en la Google Sheet.'
-      : (mode==='intenso'
-        ? 'Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos.'
-        : 'Día de intensidad media o baja: trabajo técnico, de volumen o de recuperación activa.');
-
-    const R = 40, C = 2*Math.PI*R;
-    const dash = C * (pct/100);
+      ? "Trabajo de tren inferior y core complementario." + (today.sinRegistro ? " No se registra en la Google Sheet." : "")
+      : (mode==="intenso"
+        ? "Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos."
+        : "Día de intensidad media o baja: trabajo técnico, de volumen o de recuperación activa.");
+    // Intensidad: la del plan si viene; si no, la deducida (en pierna sin dato no se muestra).
+    let intensidadChip = "";
+    if(today.intensidad) intensidadChip = chip(today.intensidad, ETIQUETA_INTENSIDAD[today.intensidad]);
+    else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
 
     const heroHtml = esDiaDescanso
-      ? `<div class="rest-card" style="margin-bottom:14px;"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento de parque hoy. Aprovecha para recuperar.</p></div>`
+      ? `<div class="rest-card" style="margin-bottom:14px;"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento hoy. Aprovecha para recuperar.</p></div>`
       : `<div class="mood-hero">
         ${moodImg(mode, todayIndex)}
         <div class="caption">
-          <div class="label">${today.nombre}</div>
+          <div class="label">${escapeHtml(today.nombre)}</div>
           <div class="title">${moodTitle}</div>
+          ${intensidadChip ? `<div class="chips">${intensidadChip}</div>` : ""}
           <div class="desc">${moodDesc}</div>
         </div>
       </div>`;
 
-    el('dashboardView').innerHTML = `
-      ${heroHtml}
-
-      <div class="ring-card">
-        <svg class="ring" width="96" height="96" viewBox="0 0 96 96">
-          <circle cx="48" cy="48" r="${R}" stroke="var(--surface-2)" stroke-width="10" fill="none"/>
-          <circle cx="48" cy="48" r="${R}" stroke="var(--accent)" stroke-width="10" fill="none"
-            stroke-dasharray="${dash} ${C}" stroke-linecap="round" transform="rotate(-90 48 48)"/>
-          <text x="48" y="53" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${pct}%</text>
-        </svg>
-        <div class="info">
-          <div class="label">Series completadas — semana ${today.semana}</div>
-          <div class="big">${seriesDone} / ${seriesPlan}</div>
-          <div class="sub">${diasEntrenadosSemana} de ${diasPlanSemana} días entrenados esta semana</div>
-        </div>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-card mint">
-          <div class="label">Días entrenados (total)</div>
-          <div class="value">${diasEntrenadosTotal}/${diasPlanTotal}</div>
-        </div>
-        <div class="stat-card coral">
-          <div class="label">Cumplimiento semanal</div>
-          <div class="value">${pct}%</div>
-        </div>
-      </div>
-
-      ${repsRows ? `<div class="list-card"><div class="label">Reps hoy — real vs plan</div>${repsRows}</div>` : ''}
-      ${rirRows ? `<div class="list-card"><div class="label">Intensidad a aplicar hoy (RIR)</div>${rirRows}</div>` : ''}
-    `;
+    const abiertas = new Set([...el("dashboardView").querySelectorAll("details[open]")].map(d=>d.dataset.k));
+    el("dashboardView").innerHTML = heroHtml + manualSectionsHtml(abiertas);
   }
 
   // ---------- Day view ----------
@@ -1031,7 +914,6 @@
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
     renderPlanBanner();
-    updateManualUi();
 
     const d = flatDays[viewIndex];
     const viewDate = new Date(startDate);
@@ -1522,7 +1404,8 @@
 
   // Resumen de lo que trae la extensión, para la vista previa.
   function extensionSummary(r){
-    const secciones = isObj(r.manual) ? Object.entries(MANUAL_SECCIONES).filter(([k])=>r.manual[k]!=null).map(([,v])=>v[0]) : [];
+    // "atleta" no se muestra en la app, así que tampoco se anuncia.
+    const secciones = isObj(r.manual) ? Object.entries(MANUAL_SECCIONES).filter(([k])=>k!=='atleta' && r.manual[k]!=null).map(([,v])=>v[0]) : [];
     let tests = 0, metronomo = 0; const bloques = new Set();
     r.semanas.forEach(s=>(s.dias||[]).forEach((d,di)=>(d.ejercicios||[]).forEach(ex=>{
       if(!isObj(ex)) return;
