@@ -274,6 +274,28 @@
     background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px;
     font-size:11px; overflow-x:auto; white-space:pre; line-height:1.5;
   }
+
+  /* Vista previa del plan */
+  .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
+  .pv-stat.full{ grid-column:1 / -1; }
+  .pv-stat .k, .pv-day .k{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:3px; }
+  .pv-stat .v{ font-size:15px; font-weight:700; line-height:1.35; }
+  .pv-box{ border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.5; color:var(--text-muted); }
+  .pv-box h3{ font-size:13.5px; margin:0 0 6px; color:var(--text); }
+  .pv-box ul{ margin:0; padding-left:18px; }
+  .pv-box li{ margin-bottom:5px; }
+  .pv-box.err{ background:rgba(227,107,122,0.12); border:1px solid var(--danger); }
+  .pv-box.warn{ background:rgba(230,180,80,0.10); border:1px solid #B8923F; }
+  .pv-box.info{ background:var(--surface-2); border:1px solid var(--border); }
+  .pv-check{ display:flex; gap:10px; align-items:flex-start; margin-top:12px; color:var(--text); cursor:pointer; min-height:44px; }
+  .pv-check input{ width:22px; height:22px; flex-shrink:0; margin:0; accent-color:var(--accent); }
+  .pv-day{ background:var(--surface-2); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  .pv-day .t{ font-size:14.5px; font-weight:700; margin-bottom:4px; }
+  .pv-ex{ padding:8px 0; border-bottom:1px solid var(--border); }
+  .pv-ex:last-child{ border-bottom:none; padding-bottom:0; }
+  .pv-ex .n{ font-size:13.5px; color:var(--text); }
+  .pv-ex .m{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
 </style>
 </head>
 <body>
@@ -357,6 +379,8 @@
       <button class="primary" id="btnApplySettings">Guardar</button>
     </div>
 
+    <div id="backupBox" style="margin-top:14px;"></div>
+
     <details>
       <summary>Formato del JSON esperado</summary>
       <div class="help">
@@ -407,6 +431,10 @@
   </div>
 </div>
 
+<div class="overlay" id="previewOverlay">
+  <div class="sheet" id="previewSheet"></div>
+</div>
+
 <script>
 (function(){
   const LS_ROUTINE = 'calistenia_rutina';
@@ -434,7 +462,8 @@
       (sem.dias||[]).forEach(d=>{
         out.push({
           semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
-          descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || []
+          descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || [],
+          tipo: d.tipo || null, sinRegistro: !!d.sinRegistro
         });
       });
     });
@@ -959,9 +988,12 @@
   el('btnNext').addEventListener('click', ()=>{ viewIndex++; renderDay(); });
   el('btnToday').addEventListener('click', ()=>{ viewIndex = todayIndex; renderDay(); });
 
+  let settingsInitialStart = '';
   function openSettings(){
     el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
-    el('startDateInput').value = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
+    settingsInitialStart = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
+    el('startDateInput').value = settingsInitialStart;
+    renderBackupBox();
     el('overlay').classList.add('show');
   }
   function closeSettings(){ el('overlay').classList.remove('show'); }
@@ -979,19 +1011,241 @@
   el('btnPickFile').addEventListener('click', ()=> el('fileInput').click());
   el('fileInput').addEventListener('change', (e)=>{
     const f = e.target.files[0]; if(!f) return;
-    el('fileName').textContent = f.name;
+    e.target.value = ''; // permite volver a elegir el mismo archivo
     const reader = new FileReader();
-    reader.onload = ()=>{ el('jsonPaste').value = reader.result; };
+    reader.onload = ()=>{ openPlanPreview(reader.result, 'archivo «'+f.name+'»'); };
     reader.readAsText(f);
   });
 
-  // ---------- Recibir un plan (Compartir, Abrir con, portapapeles) ----------
-  // Punto único de entrada: nunca reemplaza el plan actual directamente.
-  // Por ahora deja el JSON en ⚙ para revisarlo; la vista previa lo reemplazará.
-  function openPlanPreview(text, origen){
-    openSettings();
-    el('jsonPaste').value = text;
-    el('fileName').textContent = 'Recibido: '+origen+'. Revísalo y toca Guardar para cargarlo.';
+  // ---------- Validación del plan ----------
+  const CATEGORIAS = ['especifico','fuerza-base','complementario'];
+  function isObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v); }
+  function isBlank(v){ return v==null || (typeof v==='string' && !v.trim()); }
+  function isValidIsoDate(v){
+    if(typeof v!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = parseDate(v);
+    return isoDate(d) === v;
+  }
+
+  function parsePlanText(text){
+    const clean = String(text||'').replace(/^﻿/,'').trim();
+    if(!clean) return {error:'El contenido está vacío.'};
+    try{ return {plan: JSON.parse(clean)}; }
+    catch(e){
+      const msg = String(e.message);
+      let where = '';
+      const lc = msg.match(/line (\d+) column (\d+)/);
+      const pos = msg.match(/position (\d+)/);
+      if(lc) where = ` (línea ${lc[1]}, columna ${lc[2]})`;
+      else if(pos){
+        const before = clean.slice(0, +pos[1]);
+        where = ` (línea ${before.split('\n').length}, columna ${+pos[1] - before.lastIndexOf('\n')})`;
+      }
+      return {error: `No es un JSON válido${where}. Revisa comas, comillas y llaves. Detalle técnico: ${msg}`};
+    }
+  }
+
+  // Devuelve {errors, warnings}. Los errores impiden cargar el plan; las advertencias no.
+  function validateRoutine(r){
+    const errors = [], warnings = [];
+    const q = v => JSON.stringify(v);
+    if(!isObj(r)){ errors.push('El plan debe ser un objeto { ... } que contenga "semanas".'); return {errors, warnings}; }
+    if(r.programa!=null && typeof r.programa!=='string') errors.push('"programa" debe ser texto.');
+    if(r.fechaInicio!=null && !isValidIsoDate(r.fechaInicio)) errors.push(`"fechaInicio" debe ser una fecha AAAA-MM-DD (ej: "2026-09-09"); llegó ${q(r.fechaInicio)}.`);
+    if(!Array.isArray(r.semanas) || !r.semanas.length){ errors.push('Falta "semanas": una lista con al menos una semana.'); return {errors, warnings}; }
+
+    r.semanas.forEach((s, si)=>{
+      if(!isObj(s)){ errors.push(`Semana #${si+1}: debe ser un objeto { "semana": ..., "dias": [...] }.`); return; }
+      const wl = 'Semana '+(Number.isInteger(s.semana) ? s.semana : '#'+(si+1));
+      if(!Number.isInteger(s.semana) || s.semana<1) errors.push(`${wl}: falta "semana" o no es un número entero (1, 2, 3…).`);
+      if(!Array.isArray(s.dias) || !s.dias.length){ errors.push(`${wl}: falta "dias" (una lista con al menos un día).`); return; }
+
+      s.dias.forEach((d, di)=>{
+        if(!isObj(d)){ errors.push(`${wl}, Día ${di+1}: debe ser un objeto { "dia": ..., ... }.`); return; }
+        const dl = `${wl}, Día ${di+1}` + (typeof d.nombre==='string' && d.nombre.trim() ? ` «${d.nombre.trim()}»` : '');
+        if(!Number.isInteger(d.dia) || d.dia<1) errors.push(`${dl}: falta "dia" o no es un número entero.`);
+        if(d.nombre!=null && typeof d.nombre!=='string') errors.push(`${dl}: "nombre" debe ser texto.`);
+        if(d.descanso!=null && typeof d.descanso!=='boolean') errors.push(`${dl}: "descanso" debe ser true o false (sin comillas); llegó ${q(d.descanso)}.`);
+        if(d.sinRegistro!=null && typeof d.sinRegistro!=='boolean') errors.push(`${dl}: "sinRegistro" debe ser true o false (sin comillas).`);
+        if(d.tipo!=null && typeof d.tipo!=='string') errors.push(`${dl}: "tipo" debe ser texto.`);
+        if(d.calentamiento!=null && !(Array.isArray(d.calentamiento) && d.calentamiento.every(c=>typeof c==='string')))
+          errors.push(`${dl}: "calentamiento" debe ser una lista de textos, ej: ["Movilidad de hombro — 5 min"].`);
+
+        if(d.ejercicios!=null && !Array.isArray(d.ejercicios)){ errors.push(`${dl}: "ejercicios" debe ser una lista [ ... ].`); return; }
+        if(d.descanso!==true && !(d.ejercicios && d.ejercicios.length)){
+          errors.push(`${dl}: falta "ejercicios" (o marca "descanso": true si es día de descanso).`); return;
+        }
+
+        (d.ejercicios||[]).forEach((ex, ei)=>{
+          if(!isObj(ex)){ errors.push(`${dl}, ejercicio ${ei+1}: debe ser un objeto { "nombre": ..., ... }.`); return; }
+          const el_ = `${dl}, ejercicio ${ei+1}` + (typeof ex.nombre==='string' && ex.nombre.trim() ? ` «${ex.nombre.trim()}»` : '');
+          if(typeof ex.nombre!=='string' || !ex.nombre.trim()) errors.push(`${el_}: falta "nombre".`);
+          if(!('series' in ex)) errors.push(`${el_}: falta "series" (número entero, o null si no tiene series fijas).`);
+          else if(ex.series!==null && !(Number.isInteger(ex.series) && ex.series>=1)) errors.push(`${el_}: "series" debe ser un número entero mayor que 0 (o null); llegó ${q(ex.series)}.`);
+          if(isBlank(ex.repeticiones) || !['string','number'].includes(typeof ex.repeticiones)) errors.push(`${el_}: falta "repeticiones" (ej: "8-10", "30s", "6 por lado").`);
+          if(isBlank(ex.descansoEntreSeries)) errors.push(`${el_}: falta el descanso ("descansoEntreSeries", ej: "90s", "2 min" o "-" si no hay).`);
+          else if(typeof ex.descansoEntreSeries!=='string') errors.push(`${el_}: "descansoEntreSeries" debe ser texto con unidad, ej: "90s" o "2 min"; llegó ${q(ex.descansoEntreSeries)}.`);
+          else if(ex.descansoEntreSeries.trim()!=='-' && parseTimeToSeconds(ex.descansoEntreSeries)==null)
+            errors.push(`${el_}: no se entiende el descanso ${q(ex.descansoEntreSeries)}. Usa segundos ("90s"), minutos ("2 min") o "-".`);
+          if(ex.rir!=null && !((typeof ex.rir==='number' && isFinite(ex.rir)) || (typeof ex.rir==='string' && ex.rir.trim())))
+            errors.push(`${el_}: "rir" debe ser un número, un rango como "1-2", o null; llegó ${q(ex.rir)}.`);
+          if(ex.tecnica!=null && typeof ex.tecnica!=='string') errors.push(`${el_}: "tecnica" debe ser texto.`);
+          if(ex.descripcion!=null && typeof ex.descripcion!=='string') errors.push(`${el_}: "descripcion" debe ser texto.`);
+          if(ex.categoria!=null && !CATEGORIAS.includes(ex.categoria))
+            warnings.push(`${el_}: categoría ${q(ex.categoria)} desconocida, se mostrará como "complementario". Válidas: ${CATEGORIAS.join(', ')}.`);
+        });
+      });
+    });
+    return {errors, warnings};
+  }
+
+  // ---------- Vista previa antes de cargar ----------
+  const LS_BACKUP = 'calistenia_respaldo';
+  let pendingPlan = null;
+
+  function rangeText(arr){
+    const mn = Math.min(...arr), mx = Math.max(...arr);
+    return mn===mx ? String(mn) : mn+'–'+mx;
+  }
+  function summarizeRoutine(r){
+    const diasPorSemana = r.semanas.map(s=>s.dias.length);
+    const entrenoPorSemana = r.semanas.map(s=>s.dias.filter(d=>d.descanso!==true).length);
+    let totalEjercicios = 0, primerDia = null, primeraSemana = null;
+    r.semanas.forEach(s=>s.dias.forEach(d=>{
+      if(d.descanso===true) return;
+      totalEjercicios += d.ejercicios.length;
+      if(!primerDia){ primerDia = d; primeraSemana = s.semana; }
+    }));
+    return {
+      nombre: (typeof r.programa==='string' && r.programa.trim()) || 'Sin nombre',
+      semanas: r.semanas.length,
+      diasTxt: rangeText(diasPorSemana)+' ('+rangeText(entrenoPorSemana)+' de entrenamiento)',
+      totalEjercicios, diasEntreno: entrenoPorSemana.reduce((a,b)=>a+b,0),
+      primerDia, primeraSemana
+    };
+  }
+  function listBox(cls, title, items, max){
+    const shown = items.slice(0, max).map(t=>`<li>${escapeHtml(t)}</li>`).join('');
+    const more = items.length>max ? `<li>…y ${items.length-max} más.</li>` : '';
+    return `<div class="pv-box ${cls}"><h3>${title}</h3><ul>${shown}${more}</ul></div>`;
+  }
+  function routineName(r){ return (r && typeof r.programa==='string' && r.programa.trim()) || 'Sin nombre'; }
+
+  // Punto único de entrada para planes recibidos (Compartir, Abrir con, portapapeles, archivo, ⚙).
+  // Nunca reemplaza el plan actual: valida y muestra la vista previa.
+  function openPlanPreview(text, origen, fechaElegida){
+    closeSettings();
+    pendingPlan = null;
+    const parsed = parsePlanText(text);
+    const {errors, warnings} = parsed.error ? {errors:[parsed.error], warnings:[]} : validateRoutine(parsed.plan);
+
+    let html = `<h2>Vista previa del plan</h2><p class="sub">Origen: ${escapeHtml(origen)}</p>`;
+    let buttons;
+    if(errors.length){
+      html += listBox('err', `❌ El plan tiene ${errors.length===1 ? 'un error' : errors.length+' errores'} y no se puede cargar`, errors, 15);
+      html += `<p class="sub">${routine ? 'Tu plan actual no se modificó. ' : ''}Corrige el JSON (o pídele a tu entrenador que lo corrija) y vuelve a compartirlo.</p>`;
+      buttons = `<button class="ghost" id="pvCancel">Cerrar</button>`;
+    } else {
+      const plan = parsed.plan;
+      const s = summarizeRoutine(plan);
+      const fecha = fechaElegida || plan.fechaInicio || isoDate(new Date());
+      const fechaNota = fechaElegida ? ' (elegida en ⚙)' : (plan.fechaInicio ? '' : ' (no viene en el plan: se usa hoy)');
+      pendingPlan = {plan, fechaInicio: fecha};
+
+      html += `<div class="pv-stats">
+        <div class="pv-stat full"><div class="k">Plan</div><div class="v">${escapeHtml(s.nombre)}</div></div>
+        <div class="pv-stat"><div class="k">Semanas</div><div class="v">${s.semanas}</div></div>
+        <div class="pv-stat"><div class="k">Días por semana</div><div class="v">${s.diasTxt}</div></div>
+        <div class="pv-stat"><div class="k">Total de ejercicios</div><div class="v">${s.totalEjercicios}</div><div class="k" style="margin:2px 0 0;text-transform:none;">en ${s.diasEntreno} días de entrenamiento</div></div>
+        <div class="pv-stat"><div class="k">Fecha de inicio</div><div class="v">${fmtDate(parseDate(fecha))}</div>${fechaNota ? `<div class="k" style="margin:2px 0 0;text-transform:none;">${fechaNota.trim()}</div>` : ''}</div>
+      </div>`;
+
+      if(warnings.length) html += listBox('warn', '⚠️ Advertencias (se puede cargar igual)', warnings, 8);
+
+      if(s.primerDia){
+        const exs = s.primerDia.ejercicios.map(ex=>{
+          const meta = [
+            (ex.series!=null ? ex.series+' × ' : '') + escapeHtml(String(ex.repeticiones)),
+            'descanso '+escapeHtml(ex.descansoEntreSeries),
+            ex.rir!=null ? 'RIR '+escapeHtml(String(ex.rir)) : null
+          ].filter(Boolean).join(' · ');
+          return `<div class="pv-ex"><div class="n">${escapeHtml(ex.nombre)}</div><div class="m">${meta}</div></div>`;
+        }).join('');
+        html += `<div class="pv-day"><div class="k">Primer día de entrenamiento — Semana ${s.primeraSemana}</div>
+          <div class="t">${escapeHtml(s.primerDia.nombre || 'Día '+s.primerDia.dia)}</div>${exs}</div>`;
+      }
+
+      if(routine){
+        const mismoPlan = routineName(routine)===s.nombre;
+        html += `<div class="pv-box info">
+          <h3>Se reemplazará tu plan actual</h3>
+          «${escapeHtml(routineName(routine))}» quedará guardado como respaldo junto con tu progreso, y podrás restaurarlo desde ⚙.
+          <label class="pv-check"><input type="checkbox" id="pvKeepProgress" ${mismoPlan?'checked':''}>
+            <span>Mantener mi progreso registrado (checks, reps y notas). Úsalo si es una versión corregida del mismo plan.</span></label>
+        </div>`;
+      }
+      buttons = `<button class="ghost" id="pvCancel">Cancelar</button><button class="primary" id="pvLoad">Cargar plan</button>`;
+    }
+    html += `<div class="row-btns">${buttons}</div>`;
+
+    el('previewSheet').innerHTML = html;
+    el('previewOverlay').classList.add('show');
+    el('previewSheet').scrollTop = 0;
+    el('pvCancel').addEventListener('click', closePreview);
+    if(el('pvLoad')) el('pvLoad').addEventListener('click', loadPendingPlan);
+  }
+  function closePreview(){ pendingPlan = null; el('previewOverlay').classList.remove('show'); }
+
+  function snapshotCurrent(){
+    return {
+      rutina: localStorage.getItem(LS_ROUTINE),
+      fechaInicio: localStorage.getItem(LS_START),
+      logs: localStorage.getItem(LS_LOGS),
+      guardado: new Date().toISOString()
+    };
+  }
+  function setOrRemove(key, val){ if(val==null) localStorage.removeItem(key); else localStorage.setItem(key, val); }
+  function readBackup(){
+    try{ const b = JSON.parse(localStorage.getItem(LS_BACKUP)||'null'); return b && b.rutina ? b : null; }catch(e){ return null; }
+  }
+  function afterPlanChange(){
+    routine = null; flatDays = [];
+    loadFromStorage();
+    viewIndex = computeTodayIndex();
+    renderDay();
+    if(routine) showTab('dashboard');
+  }
+
+  function loadPendingPlan(){
+    if(!pendingPlan) return;
+    const keep = el('pvKeepProgress') ? el('pvKeepProgress').checked : false;
+    if(routine) localStorage.setItem(LS_BACKUP, JSON.stringify(snapshotCurrent()));
+    localStorage.setItem(LS_ROUTINE, JSON.stringify(pendingPlan.plan));
+    localStorage.setItem(LS_START, pendingPlan.fechaInicio);
+    if(!keep) localStorage.removeItem(LS_LOGS);
+    closePreview();
+    afterPlanChange();
+  }
+
+  function renderBackupBox(){
+    const b = readBackup();
+    const box = el('backupBox');
+    if(!b){ box.innerHTML = ''; return; }
+    let nombre = 'Sin nombre';
+    try{ nombre = routineName(JSON.parse(b.rutina)); }catch(e){}
+    const cuando = new Date(b.guardado).toLocaleString('es-CL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+    box.innerHTML = `<button class="file-btn" id="btnRestore">↩ Restaurar plan anterior<br>
+      <span style="font-size:12px;color:var(--text-faint);">«${escapeHtml(nombre)}» · respaldado el ${escapeHtml(cuando)}</span></button>`;
+    el('btnRestore').addEventListener('click', ()=>{
+      if(!confirm(`¿Restaurar «${nombre}» con su progreso? El plan actual pasará a ser el respaldo, así que puedes volver a cambiarlo.`)) return;
+      const current = snapshotCurrent();
+      setOrRemove(LS_ROUTINE, b.rutina);
+      setOrRemove(LS_START, b.fechaInicio);
+      setOrRemove(LS_LOGS, b.logs);
+      if(current.rutina) localStorage.setItem(LS_BACKUP, JSON.stringify(current)); else localStorage.removeItem(LS_BACKUP);
+      closeSettings();
+      afterPlanChange();
+    });
   }
 
   el('btnPastePlan').addEventListener('click', async ()=>{
@@ -1014,22 +1268,20 @@
   }
 
   el('btnApplySettings').addEventListener('click', ()=>{
-    const txt = el('jsonPaste').value.trim();
-    if(txt){
-      try{
-        const parsed = JSON.parse(txt);
-        localStorage.setItem(LS_ROUTINE, JSON.stringify(parsed));
-      }catch(e){ alert('El JSON no es válido. Revisa el formato e intenta de nuevo.'); return; }
-    }
-    const sd = el('startDateInput').value;
-    if(sd) localStorage.setItem(LS_START, sd);
     const su = el('sheetsUrlInput').value.trim();
     if(su) localStorage.setItem(LS_SHEETS_URL, su); else localStorage.removeItem(LS_SHEETS_URL);
-    loadFromStorage();
-    viewIndex = computeTodayIndex();
+    const sd = el('startDateInput').value;
+    const sdChanged = !!sd && sd !== settingsInitialStart;
+    const txt = el('jsonPaste').value.trim();
+    if(txt){
+      // Un plan pegado pasa por la vista previa; la fecha elegida aquí se aplica a ese plan.
+      el('jsonPaste').value = '';
+      openPlanPreview(txt, 'texto pegado en ⚙', sdChanged ? sd : null);
+      return;
+    }
+    if(sdChanged) localStorage.setItem(LS_START, sd);
     closeSettings();
-    renderDay();
-    showTab('dashboard');
+    afterPlanChange();
   });
 
   el('btnSave').addEventListener('click', async ()=>{
