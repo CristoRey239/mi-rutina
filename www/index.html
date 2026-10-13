@@ -372,6 +372,21 @@
   .ex-extra .lbl{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; font-weight:700; margin-bottom:6px; }
   .ex-extra ul{ margin:0; padding-left:18px; }
   .ex-extra li{ font-size:13px; color:var(--text-muted); line-height:1.5; }
+  .ex-extra.test-box{ border-left:3px solid var(--mint); border-radius:0 10px 10px 0; }
+  .ex-extra.metro{ border-left:3px solid var(--accent); border-radius:0 10px 10px 0; }
+  .ex-extra .test-now, .ex-extra .metro-line{ font-size:13.5px; color:var(--text); line-height:1.5; }
+  .ex-extra .sub{ font-size:12px; color:var(--text-faint); line-height:1.45; margin-top:2px; }
+  .ex-extra .test-cmp{ font-size:13px; color:var(--text-muted); margin-top:6px; }
+  .ex-chip.test{ background:var(--mint-deep); color:var(--mint-on-dark); }
+  .ex-chip .pct{ font-size:10.5px; color:var(--text-faint); }
+  .delta{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 7px; border-radius:20px; background:var(--surface); color:var(--text-muted); }
+  .delta.up{ background:var(--mint-deep); color:var(--mint-on-dark); }
+  .delta.down{ background:var(--coral-deep); color:var(--coral-on-dark); }
+  .test-row{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .test-row:last-child{ border-bottom:none; }
+  .test-row .n{ color:var(--text); flex:1; min-width:0; }
+  .test-row .v{ color:var(--text-muted); text-align:right; flex-shrink:0; }
+  .test-row .v b{ color:var(--text); }
   .ex-extra.cortes{ border-left:3px solid var(--danger); border-radius:0 10px 10px 0; }
   .prog-steps{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   .prog-step{ font-size:12.5px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:4px 8px; line-height:1.4; }
@@ -821,7 +836,7 @@
         + (filas?`<div class="micro">${filas}</div>`:'') + (o.nota?`<div class="man-h">Nota</div><p class="man-p">${md(o.nota)}</p>`:'');
     }],
 
-    tests: ['📏', t => !isObj(t) ? '' :
+    tests: ['📏', t => !isObj(t) ? '' : testResultsHtml() +
       (arr(t.semanas).length?`<p class="man-p">Semanas de test: <b>${arr(t.semanas).map(n=>'S'+n).join(', ')}</b></p>`:'')
       + (arr(t.instrucciones).length?`<div class="man-h">Instrucciones</div>${ulist(t.instrucciones)}`:'')
       + (arr(t.estandares).length?`<div class="man-h">Estándares</div>${arr(t.estandares).filter(isObj).map(e=>`<div class="man-row"><div class="top">${md(e.nombre)}</div><div>${md(e.texto)}</div></div>`).join('')}`:'')
@@ -905,6 +920,130 @@
     if(pasos.length < 2) return `<div class="man-p" style="margin:0;">${md(texto)}</div>`;
     const re = new RegExp('^S'+semana+'\\b');
     return `<div class="prog-steps">${pasos.map(p=>`<span class="prog-step${re.test(p) ? ' now' : ''}">${md(p)}</span>`).join('<span class="prog-arrow">→</span>')}</div>`;
+  }
+
+  // ---------- Tests: máximos de referencia ----------
+  // Se guardan aparte de los registros (sobreviven al cambio de plan), por test, etiqueta y fecha:
+  // corregir un número el mismo día lo reemplaza; repetir el test otro día conserva el mejor.
+  const LS_TESTS = 'calistenia_tests';
+  function allTests(){ try{ return JSON.parse(localStorage.getItem(LS_TESTS)||'{}'); }catch(e){ return {}; } }
+  const menorEsMejor = unidad => unidad === 'intentos'; // combos: intentos necesarios
+  const numsDe = s => (String(s==null?'':s).match(/\d+(?:[.,]\d+)?/g) || []).map(x=>parseFloat(x.replace(',','.')));
+
+  // Mejor valor de una sesión: bilateral → lado más débil de cada serie; intentos → el menor.
+  function bestOfState(st, unidad){
+    if(!st) return null;
+    let vals = [];
+    if(st.porSerie){
+      st.porSerie.forEach(s=>{
+        if(s.ladoA!==undefined){
+          const a = numsDe(s.ladoA)[0], b = numsDe(s.ladoB)[0];
+          if(a!=null && b!=null) vals.push(Math.min(a,b));
+        } else {
+          const n = numsDe(s.reps)[0];
+          if(n!=null) vals.push(n);
+        }
+      });
+    } else vals = numsDe(st.repsReal);
+    if(!vals.length) return null;
+    return menorEsMejor(unidad) ? Math.min(...vals) : Math.max(...vals);
+  }
+  function recordTest(ex, fechaIso, st){
+    const t = ex.test;
+    if(!isObj(t) || typeof t.id!=='string') return;
+    const all = allTests();
+    const porId = all[t.id] = all[t.id] || {};
+    const porEt = porId[t.etiqueta] = porId[t.etiqueta] || {};
+    const v = bestOfState(st, t.unidad);
+    if(v==null) delete porEt[fechaIso];
+    else porEt[fechaIso] = {valor: v, unidad: t.unidad || 'reps', nombre: ex.nombre};
+    if(!Object.keys(porEt).length) delete porId[t.etiqueta];
+    if(!Object.keys(porId).length) delete all[t.id];
+    localStorage.setItem(LS_TESTS, JSON.stringify(all));
+  }
+  // Mejor valor guardado de un test (de una etiqueta, o de todas si etiqueta es null).
+  function testBest(id, etiqueta){
+    const porId = allTests()[id];
+    if(!porId) return null;
+    let best = null;
+    (etiqueta!=null ? [etiqueta] : Object.keys(porId)).forEach(et=>Object.values(porId[et]||{}).forEach(r=>{
+      if(best==null || (menorEsMejor(r.unidad) ? r.valor<best.valor : r.valor>best.valor)) best = Object.assign({etiqueta: et}, r);
+    }));
+    return best;
+  }
+  // Tests del plan, con sus etiquetas en el orden en que aparecen.
+  function planTests(){
+    const out = new Map();
+    flatDays.forEach(d=>d.ejercicios.forEach(ex=>{
+      if(!isObj(ex.test) || typeof ex.test.id!=='string') return;
+      const t = out.get(ex.test.id) || {id: ex.test.id, nombre: txt(ex.nombre).replace(/^TEST\s+/i,''), unidad: ex.test.unidad || 'reps', etiquetas: []};
+      if(!t.etiquetas.includes(ex.test.etiqueta)) t.etiquetas.push(ex.test.etiqueta);
+      out.set(ex.test.id, t);
+    }));
+    return [...out.values()];
+  }
+  function fmtTestVal(v, unidad){
+    const n = Math.round(v*10)/10;
+    if(unidad==='s') return n+' s';
+    if(unidad==='intentos') return n+' '+(n===1 ? 'intento' : 'intentos');
+    return n+' reps';
+  }
+  function deltaHtml(antes, ahora, unidad){
+    const d = Math.round((ahora-antes)*10)/10;
+    if(d===0) return '<span class="delta">=</span>';
+    const mejora = menorEsMejor(unidad) ? d<0 : d>0;
+    return `<span class="delta ${mejora?'up':'down'}">${d>0?'+':''}${d}</span>`;
+  }
+
+  // Recuadro del test dentro de la tarjeta (se actualiza mientras se escribe).
+  function testBoxHtml(ex){
+    const t = ex.test, unidad = t.unidad || 'reps';
+    const {bilateral} = analyzeRepType(ex);
+    const regla = menorEsMejor(unidad) ? 'Se guarda el menor número de intentos'
+      : (bilateral ? 'Se guarda el lado más débil de la mejor serie' : 'Se guarda el mejor valor');
+    const actual = testBest(t.id, t.etiqueta);
+    const otras = ((planTests().find(p=>p.id===t.id) || {}).etiquetas || [])
+      .filter(et=>et!==t.etiqueta).map(et=>({et, best: testBest(t.id, et)})).filter(x=>x.best);
+    const comp = otras.map(x=>`<div>${escapeHtml(txt(x.et))}: <b>${fmtTestVal(x.best.valor, unidad)}</b>${actual ? ' '+deltaHtml(x.best.valor, actual.valor, unidad) : ''}</div>`).join('');
+    return `<div class="lbl">📏 Test ${escapeHtml(txt(t.etiqueta))}</div>
+      <div class="test-now">${actual ? `Máximo ${escapeHtml(txt(t.etiqueta))} guardado: <b>${fmtTestVal(actual.valor, unidad)}</b>` : 'Anota el resultado en las series.'}</div>
+      <div class="sub">${regla} como referencia.</div>
+      ${comp ? `<div class="test-cmp">${comp}</div>` : ''}`;
+  }
+
+  // Reps objetivo del metrónomo: piso de (máximo del test × porcentaje), mínimo 1.
+  function metroTarget(ex){
+    const m = ex.metronomo;
+    if(!isObj(m) || typeof m.testRef!=='string' || typeof m.porcentaje!=='number') return null;
+    const best = testBest(m.testRef, m.etiquetaRef!=null ? m.etiquetaRef : null);
+    return {pct: m.porcentaje, best, target: best ? Math.max(1, Math.floor(best.valor*m.porcentaje/100 + 1e-9)) : null};
+  }
+  function metroBoxHtml(ex){
+    const m = ex.metronomo, t = metroTarget(ex);
+    const beats = n => n+' beat'+(n===1?'':'s');
+    const fases = [Number.isInteger(m.subida) ? beats(m.subida)+' subida' : null, Number.isInteger(m.bajada) ? beats(m.bajada)+' bajada' : null].filter(Boolean).join(' / ');
+    let obj = '';
+    if(t){
+      const ref = m.etiquetaRef!=null ? ' '+escapeHtml(txt(m.etiquetaRef)) : '';
+      const nombre = (planTests().find(p=>p.id===m.testRef) || {}).nombre || m.testRef;
+      obj = t.target!=null
+        ? `<div class="test-now">Objetivo: <b>${t.target} reps</b> por serie</div><div class="sub">${t.pct}% de ${fmtTestVal(t.best.valor, t.best.unidad)} (test${ref} de ${md(nombre)})</div>`
+        : `<div class="sub">Aún no hay un test${ref} de «${md(nombre)}» guardado: se usan las reps del plan (${escapeHtml(txt(ex.repeticiones))}).</div>`;
+    }
+    return `<div class="lbl">🎵 Metrónomo</div><div class="metro-line"><b>${escapeHtml(txt(m.bpm))} bpm</b>${fases ? ' · '+fases : ''}</div>${obj}`;
+  }
+
+  // Comparación de resultados para la sección Tests del manual.
+  function testResultsHtml(){
+    const tests = planTests();
+    if(!tests.length) return '';
+    const filas = tests.map(t=>{
+      const vals = t.etiquetas.map(et=>({et, best: testBest(t.id, et)}));
+      const hechos = vals.filter(v=>v.best);
+      const delta = hechos.length>=2 ? ' '+deltaHtml(hechos[hechos.length-2].best.valor, hechos[hechos.length-1].best.valor, t.unidad) : '';
+      return `<div class="test-row"><div class="n">${md(t.nombre)}</div><div class="v">${vals.map(v=>`${escapeHtml(txt(v.et))}: <b>${v.best ? fmtTestVal(v.best.valor, t.unidad) : '—'}</b>`).join(' → ')}${delta}</div></div>`;
+    }).join('');
+    return `<div class="man-h">Resultados</div>${filas}`;
   }
 
   // Tarjeta de la semana (vista Hoy): fase, tipo, objetivo, nota y, en su semana, los criterios de salida.
@@ -1124,6 +1263,11 @@
       const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
       const restBtnHtml = restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : '';
       const desc = shortDesc(ex);
+      const metro = metroTarget(ex);
+      const repsChip = metro && metro.target!=null
+        ? `<span class="ex-chip"><b>${metro.target}</b> reps <span class="pct">${metro.pct}%</span></span>`
+        : `<span class="ex-chip"><b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps</span>`;
+      const testChip = isObj(ex.test) ? `<span class="ex-chip test">📏 Test ${escapeHtml(txt(ex.test.etiqueta))}</span>` : '';
       const isOpen = openEx && openEx.day===viewIndex && openEx.i===i;
       if(isOpen) card.classList.add('open');
       card.dataset.i = i;
@@ -1134,8 +1278,9 @@
             <h3>${escapeHtml(ex.nombre)}</h3>
             ${desc ? `<div class="ex-desc">${escapeHtml(desc)}</div>` : ''}
             <div class="ex-chips">
+              ${testChip}
               <span class="ex-chip"><b>${ex.series ?? '—'}</b> series</span>
-              <span class="ex-chip"><b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps</span>
+              ${repsChip}
               <span class="ex-chip">desc. <b>${escapeHtml(fmtRestSeconds(ex.descansoEntreSeries))}</b></span>
               <span class="ex-chip">RIR <b>${escapeHtml(String(ex.rir ?? '—'))}</b></span>
             </div>
@@ -1150,6 +1295,8 @@
             ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
             ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
             ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">✂️ Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
+            ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
+            ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
             ${restBtnHtml}
             ${recordHtml}
             <div class="actual-grid" style="margin-top:2px;">
@@ -1198,6 +1345,13 @@
         updateProgressBar(d);
       });
     });
+    // Ejercicio de test: guardar el máximo y refrescar su recuadro mientras se escribe.
+    const onTestInput = (inp, ex, i) => {
+      if(!isObj(ex.test) || typeof ex.test.id!=="string") return;
+      recordTest(ex, isoDate(viewDate), dayState[i]);
+      const box = inp.closest(".exercise").querySelector(".test-box");
+      if(box) box.innerHTML = testBoxHtml(ex);
+    };
     body.querySelectorAll('[data-field="porSerieReps"], [data-field="porSerieRir"], [data-field="porSerieLadoA"], [data-field="porSerieLadoB"]').forEach(inp=>{
       inp.addEventListener('input', ()=>{
         const i = inp.dataset.i, s = inp.dataset.s, f = inp.dataset.field;
@@ -1207,6 +1361,7 @@
         const key = f==='porSerieReps' ? 'reps' : f==='porSerieRir' ? 'rir' : f==='porSerieLadoA' ? 'ladoA' : 'ladoB';
         dayState[i].porSerie[s][key] = inp.value;
         saveDayState(viewIndex, dayState);
+        onTestInput(inp, ex, i);
       });
     });
     body.querySelectorAll('[data-field="repsReal"], [data-field="rirReal"], [data-field="descripcion"]').forEach(inp=>{
@@ -1216,6 +1371,7 @@
         dayState[i] = dayState[i] || defaultExState(ex);
         dayState[i][f] = inp.value;
         saveDayState(viewIndex, dayState);
+        if(f!=="descripcion") onTestInput(inp, ex, i);
       });
     });
   }
