@@ -303,6 +303,43 @@
     font-size:11px; overflow-x:auto; white-space:pre; line-height:1.5;
   }
 
+  /* Pantalla de carga: mismo tamaño y posición que el ícono del splash de Android (160dp, centrado) */
+  #splash{
+    position:fixed; inset:0; z-index:100; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .45s ease, visibility .45s;
+  }
+  #splash.hide{ opacity:0; visibility:hidden; }
+  #splash .sp-wrap{ position:relative; width:160px; height:160px; }
+  /* Latido "lub-dub" cada 1,2 s: el ícono late y cada golpe lanza un anillo grueso */
+  #splash .sp-icon{
+    position:relative; z-index:2; width:160px; height:160px; border-radius:50%; display:block;
+    animation:spBeat 1.2s ease-in-out infinite;
+  }
+  #splash .sp-ripple{
+    position:absolute; inset:0; border-radius:50%; border:12px solid #FF5500; opacity:0;
+    animation:spRipple 1.2s cubic-bezier(.15,.7,.3,1) infinite;
+  }
+  #splash .sp-ripple:nth-child(2){ animation-delay:.3s; }  /* segundo golpe del latido */
+  #splash .sp-ripple:nth-child(3){                          /* resplandor detrás del ícono */
+    border:none; background:radial-gradient(circle, rgba(255,85,0,0.55) 0%, rgba(255,85,0,0) 70%);
+    animation:spGlow 1.2s ease-out infinite;
+  }
+  #splash .sp-orbit{
+    position:absolute; left:50%; top:50%; width:212px; height:212px; margin:-106px 0 0 -106px;
+    animation:spSpin 1.2s linear infinite;
+  }
+  @keyframes spBeat{
+    0%{ transform:scale(1); } 12%{ transform:scale(1.14); } 24%{ transform:scale(1); }
+    36%{ transform:scale(1.09); } 52%{ transform:scale(1); } 100%{ transform:scale(1); }
+  }
+  @keyframes spRipple{ 0%{ transform:scale(1); opacity:.95; } 100%{ transform:scale(2.15); opacity:0; } }
+  @keyframes spGlow{ 0%{ transform:scale(1); opacity:0; } 15%{ opacity:1; } 100%{ transform:scale(2.4); opacity:0; } }
+  @keyframes spSpin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){
+    #splash .sp-icon, #splash .sp-ripple, #splash .sp-orbit{ animation:none; }
+  }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -327,6 +364,17 @@
 </style>
 </head>
 <body>
+
+<div id="splash" aria-hidden="true">
+  <div class="sp-wrap">
+    <span class="sp-ripple"></span><span class="sp-ripple"></span><span class="sp-ripple"></span>
+    <svg class="sp-orbit" viewBox="0 0 212 212" fill="none">
+      <circle cx="106" cy="106" r="100" stroke="#FF5500" stroke-opacity="0.22" stroke-width="11"/>
+      <circle cx="106" cy="106" r="100" stroke="#FF5500" stroke-width="11" stroke-linecap="round" stroke-dasharray="170 459"/>
+    </svg>
+    <img class="sp-icon" src="assets/icon-512.png" alt="">
+  </div>
+</div>
 
 <div class="wrap">
   <header class="top">
@@ -1254,7 +1302,7 @@
         <div class="pv-stat full"><div class="k">Plan</div><div class="v">${escapeHtml(s.nombre)}</div></div>
         <div class="pv-stat"><div class="k">Semanas</div><div class="v">${s.semanas}</div></div>
         <div class="pv-stat"><div class="k">Días por semana</div><div class="v">${s.diasTxt}</div></div>
-        <div class="pv-stat"><div class="k">Total de ejercicios</div><div class="v">${s.totalEjercicios}</div><div class="k" style="margin:2px 0 0;text-transform:none;">en ${s.diasEntreno} días de entrenamiento</div></div>
+        <div class="pv-stat"><div class="k">Total de ejercicios</div><div class="v">${s.totalEjercicios}</div><div class="k" style="margin:2px 0 0;text-transform:none;">en ${s.diasEntreno} ${s.diasEntreno===1 ? 'día' : 'días'} de entrenamiento</div></div>
         <div class="pv-stat"><div class="k">Fecha de inicio</div><div class="v">${fmtDate(parseDate(fecha))}</div>${fechaNota ? `<div class="k" style="margin:2px 0 0;text-transform:none;">${fechaNota.trim()}</div>` : ''}</div>
       </div>`;
 
@@ -1264,7 +1312,7 @@
         const exs = s.primerDia.ejercicios.map(ex=>{
           const meta = [
             (ex.series!=null ? ex.series+' × ' : '') + escapeHtml(String(ex.repeticiones)),
-            'descanso '+escapeHtml(ex.descansoEntreSeries),
+            ex.descansoEntreSeries.trim()==='-' ? 'sin descanso' : 'descanso '+escapeHtml(ex.descansoEntreSeries),
             ex.rir!=null ? 'RIR '+escapeHtml(String(ex.rir)) : null
           ].filter(Boolean).join(' · ');
           return `<div class="pv-ex"><div class="n">${escapeHtml(ex.nombre)}</div><div class="m">${meta}</div></div>`;
@@ -1421,6 +1469,18 @@
   if(routine) viewIndex = computeTodayIndex();
   renderDay();
   if(routine) renderDashboard();
+
+  // Ocultar la pantalla de carga cuando la app está lista (mínimo ~2,3 s para que se vea el latido).
+  (function hideSplash(){
+    const splash = el('splash');
+    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const minMs = reduced ? 300 : 2300;
+    const go = ()=> setTimeout(()=>{
+      splash.classList.add('hide');
+      setTimeout(()=> splash.remove(), 500);
+    }, Math.max(0, minMs - performance.now()));
+    if(document.readyState === 'complete') go(); else window.addEventListener('load', go, {once:true});
+  })();
 })();
 </script>
 

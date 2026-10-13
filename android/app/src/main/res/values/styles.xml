@@ -18,5 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Mismo fondo que la app: la pantalla de carga web continúa sin salto -->
+        <item name="windowSplashScreenBackground">#140B2B</item>
     </style>
 </resources>
