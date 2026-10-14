@@ -7,50 +7,52 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<meta name="theme-color" content="#140B2B">
+<meta name="theme-color" content="#0B0B0D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi Rutina">
 <style>
   :root{
-    --bg:#140B2B;
-    --surface:#1E1440;
-    --surface-2:#2A1D5C;
-    --border:#3E2E78;
-    --accent:#7C5CFF;
+    /* Negro profundo + tarjetas carbón + degradado naranja (mismo naranja del ícono) */
+    --bg:#0B0B0D;
+    --surface:#17171B;
+    --surface-2:#222228;
+    --border:#2C2C33;
+    --accent:#FF6B1A;
+    --accent-2:#FFB238;
+    --grad:linear-gradient(135deg, #FF5A0F 0%, #FF8A1F 55%, #FFB238 100%);
     --accent-text:#FFFFFF;
-    --mint:#2FE6A6;
-    --mint-deep:#122E22;
-    --mint-text:#0B2A1D;
-    --mint-on-dark:#5FF0BE;
-    --coral:#C13FB0;
-    --coral-deep:#391536;
-    --coral-text:#0B2A1D;
-    --coral-on-dark:#E68FDA;
-    --success:#2FE6A6;
-    --text:#F4F1FC;
-    --text-muted:#AA9FD6;
-    --text-faint:#71619F;
-    --danger:#E36B7A;
-    --cat-especifico:#7C5CFF;
-    --cat-fuerza:#C13FB0;
-    --cat-complementario:#2FE6A6;
+    --mint:#34D399;
+    --mint-deep:#0F2A20;
+    --mint-text:#062016;
+    --mint-on-dark:#6EE7B7;
+    --coral:#EF4444;
+    --coral-deep:#3A1515;
+    --coral-text:#1A0606;
+    --coral-on-dark:#FCA5A5;
+    --success:#34D399;
+    --text:#F5F5F7;
+    --text-muted:#A1A1AA;
+    --text-faint:#6B6B74;
+    --danger:#F87171;
+    --cat-especifico:#FF7A1A;
+    --cat-fuerza:#EF4444;
+    --cat-complementario:#34D399;
+    --radius:20px;
+    --nav-h:68px;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:
-      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,92,255,0.16), transparent 60%),
-      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(193,63,176,0.12), transparent 55%),
-      var(--bg);
-    background-attachment:fixed;
+    background:var(--bg);
     color:var(--text);
-    font-family:Arial, Helvetica, sans-serif;
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     min-height:100vh;
-    padding-bottom:40px;
+    -webkit-font-smoothing:antialiased;
   }
-  .wrap{ max-width:620px; margin:0 auto; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px 40px; }
+  /* El fondo inferior deja espacio a la barra de pestañas flotante */
+  .wrap{ max-width:620px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)); }
 
   header.top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
   header.top h1{ font-size:19px; font-weight:700; margin:0; }
@@ -356,13 +358,13 @@
   .rule .v.acc{ color:var(--text); }
   .chip{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--surface); color:var(--text-muted); border:1px solid var(--border); text-transform:none; }
   .chip.alta, .chip.principal, .chip.competencia{ background:var(--coral-deep); color:var(--coral-on-dark); border-color:transparent; }
-  .chip.media, .chip.carga, .chip.realizacion{ background:rgba(124,92,255,0.18); color:#B9A8FF; border-color:transparent; }
+  .chip.media, .chip.carga, .chip.realizacion{ background:rgba(255,107,26,0.15); color:#FFB27A; border-color:transparent; }
   .chip.baja, .chip.descarga, .chip.transicion, .chip.taper{ background:var(--mint-deep); color:var(--mint-on-dark); border-color:transparent; }
   .chip.now{ background:var(--accent); color:#fff; border-color:transparent; }
   .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
   .micro .d{ color:var(--text); font-weight:700; }
   .micro .f{ color:var(--text-muted); }
-  .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(124,92,255,0.05); }
+  .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(255,107,26,0.04); }
   .block-head{ display:flex; align-items:center; gap:8px; padding:0 6px; }
   .block-id{ width:26px; height:26px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
   .block-modo{ font-size:13.5px; font-weight:700; color:var(--text); }
@@ -460,6 +462,109 @@
   .pv-ex:last-child{ border-bottom:none; padding-bottom:0; }
   .pv-ex .n{ font-size:13.5px; color:var(--text); }
   .pv-ex .m{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
+
+  /* ================= Rediseño: negro + degradado naranja, barra inferior, tarjetas redondeadas ================= */
+  header.top{ position:relative; z-index:3; align-items:center; height:44px; margin-bottom:16px; }
+  header.top h1{ font-size:21px; font-weight:800; letter-spacing:-0.3px; text-shadow:0 1px 14px rgba(0,0,0,.6); }
+  header.top h1 span{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* Barra de pestañas flotante: la activa se vuelve una píldora con degradado */
+  .bottom-nav{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); z-index:45;
+    width:calc(100% - 24px); max-width:440px; height:var(--nav-h); padding:8px; border-radius:34px;
+    background:rgba(23,23,27,0.94); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,0.07); box-shadow:0 12px 32px rgba(0,0,0,.6);
+    align-items:center; justify-content:space-between; gap:8px;
+  }
+  .nav-btn{
+    flex:0 0 auto; height:52px; min-width:52px; padding:0 15px; border-radius:26px; border:none;
+    background:var(--surface-2); color:var(--text-muted); display:flex; align-items:center; justify-content:center; gap:8px;
+    font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:background .25s ease, color .2s ease, box-shadow .25s ease;
+  }
+  .nav-btn svg{ width:22px; height:22px; flex-shrink:0; }
+  .nav-btn span{ display:none; white-space:nowrap; }
+  .nav-btn.active{ flex:1 1 auto; background:var(--grad); color:#fff; box-shadow:0 6px 20px rgba(255,107,26,.38); }
+  .nav-btn.active span{ display:inline; }
+  .nav-btn:active{ transform:scale(.97); }
+
+  /* Botones principales con degradado */
+  .save-bar{ bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); background:none; padding:12px 0 0; z-index:5; }
+  .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:#fff; box-shadow:0 8px 24px rgba(255,107,26,.35); }
+  .sheet .row-btns button{ border-radius:999px; min-height:50px; }
+  .today-pill, .day-switcher button.today-pill{ background:var(--grad); box-shadow:0 4px 14px rgba(255,107,26,.3); }
+  .chip.now, .rpe-val, .block-id, .prog-step.now{ background:var(--grad); border-color:transparent; color:#fff; }
+  .progress-track{ background:var(--surface-2); height:10px; border-radius:10px; }
+  .progress-fill{ background:var(--grad); border-radius:10px; }
+
+  /* Temporizador de descanso flotando sobre la barra */
+  .rest-timer-bar{
+    left:12px; right:12px; max-width:600px; margin:0 auto; bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom, 0px));
+    padding:14px 18px; border-radius:var(--radius); border:1px solid rgba(255,107,26,.45); background:var(--surface);
+  }
+  .rt-time{ font-size:28px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .rt-cancel{ border-radius:999px; padding:10px 16px; }
+
+  /* Tarjetas de texto */
+  .day-switcher, .progress-bar-card, .week-card, .exercise, .man-sec, .rpe-card, .quick-btn, .coach-btn, .rest-card, .empty, .plan-banner{
+    border-radius:var(--radius);
+  }
+  .day-switcher, .progress-bar-card, .week-card, .exercise, .man-sec, .rpe-card, .quick-btn, .coach-btn{
+    background:var(--surface); border:1px solid rgba(255,255,255,0.05); box-shadow:none;
+  }
+  .exercise{ border-left:4px solid var(--cat-complementario); }
+  .exercise.open{ box-shadow:0 10px 28px rgba(0,0,0,.45); }
+  .ex-summary{ border-radius:0 var(--radius) var(--radius) 0; }
+  .day-info{ border:1px solid rgba(255,107,26,.22); border-radius:var(--radius); background:linear-gradient(135deg, rgba(255,107,26,.10), rgba(23,23,27,1) 60%); }
+  .warm-box{ border:1px solid rgba(52,211,153,.18); border-radius:var(--radius); }
+  .plan-banner{ border-color:rgba(255,107,26,.5); }
+  .day-switcher{ padding:12px; }
+  .day-switcher button:not(.today-pill){ width:44px; height:44px; border-radius:50%; border:none; background:var(--surface-2); font-size:20px; }
+  .ex-extra, .band-box, .man-row, .rule{ border-radius:14px; }
+  .block-group{ border-radius:24px; border-color:rgba(255,107,26,.18); }
+  .block-group .exercise{ border-radius:18px; }
+  .quick-btn, .coach-btn{ min-height:52px; }
+
+  /* Secciones del manual: ícono dentro de un cuadrado, como una lista de ajustes */
+  .man-sec > summary{ min-height:64px; padding:12px 14px; font-size:15.5px; gap:12px; }
+  .man-sec > summary .ico{ width:42px; height:42px; border-radius:13px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+  .man-sec .chev{ width:28px; height:28px; padding:5px; border-radius:50%; background:var(--surface-2); }
+  .man-body{ border-top:1px solid rgba(255,255,255,0.06); }
+  .man-sec.inner{ background:var(--surface-2); border:none; }
+  .man-sec.inner > summary .ico{ background:var(--surface); width:36px; height:36px; border-radius:11px; font-size:17px; }
+  .man-sec.inner .chev{ background:var(--surface); }
+  .man-row.now{ outline:none; border:1px solid var(--accent); }
+
+  /* Hojas inferiores por encima de la barra */
+  .overlay{ z-index:60; background:rgba(0,0,0,.72); }
+  .sheet{ border-radius:28px 28px 0 0; background:var(--surface); border-color:rgba(255,255,255,0.06); }
+
+  /* Inicio: imagen a pantalla completa (sube detrás del encabezado) que se funde con el fondo */
+  .mood-hero{
+    position:relative; overflow:hidden; background:none; box-shadow:none; border-radius:0;
+    margin:calc(-1 * (74px + env(safe-area-inset-top, 0px))) -16px 0;
+  }
+  .mood-hero img{ width:100%; height:68vh; min-height:400px; max-height:560px; object-fit:cover; object-position:center 20%; display:block; }
+  .mood-hero .hero-media{ position:relative; transform-origin:50% 0; will-change:transform, opacity; }
+  .mood-hero .hero-media::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(11,11,13,.92) 0%, rgba(11,11,13,.55) 13%, rgba(11,11,13,0) 30%, rgba(11,11,13,0) 42%, rgba(11,11,13,.8) 72%, var(--bg) 97%);
+  }
+  .mood-hero .caption{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 20px 6px; background:none; }
+  .mood-hero .label{ color:rgba(255,255,255,.78); font-weight:700; letter-spacing:.6px; font-size:12px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+  .mood-hero .title{ font-size:32px; font-weight:800; letter-spacing:-.6px; line-height:1.05; margin:6px 0 10px; text-shadow:0 2px 18px rgba(0,0,0,.55); }
+  .mood-hero .desc{ color:rgba(255,255,255,.75); font-size:13.5px; }
+  .mood-hero .chip.alta{ background:var(--grad); color:#fff; }
+  .has-banner .mood-hero{ margin:0; border-radius:var(--radius); }
+  .mood-hero ~ *, .hero-stats{ position:relative; z-index:2; }
+  /* Espacio extra al final del Inicio: siempre hay recorrido suficiente para que la imagen quede detrás */
+  #dashboardView{ min-height:calc(100vh + clamp(400px, 68vh, 560px) - 60px); }
+  .has-banner #dashboardView{ min-height:0; }
+  .hero-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:14px 0 18px; position:relative; z-index:2; }
+  .hero-stats .stat{ background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:18px; padding:12px 14px 10px; }
+  .hero-stats .k{ font-size:12px; color:var(--text-muted); }
+  .hero-stats .v{ font-size:22px; font-weight:800; margin-top:8px; text-align:right; letter-spacing:-.3px; }
+  .mood-hero.rest + * { margin-top:18px; }
 </style>
 </head>
 <body>
@@ -478,7 +583,6 @@
 <div class="wrap">
   <header class="top">
     <h1>Mi<span> Rutina</span></h1>
-    <button class="icon-btn" id="btnSettings" title="Configurar">&#9881;</button>
   </header>
 
   <div id="emptyState" class="empty" style="display:none;">
@@ -489,10 +593,6 @@
 
   <div id="appContent" style="display:none;">
     <div class="plan-banner" id="planBanner" style="display:none;"></div>
-    <div class="tabs">
-      <button class="tab-btn active" id="tabDashboard">Inicio</button>
-      <button class="tab-btn" id="tabDia">Hoy</button>
-    </div>
 
     <div id="dashboardView"></div>
 
@@ -525,6 +625,21 @@
     </div>
   </div>
 </div>
+
+<nav class="bottom-nav" id="bottomNav" style="display:none;" aria-label="Secciones">
+  <button class="nav-btn active" id="tabDashboard" aria-label="Inicio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-btn" id="tabDia" aria-label="Hoy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
+    <span>Hoy</span>
+  </button>
+  <button class="nav-btn" id="btnSettings" aria-label="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Ajustes</span>
+  </button>
+</nav>
 
 <div class="rest-timer-bar" id="restTimerBar" style="display:none;">
   <div class="rt-label" id="rtLabel">Descanso</div>
@@ -681,8 +796,9 @@
       banner.innerHTML = `📅 Tu plan empieza el <b>${fmtDate(startDate)}</b> (faltan ${-off} ${-off===1?'día':'días'}). Mientras tanto ves el primer día. Puedes cambiar la fecha de inicio en ⚙.`;
     } else if(off >= flatDays.length){
       banner.innerHTML = `🏁 Tu plan terminó el <b>${fmtDate(planEndDate())}</b>. Ves el último día; carga un plan nuevo desde ⚙ o compártelo desde tu entrenador.`;
-    } else { banner.style.display = 'none'; return; }
+    } else { banner.style.display = 'none'; el('appContent').classList.remove('has-banner'); return; }
     banner.style.display = 'block';
+    el('appContent').classList.add('has-banner'); // la imagen del Inicio no sube detrás del aviso
   }
 
   const DIAS_SEMANA = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
@@ -1248,31 +1364,56 @@
     if(today.intensidad) intensidadChip = chip(today.intensidad, ETIQUETA_INTENSIDAD[today.intensidad]);
     else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
 
-    const heroHtml = esDiaDescanso
-      ? `<div class="rest-card" style="margin-bottom:14px;"><div class="rest-week">Semana ${today.semana}</div><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Sin entrenamiento hoy. Aprovecha para recuperar.</p></div>`
-      : `<div class="mood-hero">
-        ${moodImg(mode, todayIndex)}
-        <div class="caption">
-          <div class="label">Semana ${today.semana} · ${escapeHtml(today.nombre)}</div>
-          <div class="title">${moodTitle}</div>
-          ${intensidadChip ? `<div class="chips">${intensidadChip}</div>` : ""}
-          <div class="desc">${moodDesc}</div>
-        </div>
+    // Imagen a pantalla completa que se funde con el fondo (estilo póster) + recuadros de datos.
+    const st = loadDayState(todayIndex);
+    const hechos = today.ejercicios.filter((ex,i)=>st[i] && st[i].completado).length;
+    const stats = esDiaDescanso ? "" : `<div class="hero-stats">
+        <div class="stat"><div class="k">Ejercicios</div><div class="v">${today.ejercicios.length}</div></div>
+        <div class="stat"><div class="k">Duración</div><div class="v">${today.duracionEstimada ? escapeHtml(txt(today.duracionEstimada)) : fmtMinutes(today.ejercicios.reduce((s,ex)=>s+estimateExerciseSeconds(ex),0)).replace("~","")}</div></div>
+        <div class="stat"><div class="k">Completado</div><div class="v">${today.ejercicios.length ? Math.round(hechos/today.ejercicios.length*100) : 0}%</div></div>
       </div>`;
+    const heroHtml = `<div class="mood-hero${esDiaDescanso ? " rest" : ""}">
+        <div class="hero-media">${moodImg(esDiaDescanso ? "calma" : mode, todayIndex)}</div>
+        <div class="caption">
+          <div class="label">Semana ${today.semana} · ${escapeHtml(esDiaDescanso ? today.nombre.split(/s+[—-]s+/)[0] : today.nombre)}</div>
+          <div class="title">${esDiaDescanso ? "Día de descanso" : moodTitle}</div>
+          ${intensidadChip && !esDiaDescanso ? `<div class="chips">${intensidadChip}</div>` : ""}
+          <div class="desc">${esDiaDescanso ? "Sin entrenamiento hoy. Aprovecha para recuperar." : moodDesc}</div>
+        </div>
+      </div>${stats}`;
 
     const abiertas = new Set([...el("dashboardView").querySelectorAll("details[open]")].map(d=>d.dataset.k));
     el("dashboardView").innerHTML = heroHtml + manualSectionsHtml(abiertas);
+    updateParallax();
   }
+
+  // Parallax del Inicio: al deslizar, la imagen avanza a la mitad de velocidad, se aleja y se oscurece,
+  // y el contenido de abajo pasa por encima de ella (el contenedor la recorta).
+  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let parallaxRaf = null;
+  function updateParallax(){
+    parallaxRaf = null;
+    const media = document.querySelector("#dashboardView .hero-media");
+    if(!media || reduceMotion || el("dashboardView").style.display==="none") return;
+    const y = Math.max(0, window.scrollY);
+    const alto = media.offsetHeight || 1;
+    const p = Math.min(y / alto, 1);
+    media.style.transform = `translate3d(0, ${y * 0.5}px, 0) scale(${1 + p * 0.08})`;
+    media.style.opacity = String(Math.max(0.2, 1 - p * 1.1));
+  }
+  window.addEventListener("scroll", ()=>{ if(!parallaxRaf) parallaxRaf = requestAnimationFrame(updateParallax); }, {passive: true});
 
   // ---------- Day view ----------
   function renderDay(){
     if(!routine || !flatDays.length){
       el('emptyState').style.display='block';
       el('appContent').style.display='none';
+      el('bottomNav').style.display='none';
       return;
     }
     el('emptyState').style.display='none';
     el('appContent').style.display='block';
+    el('bottomNav').style.display='flex';
 
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);

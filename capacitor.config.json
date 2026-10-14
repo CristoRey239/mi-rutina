@@ -3,11 +3,11 @@
   "appName": "Mi Rutina",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#140B2B"
+    "backgroundColor": "#0B0B0D"
   },
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#7C5CFF"
+      "iconColor": "#FF6B1A"
     }
   }
 }
