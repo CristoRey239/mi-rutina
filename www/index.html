@@ -612,6 +612,26 @@
   .tp-next{ min-height:44px; padding:0 22px; border:none; border-radius:999px; background:var(--grad); color:#fff; font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
   @media (prefers-reduced-motion: reduce){ .tour-hole, .tour-pop{ transition:none; } }
 
+  /* Inicio: tarjeta para cambiar de día (bajo la imagen) */
+  .day-nav{ position:relative; z-index:2; display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid rgba(255,255,255,.05); border-radius:var(--radius); padding:10px; margin:14px 0 0; }
+  .dn-btn{ width:48px; height:48px; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); font-size:22px; cursor:pointer; flex-shrink:0; }
+  .dn-btn:disabled{ opacity:.3; cursor:default; }
+  .dn-center{ flex:1; text-align:center; min-width:0; }
+  .dn-rel{ font-size:17px; font-weight:800; }
+  .dn-date{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .dn-ok{ font-size:12px; color:var(--mint-on-dark); margin-top:4px; font-weight:700; }
+  .day-nav .today-pill{ margin-top:8px; }
+  /* Registro: encabezado del día elegido */
+  .reg-head{ background:var(--surface); border:1px solid rgba(255,255,255,.05); border-radius:var(--radius); padding:12px 14px; margin-bottom:14px; }
+  .rh-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .rh-week{ font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-faint); font-weight:700; }
+  .rh-rel{ font-size:12px; font-weight:700; color:#fff; background:var(--grad); border-radius:999px; padding:2px 10px; }
+  .rh-name{ font-size:17px; font-weight:800; margin-top:4px; }
+  .rh-date{ font-size:12px; color:var(--text-muted); margin-top:3px; }
+  .rh-ok{ color:var(--mint-on-dark); font-weight:700; }
+  .rh-hint{ color:var(--text-faint); }
+  .dn-cuando{ color:var(--accent-soft); }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -818,16 +838,7 @@
         <button type="button" class="mode-opt" data-modo="simple" role="radio">Simple</button>
         <button type="button" class="mode-opt" data-modo="detallado" role="radio">Detallado</button>
       </div>
-      <div class="day-switcher">
-        <button id="btnPrev">‹</button>
-        <div class="center">
-          <div class="week" id="weekLabel">Semana 1</div>
-          <div class="dayname" id="dayLabel">Día 1</div>
-          <div class="date" id="dateLabel">9 sep 2026</div>
-          <button class="today-pill" id="btnToday" style="display:none;">Volver a hoy</button>
-        </div>
-        <button id="btnNext">›</button>
-      </div>
+      <div class="reg-head" id="regHead"></div>
       <div class="progress-bar-card">
         <div class="progress-top">
           <span id="progressPct">0% completado</span>
@@ -839,7 +850,7 @@
       <div id="dayBody"></div>
       <button class="coach-btn" id="btnCoach">🧠 Preguntar a mi entrenador</button>
       <div class="save-bar" id="saveBar" style="display:none;">
-        <button class="save-btn" id="btnSave">Guardar entrenamiento de hoy</button>
+        <button class="save-btn" id="btnSave">Guardar entrenamiento</button>
         <div class="save-status" id="saveStatus"></div>
       </div>
     </div>
@@ -910,10 +921,10 @@
         <summary>¿Cómo funciona la app?</summary>
         <ol class="how">
           <li><b>Carga tu plan</b> (un archivo JSON) en Ajustes → Mi plan, o compártelo con «Mi Rutina».</li>
-          <li>En <b>Inicio</b> ves el día de hoy: tipo de sesión, intensidad y cuánto llevas.</li>
-          <li>En <b>Hoy</b> está tu entrenamiento: toca un ejercicio para abrirlo.</li>
+          <li>En <b>Inicio</b> ves el día: tipo de sesión, intensidad, objetivos y ejercicios. Con ‹ › pasas entre entrenamientos.</li>
+          <li>En <b>Registro</b> anotas el entrenamiento del día elegido: toca un ejercicio para abrirlo.</li>
           <li>Anota <b>reps y RIR</b> de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado.</li>
-          <li>Al terminar, toca <b>Guardar entrenamiento de hoy</b> (se envía a tu Google Sheet si la conectaste).</li>
+          <li>Al terminar, toca <b>Guardar entrenamiento</b> (se envía a tu Google Sheet si la conectaste).</li>
         </ol>
       </details>
       <button class="file-btn" id="btnVerTutorial" style="margin-top:12px;">🧭 Ver tutorial del modo actual</button>
@@ -960,9 +971,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
     <span>Inicio</span>
   </button>
-  <button class="nav-btn" id="tabDia" aria-label="Hoy">
+  <button class="nav-btn" id="tabDia" aria-label="Registro">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
-    <span>Hoy</span>
+    <span>Registro</span>
   </button>
   <button class="nav-btn" id="tabPlan" aria-label="Plan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg>
@@ -1089,6 +1100,23 @@
     hint.innerHTML = html;
   }
 
+  // Navegación entre días de entrenamiento y "día enfocado" del Inicio.
+  const esEntreno = i => !!(flatDays[i] && !flatDays[i].descanso && flatDays[i].ejercicios.length);
+  function siguienteEntreno(desde){ for(let i=desde+1; i<flatDays.length; i++) if(esEntreno(i)) return i; return -1; }
+  function anteriorEntreno(desde){ for(let i=desde-1; i>=0; i--) if(esEntreno(i)) return i; return -1; }
+  function diaGuardado(i){ const st = allLogs()[i]; return !!(st && st.guardado); }
+  // Si el entrenamiento de hoy ya se guardó, el Inicio avanza solo al próximo entrenamiento.
+  function computeFocusIndex(){
+    const t = computeTodayIndex();
+    if(esEntreno(t) && diaGuardado(t)){ const n = siguienteEntreno(t); if(n>=0) return n; }
+    return t;
+  }
+  const fechaDe = i => { const d = new Date(startDate); d.setDate(d.getDate()+i); return d; };
+  function relativoDia(i){
+    const n = daysBetween(new Date(), fechaDe(i));
+    return n===0 ? 'Hoy' : n===1 ? 'Mañana' : n===-1 ? 'Ayer' : n>1 ? `En ${n} días` : `Hace ${-n} días`;
+  }
+
   function computeTodayIndex(){
     if(!flatDays.length) return 0;
     const diff = daysBetween(startDate, new Date());
@@ -1101,7 +1129,7 @@
     const logs = allLogs(); logs[idx] = state; localStorage.setItem(LS_LOGS, JSON.stringify(logs));
     if(idx===viewIndex) updateSaveBar();
   }
-  // "Guardar entrenamiento de hoy" aparece recién cuando hay algo registrado en el día visto.
+  // "Guardar entrenamiento" aparece recién cuando hay algo registrado en el día visto.
   function updateSaveBar(){
     const d = flatDays[viewIndex];
     if(!d || d.descanso || !d.ejercicios.length){ el('saveBar').style.display = 'none'; return; }
@@ -1684,7 +1712,7 @@
   }
   function sesionHtml(d){
     if(d.descanso || !d.ejercicios.length){
-      const sig = flatDays.findIndex((x,i)=> i>todayIndex && !x.descanso && x.ejercicios.length);
+      const sig = siguienteEntreno(viewIndex);
       const notaDescanso = d.nota ? `<div class="ses-card ses-mat">📌 <span>${md(d.nota)}</span></div>` : '';
       if(sig<0) return notaDescanso;
       const fecha = new Date(startDate); fecha.setDate(fecha.getDate()+sig);
@@ -1692,7 +1720,7 @@
         <div class="ses-next"><b>${escapeHtml(flatDays[sig].nombre)}</b><span>${fmtDate(fecha)} · Semana ${flatDays[sig].semana}</span></div></div>` + notaDescanso
         + (modo==='detallado' ? proximoEventoHtml() : '');
     }
-    const st = loadDayState(todayIndex);
+    const st = loadDayState(viewIndex);
     let filas = '', bloqueAnt = null;
     d.ejercicios.forEach((ex, i)=>{
       const b = isObj(ex.bloque) && ex.bloque.id!=null ? ex.bloque : null;
@@ -1711,7 +1739,7 @@
     let html = '';
     if(modo==='detallado') html += dayInfoHtml(d);
     else if(material.length) html += `<div class="ses-card ses-mat">🧰 <span>Lleva: ${material.map(md).join(' · ')}</span></div>`;
-    html += `<div class="ses-card"><div class="ses-h">Tu sesión de hoy <span class="count">${d.ejercicios.length} ejercicios</span></div>${filas}</div>`;
+    html += `<div class="ses-card"><div class="ses-h">${viewIndex===computeTodayIndex() ? 'Tu sesión de hoy' : 'Tu sesión · '+relativoDia(viewIndex)} <span class="count">${d.ejercicios.length} ejercicios</span></div>${filas}</div>`;
     if(modo==='detallado') html += weekInfoHtml(d) + proximoEventoHtml();
     return html;
   }
@@ -1773,7 +1801,7 @@
   const ETIQUETA_INTENSIDAD = {alta:"Intensidad alta", media:"Intensidad media", baja:"Intensidad baja"};
   function renderDashboard(){
     todayIndex = computeTodayIndex();
-    const today = flatDays[todayIndex];
+    const today = flatDays[viewIndex]; // el día elegido con ‹ › (por defecto, hoy o el próximo entrenamiento)
     const rirs = today.ejercicios.map(ex=>parseRirNumber(ex.rir)).filter(v=>v!=null);
     const avgRir = rirs.length ? rirs.reduce((a,b)=>a+b,0)/rirs.length : null;
     const esDiaDescanso = today.descanso || !today.ejercicios.length;
@@ -1792,7 +1820,7 @@
     else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
 
     // Imagen a pantalla completa que se funde con el fondo (estilo póster) + recuadros de datos.
-    const st = loadDayState(todayIndex);
+    const st = loadDayState(viewIndex);
     const hechos = today.ejercicios.filter((ex,i)=>st[i] && st[i].completado).length;
     const stats = esDiaDescanso ? "" : `<div class="hero-stats">
         <div class="stat"><div class="k">Ejercicios</div><div class="v">${today.ejercicios.length}</div></div>
@@ -1800,17 +1828,34 @@
         <div class="stat"><div class="k">Completado</div><div class="v">${today.ejercicios.length ? Math.round(hechos/today.ejercicios.length*100) : 0}%</div></div>
       </div>`;
     const heroHtml = `<div class="mood-hero${esDiaDescanso ? " rest" : ""}">
-        <div class="hero-media">${moodImg(esDiaDescanso ? "calma" : mode, todayIndex)}</div>
+        <div class="hero-media">${moodImg(esDiaDescanso ? "calma" : mode, viewIndex)}</div>
         <div class="caption">
-          <div class="label">Semana ${today.semana} · ${escapeHtml(esDiaDescanso ? today.nombre.split(/s+[—-]s+/)[0] : today.nombre)}</div>
+          <div class="label">Semana ${today.semana} · ${escapeHtml(esDiaDescanso ? today.nombre.split(/\s+[—-]\s+/)[0] : today.nombre)}</div>
           <div class="title">${esDiaDescanso ? "Día de descanso" : moodTitle}</div>
           ${intensidadChip && !esDiaDescanso ? `<div class="chips">${intensidadChip}</div>` : ""}
-          <div class="desc">${esDiaDescanso ? "Sin entrenamiento hoy. Aprovecha para recuperar." : moodDesc}</div>
+          <div class="desc">${esDiaDescanso ? "Sin entrenamiento este día. Aprovecha para recuperar." : moodDesc}</div>
         </div>
-      </div>${stats}`;
+      </div>${dayNavHtml()}${stats}`;
 
     el("dashboardView").innerHTML = heroHtml + sesionHtml(today);
     updateParallax();
+  }
+
+  // Tarjeta para cambiar de día (bajo la imagen): salta entre días de entrenamiento.
+  function dayNavHtml(){
+    const prev = anteriorEntreno(viewIndex), next = siguienteEntreno(viewIndex);
+    const d = flatDays[viewIndex], t = computeTodayIndex();
+    const avanzado = viewIndex>t && esEntreno(t) && diaGuardado(t);
+    return `<div class="day-nav">
+      <button type="button" class="dn-btn" data-nav="prev" ${prev<0 ? 'disabled' : ''} aria-label="Entrenamiento anterior">‹</button>
+      <div class="dn-center">
+        <div class="dn-rel">${relativoDia(viewIndex)}</div>
+        <div class="dn-date">${fmtDate(fechaDe(viewIndex))} · Semana ${d.semana} · Día ${d.diaSemana}</div>
+        ${avanzado ? '<div class="dn-ok">✓ Hoy ya registraste tu entrenamiento</div>' : ''}
+        ${viewIndex!==t ? '<button type="button" class="today-pill" data-nav="hoy">Volver a hoy</button>' : ''}
+      </div>
+      <button type="button" class="dn-btn" data-nav="next" ${next<0 ? 'disabled' : ''} aria-label="Próximo entrenamiento">›</button>
+    </div>`;
   }
 
   // Parallax del Inicio: al deslizar, la imagen avanza a la mitad de velocidad, se aleja y se oscurece,
@@ -1845,12 +1890,9 @@
     const viewDate = new Date(startDate);
     viewDate.setDate(viewDate.getDate()+viewIndex);
 
-    el('weekLabel').textContent = 'Semana '+d.semana+' · Día '+d.diaSemana;
-    el('dayLabel').textContent = d.nombre;
-    el('dateLabel').textContent = fmtDate(viewDate);
-    el('btnToday').style.display = (viewIndex!==todayIndex) ? 'inline-block':'none';
-    el('btnPrev').disabled = viewIndex<=0;
-    el('btnNext').disabled = viewIndex>=flatDays.length-1;
+    el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Semana ${d.semana} · Día ${d.diaSemana}</span><span class="rh-rel">${relativoDia(viewIndex)}</span></div>
+      <div class="rh-name">${escapeHtml(d.nombre)}</div>
+      <div class="rh-date">${fmtDate(viewDate)}${diaGuardado(viewIndex) ? ' · <span class="rh-ok">✓ guardado</span>' : ''} · <span class="rh-hint">el día se elige en Inicio</span></div>`;
 
 
     dayState = loadDayState(viewIndex);
@@ -2220,9 +2262,19 @@
     setTimeout(()=>{ el('btnCoach').textContent = '🧠 Preguntar a mi entrenador'; }, 3000);
   });
 
-  el('btnPrev').addEventListener('click', ()=>{ viewIndex--; renderDay(); });
-  el('btnNext').addEventListener('click', ()=>{ viewIndex++; renderDay(); });
-  el('btnToday').addEventListener('click', ()=>{ viewIndex = todayIndex; renderDay(); });
+  // Navegación de días en el Inicio (las flechas saltan entre días de entrenamiento)
+  function irADia(i){
+    if(i<0 || i>=flatDays.length || i===viewIndex) return;
+    viewIndex = i;
+    renderDay();
+    renderDashboard();
+  }
+  el('dashboardView').addEventListener('click', e=>{
+    const b = e.target.closest('[data-nav]'); if(!b) return;
+    if(b.dataset.nav==='prev') irADia(anteriorEntreno(viewIndex));
+    else if(b.dataset.nav==='next') irADia(siguienteEntreno(viewIndex));
+    else if(b.dataset.nav==='hoy') irADia(computeTodayIndex());
+  });
 
   let settingsInitialStart = '';
   // Rellena la pestaña Ajustes con los valores guardados.
@@ -2644,7 +2696,7 @@
   function afterPlanChange(quedarse){
     routine = null; flatDays = [];
     loadFromStorage();
-    viewIndex = computeTodayIndex();
+    viewIndex = computeFocusIndex();
     renderDay();
     if(routine && !quedarse) showTab('dashboard');
   }
@@ -2715,6 +2767,34 @@ REGLAS:
 6. "tipo" de semana: "carga", "descarga", "test", "realizacion", "taper", "competencia" o "transicion".
 7. Números y true/false sin comillas; comillas dobles; sin comas finales. Revisa que el JSON sea válido antes de responder.`;
 
+  // Si hay ficha, las instrucciones ya llevan los datos del atleta (la IA solo pregunta lo que falte).
+  function promptIA(){
+    const f = getFicha();
+    if(!f) return PROMPT_IA;
+    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {};
+    const lista = (k, vals) => arr(vals).map(v=>etiquetaOpc(k, v)).join(', ');
+    const t = arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).pop();
+    let tests = '';
+    if(t){
+      tests = `- Últimos tests (${t.fecha}): dominadas ${t.dominadas ?? '—'}, flexiones ${t.flexiones ?? '—'}, fondos ${t.fondos ?? '—'}`;
+      const sk = SKILLS.filter(s=>t.skills && t.skills[s.k]).map(s=>`${s.t} ${skillNivel(s.k, t.skills[s.k].nivel).t} ${t.skills[s.k].seg} s`);
+      tests += sk.length ? '; ' + sk.join('; ') : '; sin skills (planche, front lever y handstand aún no los tengo)';
+      tests += '\n';
+    }
+    const datos = `MIS DATOS:
+- ${d.nombre}, ${d.edad} años, ${String(d.pesoKg).replace('.', ',')} kg, ${d.estaturaCm} cm
+- Experiencia: ${etiquetaOpc('tiempo', x.tiempoEntrenando)} entrenando calistenia, nivel ${etiquetaOpc('nivel', x.nivel).toLowerCase()}
+- Objetivos: ${lista('objetivos', x.objetivos)}
+- Disponibilidad: ${di.diasPorSemana} días por semana, ${di.minutosPorSesion} min por sesión, entreno en: ${lista('lugar', di.lugares)}
+- Equipamiento: ${lista('equipamiento', di.equipamiento) || 'ninguno'}
+- Lesiones o molestias: ${(f.salud && f.salud.lesiones) || 'ninguna'}
+${tests}
+Si falta algo importante para armar el plan (por ejemplo cuántas semanas quiero o la fecha de inicio), pregúntamelo primero en un solo mensaje.
+
+Cuando tengas todo, responde SOLO con el JSON`;
+    return PROMPT_IA.replace(/PRIMERO hazme[\s\S]*?DESPUÉS de mis respuestas, responde SOLO con el JSON/, ()=>datos);
+  }
+
   async function copiarTexto(texto){
     const Clip = isNative ? window.Capacitor.Plugins.Clipboard : null;
     if(Clip){ await Clip.write({string: texto}); return; }
@@ -2723,6 +2803,7 @@ REGLAS:
   function openPlanIA(){
     openInfoSheet('✨ Crea tu plan con IA', `
       <p class="sub" style="margin-top:4px;">Una IA como ChatGPT, Claude o Gemini puede armar tu plan en el formato de la app. Solo necesitas copiar y pegar:</p>
+      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">✓ Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): nivel, objetivos, disponibilidad, equipamiento, lesiones y tests.</div>` : ''}
       <ol class="how">
         <li>Toca <b>Copiar instrucciones</b>.</li>
         <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (nivel, objetivos, días, equipamiento…).</li>
@@ -2734,7 +2815,7 @@ REGLAS:
       <button class="file-btn" id="iaPaste" style="margin-top:8px;min-height:48px;border-style:solid;color:var(--text);font-weight:700;">Pegar plan</button>
       <p class="set-tip">Si ya tienes un plan en un documento (Word o PDF), pégale el contenido a la IA junto con las instrucciones y pídele que lo convierta.</p>`);
     el('iaCopy').addEventListener('click', async ()=>{
-      try{ await copiarTexto(PROMPT_IA); setStatus('iaStatus', 'Instrucciones copiadas ✓ Pégalas en tu IA.'); }
+      try{ await copiarTexto(promptIA()); setStatus('iaStatus', 'Instrucciones copiadas ✓ Pégalas en tu IA.'); }
       catch(e){ setStatus('iaStatus', 'No se pudo copiar. Intenta de nuevo.', false); }
     });
     el('iaPaste').addEventListener('click', ()=>{ closeInfoSheet(); el('btnPastePlan').click(); });
@@ -3129,7 +3210,7 @@ REGLAS:
     c.innerHTML = `
       ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
       <h2 class="wz-title" style="margin-top:6px;">¿Cómo quieres ver tu entrenamiento?</h2>
-      <p class="wz-sub">Ambos modos usan el mismo plan y el mismo registro; solo cambia cuánta información ves. Puedes cambiarlo cuando quieras arriba en la pestaña <b>Hoy</b>.</p>
+      <p class="wz-sub">Ambos modos usan el mismo plan y el mismo registro; solo cambia cuánta información ves. Puedes cambiarlo cuando quieras arriba en la pestaña <b>Registro</b>.</p>
       ${['simple','detallado'].map(m=>`
         <div class="mc-card mc-${m}">
           ${previewModoHtml(m)}
@@ -3158,7 +3239,7 @@ REGLAS:
     showTab('dia');
     const conEj = i => flatDays[i] && !flatDays[i].descanso && flatDays[i].ejercicios.length;
     if(!conEj(viewIndex)){
-      let i = flatDays.findIndex((d,k)=>k>=todayIndex && conEj(k));
+      let i = flatDays.findIndex((d,k)=>k>=viewIndex && conEj(k));
       if(i<0) i = flatDays.findIndex((d,k)=>conEj(k));
       if(i>=0){ viewIndex = i; renderDay(); }
     }
@@ -3170,21 +3251,21 @@ REGLAS:
   const tarjetas = () => [...document.querySelectorAll('#dayBody .exercise')];
   const tarjetaSimple = () => tarjetas().find(c=>c.querySelector('.rir-info')) || tarjetas()[0];
   const tarjetaConExtra = () => tarjetas().find(c=>c.querySelector('.ex-extra:not(.test-box)')) || tarjetas()[0];
-  const PASO_DIA = {prep: irADiaConEjercicios, target: ()=>document.querySelector('#diaView .day-switcher'),
-    titulo: 'Tu entrenamiento del día', texto: 'Aquí ves la semana, el día y la fecha. Con ‹ › te mueves entre días y «Volver a hoy» te trae de regreso.'};
+  const PASO_DIA = {prep: ()=>{ showTab('dashboard'); }, target: ()=>document.querySelector('#dashboardView .day-nav'),
+    titulo: 'Elige el día', texto: 'Con ‹ › pasas entre tus entrenamientos y todo el Inicio cambia: imagen, objetivos y ejercicios. «Volver a hoy» te trae de regreso. Lo que registres va al día que elijas aquí.'};
   const PASO_PLAN_NUEVO = {prep: ()=>{}, target: ()=>el('btnSettings'),
     titulo: 'Cargar un plan nuevo', texto: 'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan». También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina. Siempre verás una vista previa antes de cargarlo.'};
   const TOURS = {
     simple: [
       PASO_DIA,
       {prep: irADiaConEjercicios, target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.ex-summary'); },
-        titulo: 'Toca un ejercicio para abrirlo', texto: 'Cada tarjeta muestra series, repeticiones, descanso y RIR. Tócala para ver el registro; al abrir otra, la anterior se cierra.'},
+        titulo: 'Registro: toca un ejercicio', texto: 'En la pestaña Registro anotas el día elegido. Cada tarjeta muestra series, repeticiones, descanso y RIR; tócala para abrirla (al abrir otra, la anterior se cierra).'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
         target: ()=>{ const c = tarjetaSimple(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
         titulo: 'Registra reps y RIR', texto: 'Anota lo que hiciste en cada serie. El RIR son las repeticiones que te quedaron en reserva: si tienes dudas, toca la ⓘ junto al RIR, arriba en la tarjeta. Con ⏱ inicias el descanso.'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
         target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.done-btn'); },
-        titulo: 'Completa el ejercicio', texto: 'Cuando termines, márcalo como completado. Al final del día toca «Guardar entrenamiento de hoy» para enviarlo a tu Google Sheet.'},
+        titulo: 'Completa el ejercicio', texto: 'Cuando termines, márcalo como completado. Al final toca «Guardar entrenamiento»: verás un resumen y el Inicio pasará solo a tu próximo entrenamiento.'},
       PASO_PLAN_NUEVO
     ],
     detallado: [
@@ -3198,7 +3279,7 @@ REGLAS:
         titulo: 'Información extra de cada ejercicio', texto: 'Toca un ejercicio para abrirlo: verás la técnica, la progresión con tu semana destacada, los criterios para cortar la serie y más.'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaConExtra()); }, espera: 320,
         target: ()=>{ const c = tarjetaConExtra(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
-        titulo: 'Registra y completa', texto: 'Anota reps y RIR de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado. Al final, «Guardar entrenamiento de hoy».'},
+        titulo: 'Registra y completa', texto: 'Anota reps y RIR de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado. Al final, «Guardar entrenamiento».'},
       PASO_PLAN_NUEVO
     ]
   };
@@ -3296,7 +3377,7 @@ REGLAS:
   function despuesDeRestaurar(){
     routine = null; flatDays = []; dayState = {};
     loadFromStorage();
-    viewIndex = computeTodayIndex();
+    viewIndex = computeFocusIndex();
     renderDay();
     showTab(routine ? 'dashboard' : 'ajustes');
   }
@@ -3432,6 +3513,42 @@ REGLAS:
     openPlanPreview(txt, 'texto pegado en Ajustes');
   });
 
+  // Marca el día como guardado (dentro de su registro local; no cambia lo que se envía a Sheets).
+  function marcarGuardado(){
+    dayState.guardado = new Date().toISOString();
+    saveDayState(viewIndex, dayState);
+  }
+  // Resumen al guardar + próximo entrenamiento; al cerrarlo, el Inicio avanza a ese día.
+  function resumenSesion(estado, sinBanda = []){
+    const d = flatDays[viewIndex], i0 = viewIndex;
+    const hechos = d.ejercicios.filter((ex,i)=>dayState[i] && dayState[i].completado).length;
+    const n = siguienteEntreno(i0);
+    let prox = '<div class="ses-card"><div class="ses-next"><b>🏁 ¡Terminaste el plan!</b><span>No quedan entrenamientos. Carga tu próximo plan en Ajustes → Mi plan.</span></div></div>';
+    if(n>=0){
+      const p = flatDays[n], dias = daysBetween(new Date(), fechaDe(n));
+      const cuando = dias<=0 ? 'hoy' : dias===1 ? 'mañana' : `en ${dias} días`;
+      prox = `<div class="ses-card"><div class="ses-h">Próximo entrenamiento</div>
+        <div class="ses-next"><b>${escapeHtml(p.nombre)} ${p.intensidad ? chip(p.intensidad, ETIQUETA_INTENSIDAD[p.intensidad]) : ''}</b>
+        <span>${fmtDate(fechaDe(n))} · Semana ${p.semana} · <b class="dn-cuando">${cuando}</b> · ${p.ejercicios.length} ejercicios${p.duracionEstimada ? ' · '+escapeHtml(txt(p.duracionEstimada)) : ''}</span></div></div>`;
+    }
+    openInfoSheet('✅ ¡Sesión guardada!', `
+      <div class="pv-stats" style="margin-top:8px;">
+        <div class="pv-stat"><div class="k">Completados</div><div class="v">${hechos} de ${d.ejercicios.length}</div></div>
+        <div class="pv-stat"><div class="k">RPE de la sesión</div><div class="v">${dayState.rpeSesion!=null ? dayState.rpeSesion+'/10' : '—'}</div></div>
+      </div>
+      <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>⚠️ ¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
+      ${prox}
+      <button class="save-btn" id="resIr">${n>=0 ? 'Ver próximo entrenamiento' : 'Ir al Inicio'}</button>`);
+    let hecho = false;
+    const avanzar = ()=>{
+      if(hecho) return; hecho = true;
+      if(n>=0){ viewIndex = n; renderDay(); }
+      showTab('dashboard');
+    };
+    el('resIr').addEventListener('click', ()=>{ closeInfoSheet(); avanzar(); });
+    el('infoClose').addEventListener('click', avanzar);
+  }
+
   el('btnSave').addEventListener('click', async ()=>{
     const url = localStorage.getItem(LS_SHEETS_URL);
     const statusEl = el('saveStatus');
@@ -3441,6 +3558,7 @@ REGLAS:
     if(d.sinRegistro){
       statusEl.textContent = 'Guardado solo en el celular (este entrenamiento no se registra en Sheets).';
       statusEl.className = 'save-status';
+      marcarGuardado(); resumenSesion('Guardado solo en el celular (este día no se registra en Sheets).');
       return;
     }
 
@@ -3467,16 +3585,17 @@ REGLAS:
     // Aviso (no bloquea): ejercicios que registran banda, con datos, pero sin banda marcada.
     const sinBanda = d.ejercicios.filter((ex,i)=> isObj(ex.banda) && ex.banda.registrar===true && !(dayState[i]||{}).banda && ((dayState[i]||{}).completado || tieneRegistro(dayState[i])));
     const avisoBanda = sinBanda.length ? ' · ⚠️ ¿Qué banda usaste? Falta en: ' + sinBanda.map(ex=>ex.nombre).join(', ') : '';
-    if(!url){ statusEl.textContent = 'Guardado localmente. Conecta tu Google Sheet en ⚙ para sincronizar.' + avisoBanda; statusEl.className='save-status'; return; }
+    if(!url){ statusEl.textContent = 'Guardado en el celular. Conecta tu Google Sheet en Ajustes para sincronizar.' + avisoBanda; statusEl.className='save-status'; marcarGuardado(); resumenSesion('Guardado en el celular. Conecta tu Google Sheet en Ajustes → Google Sheets para sincronizar.', sinBanda); return; }
     statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
     try{
       await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
       statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
-    }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en ⚙.'; statusEl.className='save-status err'; }
+      marcarGuardado(); resumenSesion('Enviado a tu Google Sheet ✓', sinBanda);
+    }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
   });
 
   loadFromStorage();
-  if(routine) viewIndex = computeTodayIndex();
+  if(routine) viewIndex = computeFocusIndex();
   renderDay();
   if(routine) renderDashboard();
   applyTabVisibility();
