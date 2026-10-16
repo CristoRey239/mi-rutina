@@ -553,6 +553,20 @@
   header.top h1{ font-size:21px; font-weight:800; letter-spacing:-0.3px; text-shadow:0 1px 14px rgba(0,0,0,.6); }
   header.top h1.brand{ line-height:0; }
   header.top h1.brand img{ width:40px; height:40px; border-radius:50%; display:block; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  .brand-btn{ padding:0; border:none; background:none; border-radius:50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .brand-btn.spin img{ animation:brandSpin .7s cubic-bezier(.3,.7,.3,1); }
+  @keyframes brandSpin{ 0%{ transform:rotate(0) scale(1); } 45%{ transform:rotate(200deg) scale(1.15); } 100%{ transform:rotate(360deg) scale(1); } }
+  .zen-bubble{
+    position:absolute; top:52px; left:0; z-index:46; max-width:min(320px, calc(100vw - 32px));
+    background:rgba(23,23,27,.97); border:1px solid rgba(var(--accent-rgb),.45); border-radius:18px; padding:14px 16px;
+    box-shadow:0 12px 32px rgba(0,0,0,.6); opacity:0; transform:translateY(-6px) scale(.97); transform-origin:20px 0;
+    pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+  }
+  .zen-bubble::before{ content:""; position:absolute; top:-7px; left:14px; width:12px; height:12px; background:inherit; border-left:1px solid rgba(var(--accent-rgb),.45); border-top:1px solid rgba(var(--accent-rgb),.45); transform:rotate(45deg); }
+  .zen-bubble.show{ opacity:1; transform:none; pointer-events:auto; }
+  .zen-bubble .zt{ font-size:15px; line-height:1.5; color:var(--text); }
+  .zen-bubble .zf{ font-size:12px; color:var(--accent-soft); margin-top:6px; }
+  @media (prefers-reduced-motion: reduce){ .brand-btn.spin img{ animation:none; } }
   header.top h1 span{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
 
   /* Barra de pestañas flotante: la activa se vuelve una píldora con degradado */
@@ -669,7 +683,8 @@
 
 <div class="wrap">
   <header class="top">
-    <h1 class="brand"><img src="assets/icon-192.png" alt="Mi Rutina" width="40" height="40"></h1>
+    <h1 class="brand"><button type="button" class="brand-btn" id="brandBtn" aria-label="Mi Rutina: mostrar un mensaje"><img src="assets/icon-192.png" alt="" width="40" height="40"></button></h1>
+    <div class="zen-bubble" id="zenBubble" role="status" aria-live="polite"></div>
   </header>
 
   <!-- Bienvenida (sin plan cargado) -->
@@ -1095,6 +1110,47 @@
     el('planView').style.display = tabActual==='plan' ? 'block' : 'none';
     el('bottomNav').style.display = 'flex';
   }
+
+  // ---------- Mensaje al tocar el ícono (悟: "despertar", "comprensión") ----------
+  const MENSAJES_ZEN = [
+    {t:'Un viaje de mil millas comienza con un solo paso. Hoy, esa serie es el paso.', f:'Tao Te Ching'},
+    {t:'Cae siete veces, levántate ocho.', f:'Proverbio japonés (nana korobi ya oki)'},
+    {t:'El agua es blanda, pero desgasta la roca. Constancia antes que fuerza.', f:'Inspirado en el Tao Te Ching'},
+    {t:'Antes de la iluminación: cortar leña, acarrear agua. Después: cortar leña, acarrear agua. Entrena igual de bien en los días comunes.', f:'Dicho Zen'},
+    {t:'Hoy, vencer al tú de ayer.', f:'Inspirado en Miyamoto Musashi'},
+    {t:'En la mente del principiante hay muchas posibilidades. Aborda cada repetición como si fuera la primera.', f:'Shunryu Suzuki (shoshin)'},
+    {t:'No importa lo lento que vayas, mientras no te detengas.', f:'Atribuido a Confucio'},
+    {t:'Mejorar un poco cada día también es avanzar.', f:'Kaizen'},
+    {t:'El bambú se dobla con el viento y no se quiebra. Ajusta la carga, no abandones el camino.', f:'Imagen tradicional del Zen'},
+    {t:'La técnica limpia es más fuerte que la repetición forzada.', f:'Espíritu del bushidō'},
+    {t:'Respira. Una serie a la vez, un momento a la vez.', f:'Atención plena (Zen)'},
+    {t:'El maestro ha fallado más veces de las que el aprendiz lo ha intentado.', f:'Dicho tradicional'},
+    {t:'Quien domina a otros es fuerte; quien se domina a sí mismo es poderoso.', f:'Tao Te Ching'},
+    {t:'El descanso también es entrenamiento: el arco que nunca se afloja termina por romperse.', f:'Proverbio tradicional'},
+    {t:'Sé como el agua: adapta la forma, conserva la fuerza.', f:'Inspirado en el taoísmo'},
+    {t:'El camino no está en el cielo, está en el corazón… y en la barra de hoy.', f:'Inspirado en el Dhammapada'},
+    {t:'Mil días de práctica forjan; diez mil días pulen.', f:'Inspirado en Miyamoto Musashi'},
+    {t:'El silencio entre series también es parte de la música.', f:'Inspirado en el Zen'},
+    {t:'La montaña no se sube de un salto, pero cada paso te acerca a la cima.', f:'Proverbio oriental'},
+    {t:'Disciplina es elegir lo que quieres más por sobre lo que quieres ahora.', f:'Enseñanza del bushidō'},
+    {t:'El árbol que no se dobla, se quiebra. Escucha a tu cuerpo.', f:'Inspirado en el Tao Te Ching'},
+    {t:'Gota a gota se llena la vasija.', f:'Inspirado en el Dhammapada'}
+  ];
+  let zenUltimo = -1, zenTimer = null;
+  el('brandBtn').addEventListener('click', e=>{
+    e.stopPropagation();
+    const btn = el('brandBtn'), bubble = el('zenBubble');
+    let i; do{ i = Math.floor(Math.random()*MENSAJES_ZEN.length); } while(i===zenUltimo && MENSAJES_ZEN.length>1);
+    zenUltimo = i;
+    bubble.innerHTML = `<div class="zt">${escapeHtml(MENSAJES_ZEN[i].t)}</div><div class="zf">悟 · ${escapeHtml(MENSAJES_ZEN[i].f)}</div>`;
+    bubble.classList.add('show');
+    btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+    if(navigator.vibrate) navigator.vibrate(15);
+    clearTimeout(zenTimer);
+    zenTimer = setTimeout(()=>bubble.classList.remove('show'), 7000);
+  });
+  // Se cierra al tocar el globo o en cualquier otro lugar
+  document.addEventListener('click', e=>{ if(!e.target.closest('#brandBtn')) el('zenBubble').classList.remove('show'); });
 
   // ---------- Modo de visualización (Simple / Detallado) ----------
   // Un solo conjunto de vistas y de lógica: el modo es una clase en <body> que el CSS usa para ocultar extras.
