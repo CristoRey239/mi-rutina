@@ -516,6 +516,58 @@
   .ses-next span{ display:block; font-size:12.5px; color:var(--text-muted); margin-top:3px; }
   .ses-mat{ display:flex; gap:8px; align-items:flex-start; font-size:13.5px; color:var(--text-muted); line-height:1.5; }
 
+  /* Ficha de atleta (formulario por pasos) */
+  .wizard{ position:fixed; inset:0; z-index:80; background:var(--bg); overflow-y:auto; display:none;
+    padding:calc(18px + env(safe-area-inset-top, 0px)) 18px calc(110px + env(safe-area-inset-bottom, 0px)); }
+  .wizard.show{ display:block; }
+  body.wz-open{ overflow:hidden; }
+  body.wz-open .bottom-nav{ display:none !important; }
+  .wizard > *{ max-width:560px; margin-left:auto; margin-right:auto; }
+  .wz-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  .wz-step{ font-size:12.5px; color:var(--text-muted); font-weight:700; }
+  .wz-later{ background:none; border:none; color:var(--accent-soft); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; padding:8px 0; min-height:40px; }
+  .wz-title{ font-size:26px; font-weight:800; letter-spacing:-.4px; margin:18px 0 6px; }
+  .wz-sub{ font-size:14px; color:var(--text-muted); line-height:1.5; margin:0 0 18px; }
+  .wz-field{ margin-bottom:16px; flex:1; min-width:0; }
+  .wz-field > label{ display:block; font-size:13px; font-weight:700; color:var(--text); margin-bottom:7px; }
+  .wz-field .opt, .wz-sec .opt{ font-weight:400; color:var(--text-faint); font-size:12px; }
+  .wz-help{ font-size:12px; color:var(--text-faint); margin:-3px 0 8px; }
+  .wz-input{ display:flex; align-items:center; background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:0 12px; }
+  .wz-input:focus-within{ border-color:var(--accent); }
+  .wz-input input{ flex:1; min-width:0; background:none; border:none; outline:none; color:var(--text); font-family:inherit; font-size:16px; min-height:50px; }
+  .wz-input .suf{ font-size:13px; color:var(--text-faint); margin-left:6px; }
+  .wizard textarea{ width:100%; background:var(--surface); border:1.5px solid var(--border); border-radius:14px; color:var(--text); font-family:inherit; font-size:15px; padding:12px; outline:none; resize:vertical; }
+  .wizard textarea:focus{ border-color:var(--accent); }
+  .wz-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .wz-row > .wz-field{ flex:1 1 140px; }
+  .wz-field.bad .wz-input{ border-color:var(--danger); }
+  .wz-field.bad .chip-opts{ border:1.5px solid var(--danger); border-radius:16px; padding:6px; }
+  .wz-err{ font-size:12.5px; color:var(--danger); margin-top:6px; }
+  .wz-err:empty{ display:none; }
+  .chip-opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip-opt{ min-height:44px; padding:8px 14px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .chip-opt.on{ background:var(--grad); border-color:transparent; color:#fff; }
+  .wz-sec{ font-size:13px; font-weight:700; margin:6px 0 10px; }
+  .wz-consent{ display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:14px; margin-top:6px; cursor:pointer; font-size:13.5px; line-height:1.5; color:var(--text); }
+  .wz-consent input{ width:22px; height:22px; flex-shrink:0; margin:1px 0 0; accent-color:var(--accent); }
+  .wizard .wz-foot{ position:fixed; left:0; right:0; bottom:0; display:flex; gap:10px; max-width:none; margin:0;
+    padding:14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(11,11,13,0), var(--bg) 35%); }
+  .wz-btn{ flex:1; min-height:54px; border-radius:999px; font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; border:1px solid var(--border); }
+  .wz-btn.ghost{ background:var(--surface); color:var(--text-muted); flex:0 0 34%; }
+  .wz-btn.primary{ background:var(--grad); color:#fff; border:none; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
+  .ficha-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
+  .ficha-row span{ color:var(--text-muted); flex-shrink:0; }
+  .ficha-row b{ text-align:right; font-weight:600; }
+  .ficha-test{ background:var(--surface-2); border-radius:12px; padding:10px 12px; margin-top:8px; }
+  .ft-date{ font-size:12px; color:var(--text-faint); margin-bottom:6px; }
+  .ft-vals{ display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:13px; color:var(--text-muted); }
+  .ft-vals b{ color:var(--text); }
+  .ft-vals .ft-skill{ grid-column:1 / -1; }
+  .skill-block .sk-seg{ margin-top:8px; }
+  /* Dentro de las hojas, los campos con sufijo no llevan el recuadro propio de .sheet input */
+  .sheet .wz-input input[type=text]{ background:none; border:none; border-radius:0; padding:0; width:auto; min-height:50px; font-size:16px; }
+  .skill-block .sk-seg[hidden]{ display:none; }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -769,6 +821,11 @@
     </section>
 
     <section class="set-sec">
+      <div class="set-head"><span class="ico">🧍</span><div><div class="t">Mi ficha</div><div class="s" id="fichaInfo"></div></div></div>
+      <div id="fichaBox"></div>
+    </section>
+
+    <section class="set-sec">
       <div class="set-head"><span class="ico">📅</span><div><div class="t">Fecha de inicio</div><div class="s">Día 1 de la primera semana del plan.</div></div></div>
       <input type="date" id="startDateInput">
       <div class="date-hint" id="startDateHint"></div>
@@ -877,6 +934,9 @@
   <div class="rt-time" id="rtTime">01:30</div>
   <button class="rt-cancel" id="rtCancel">Cancelar</button>
 </div>
+
+<!-- Ficha de atleta: formulario por pasos a pantalla completa -->
+<div class="wizard" id="fichaWizard" role="dialog" aria-modal="true" aria-labelledby="wzTitle"></div>
 
 <div class="overlay" id="infoOverlay">
   <div class="sheet" id="infoSheet"></div>
@@ -2121,6 +2181,7 @@
     updateStartDateHint();
     renderBackupBox();
     renderUndoImport();
+    renderFichaBox();
   }
   function openSettings(){ showTab('ajustes'); }
   function closeSettings(){ /* Ajustes ahora es una pestaña: no hay hoja que cerrar */ }
@@ -2624,6 +2685,356 @@ REGLAS:
   el('btnNoPlan').addEventListener('click', openPlanIA);
   el('btnPlanIA').addEventListener('click', openPlanIA);
 
+  // ---------- Ficha de atleta ----------
+  // Se guarda solo en este celular (clave nueva, no toca plan ni progreso). Estructura versionada para
+  // poder enviarla más adelante a una Google Sheet; por ahora NO se envía.
+  const LS_FICHA = 'calistenia_ficha', LS_ONBOARDING = 'calistenia_onboarding';
+  const FICHA_VERSION = 1;
+  const CONSENT_TXT = 'Acepto que mis datos de la ficha y de mis entrenamientos se usen para analizar mi progreso y ajustar mi plan.';
+  const OPC = {
+    tiempo: [['<6m','Menos de 6 meses'],['6-12m','6 a 12 meses'],['1-2a','1 a 2 años'],['2-4a','2 a 4 años'],['4+a','Más de 4 años']],
+    nivel: [['principiante','Principiante'],['intermedio','Intermedio'],['avanzado','Avanzado']],
+    objetivos: [['fuerza','Fuerza'],['hipertrofia','Hipertrofia'],['muscle-up','Muscle-up'],['front-lever','Front lever'],['handstand','Handstand'],['planche','Planche'],['resistencia','Resistencia'],['salud','Salud general']],
+    lugar: [['parque','Parque'],['casa','Casa'],['gimnasio','Gimnasio']],
+    equipamiento: [['barra','Barra'],['paralelas','Paralelas'],['anillas','Anillas'],['bandas','Bandas elásticas'],['lastre','Lastre']]
+  };
+  const TESTS_CAMPOS = [['dominadas','Dominadas','reps'],['flexiones','Flexiones','reps'],['fondos','Fondos','reps']];
+  // Skills por nivel: la mejor progresión que se logra y cuántos segundos se sostiene. Si no se tiene, se omite.
+  const SKILLS = [
+    {k:'planche', t:'Planche', niveles:[['lean','Lean'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['straddle','Straddle'],['full','Full']]},
+    {k:'frontLever', t:'Front lever', niveles:[['tuck','Tuck'],['adv-tuck','Advanced tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {k:'handstand', t:'Handstand', niveles:[['pared','Contra la pared'],['libre','Libre'],['oahs','A una mano (OAHS)']]}
+  ];
+  const skillNivel = (k, v) => { const s = SKILLS.find(x=>x.k===k); const i = s ? s.niveles.findIndex(n=>n[0]===v) : -1; return {i, t: i>=0 ? s.niveles[i][1] : v}; };
+  function skillsHtml(pref, estado){
+    return SKILLS.map(s=>{
+      const e = estado[s.k] || {nivel:'', seg:''};
+      const opciones = [['', 'No la tengo']].concat(s.niveles);
+      return `<div class="wz-field skill-block" data-skill="${s.k}" data-f="${pref}${s.k}">
+        <label>${s.t}</label>
+        <div class="chip-opts">${opciones.map(([v,t])=>`<button type="button" class="chip-opt sk-opt${e.nivel===v ? ' on' : ''}" data-skill="${s.k}" data-v="${v}" aria-pressed="${e.nivel===v}">${t}</button>`).join('')}</div>
+        <div class="wz-input sk-seg" ${e.nivel ? '' : 'hidden'}><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-skill-seg="${s.k}" placeholder="Segundos que la sostienes" value="${escapeHtml(e.seg || '')}"><span class="suf">s</span></div>
+        <div class="wz-err" id="${pref}err_${s.k}"></div></div>`;
+    }).join('');
+  }
+  // Devuelven true si el evento era de un skill (para no procesarlo dos veces).
+  function skillsClick(estado, e){
+    const b = e.target.closest('.sk-opt'); if(!b) return false;
+    const k = b.dataset.skill;
+    estado[k] = estado[k] || {nivel:'', seg:''};
+    estado[k].nivel = b.dataset.v;
+    const blk = b.closest('.skill-block');
+    blk.querySelectorAll('.sk-opt').forEach(x=>{ const on = x.dataset.v===estado[k].nivel; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    blk.querySelector('.sk-seg').hidden = !estado[k].nivel;
+    return true;
+  }
+  function skillsInput(estado, e){
+    const k = e.target.dataset && e.target.dataset.skillSeg; if(!k) return false;
+    estado[k] = estado[k] || {nivel:'', seg:''};
+    estado[k].seg = e.target.value;
+    return true;
+  }
+  function skillsValidar(estado, pref, errores){
+    SKILLS.forEach(s=>{ const e = estado[s.k]; if(e && e.nivel && !esEntero(e.seg, 1, 600)) errores[pref+s.k] = 'Escribe cuántos segundos la sostienes (1 a 600).'; });
+  }
+  function skillsParaGuardar(estado){
+    const out = {};
+    SKILLS.forEach(s=>{ const e = estado[s.k]; if(e && e.nivel) out[s.k] = {nivel: e.nivel, seg: +e.seg}; });
+    return out;
+  }
+  const etiquetaOpc = (k, v) => ((OPC[k] || []).find(o=>o[0]===v) || [v, v])[1];
+
+  function leerJSON(k, def){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v==null ? def : v; }catch(e){ return def; } }
+  function getFicha(){ const f = leerJSON(LS_FICHA, null); return isObj(f) ? f : null; }
+  function getOnboarding(){ const o = leerJSON(LS_ONBOARDING, {}); return isObj(o) ? o : {}; }
+  function setOnboarding(cambios){ localStorage.setItem(LS_ONBOARDING, JSON.stringify(Object.assign(getOnboarding(), cambios))); }
+  const numero = v => parseFloat(String(v).trim().replace(',', '.'));
+  const esEntero = (v, min, max) => /^\d+$/.test(String(v==null?'':v).trim()) && +v>=min && +v<=max;
+  const esDecimal = (v, min, max) => /^\d+([.,]\d+)?$/.test(String(v==null?'':v).trim()) && numero(v)>=min && numero(v)<=max;
+
+  // Borrador plano que edita el formulario.
+  function fichaToDraft(f){
+    if(!f) return {nombre:'', edad:'', peso:'', estatura:'', tiempo:'', nivel:'', objetivos:[], dias:'', minutos:'', lugar:[], equipamiento:[], lesiones:'',
+      dominadas:'', flexiones:'', fondos:'', skills:{}, consentimiento:false};
+    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {};
+    return {nombre: d.nombre || '', edad: d.edad ?? '', peso: d.pesoKg!=null ? String(d.pesoKg).replace('.', ',') : '', estatura: d.estaturaCm ?? '',
+      tiempo: x.tiempoEntrenando || '', nivel: x.nivel || '', objetivos: arr(x.objetivos).slice(),
+      dias: di.diasPorSemana ?? '', minutos: di.minutosPorSesion ?? '', lugar: arr(di.lugares).slice(), equipamiento: arr(di.equipamiento).slice(),
+      lesiones: (f.salud && f.salud.lesiones) || '', dominadas:'', flexiones:'', fondos:'', skills:{},
+      consentimiento: !!(f.consentimiento && f.consentimiento.aceptado)};
+  }
+  function draftToFicha(dr, previa){
+    const ahora = new Date().toISOString();
+    const tests = previa ? arr(previa.tests).slice()
+      : [{fecha: isoDate(new Date()), dominadas: +dr.dominadas, flexiones: +dr.flexiones, fondos: +dr.fondos, skills: skillsParaGuardar(dr.skills)}];
+    return {
+      version: FICHA_VERSION,
+      creada: (previa && previa.creada) || ahora,
+      actualizada: ahora,
+      datos: {nombre: dr.nombre.trim(), edad: +dr.edad, pesoKg: numero(dr.peso), estaturaCm: +dr.estatura},
+      experiencia: {tiempoEntrenando: dr.tiempo, nivel: dr.nivel, objetivos: dr.objetivos.slice()},
+      disponibilidad: {diasPorSemana: +dr.dias, minutosPorSesion: +dr.minutos, lugares: dr.lugar.slice(), equipamiento: dr.equipamiento.slice()},
+      salud: {lesiones: dr.lesiones.trim()},
+      tests,
+      consentimiento: {aceptado: true, fecha: (previa && previa.consentimiento && previa.consentimiento.fecha) || ahora, texto: CONSENT_TXT}
+    };
+  }
+
+  // ---- Formulario por pasos ----
+  let wz = null; // {modo:'crear'|'editar', paso, draft}
+  const PASOS = [
+    {titulo: 'Datos básicos', sub: 'Para conocerte y ajustar las cargas del plan.'},
+    {titulo: 'Experiencia y objetivos', sub: 'Qué tan entrenado estás y qué quieres lograr.'},
+    {titulo: 'Disponibilidad', sub: 'Cuánto tiempo tienes y con qué entrenas.'},
+    {titulo: 'Salud y tests iniciales', sub: 'Tu punto de partida para medir el progreso.'}
+  ];
+  function campoTexto(k, label, o = {}){
+    const v = wz.draft[k];
+    return `<div class="wz-field" data-f="${k}"><label for="wz_${k}">${label}${o.opcional ? ' <span class="opt">(opcional)</span>' : ''}</label>
+      <div class="wz-input"><input id="wz_${k}" data-k="${k}" type="text" inputmode="${o.inputmode || 'text'}" ${o.inputmode==='numeric' ? 'pattern="[0-9]*"' : ''} autocomplete="off" placeholder="${o.placeholder || ''}" value="${escapeHtml(v==null ? '' : v)}">${o.sufijo ? `<span class="suf">${o.sufijo}</span>` : ''}</div>
+      <div class="wz-err" id="err_${k}"></div></div>`;
+  }
+  function campoChips(k, label, multi, ayuda){
+    const sel = v => multi ? wz.draft[k].includes(v) : wz.draft[k]===v;
+    return `<div class="wz-field" data-f="${k}"><label>${label}</label>${ayuda ? `<div class="wz-help">${ayuda}</div>` : ''}
+      <div class="chip-opts" data-k="${k}" data-multi="${multi}" role="${multi ? 'group' : 'radiogroup'}">${OPC[k].map(([v,t])=>`<button type="button" class="chip-opt${sel(v) ? ' on' : ''}" data-v="${v}" aria-pressed="${sel(v)}">${t}</button>`).join('')}</div>
+      <div class="wz-err" id="err_${k}"></div></div>`;
+  }
+  function pasoHtml(p){
+    if(p===0) return campoTexto('nombre', 'Nombre', {placeholder:'Cómo quieres que te llamemos'})
+      + `<div class="wz-row">${campoTexto('edad', 'Edad', {inputmode:'numeric', sufijo:'años'})}${campoTexto('peso', 'Peso', {inputmode:'decimal', sufijo:'kg'})}</div>`
+      + campoTexto('estatura', 'Estatura', {inputmode:'numeric', sufijo:'cm', placeholder:'Ej: 175'});
+    if(p===1) return campoChips('tiempo', 'Tiempo entrenando calistenia', false)
+      + campoChips('nivel', 'Nivel', false)
+      + campoChips('objetivos', 'Objetivos', true, 'Puedes elegir varios.');
+    if(p===2) return `<div class="wz-row">${campoTexto('dias', 'Días por semana', {inputmode:'numeric', sufijo:'días', placeholder:'1 a 7'})}${campoTexto('minutos', 'Minutos por sesión', {inputmode:'numeric', sufijo:'min'})}</div>`
+      + campoChips('lugar', 'Dónde entrenas', true, 'Puedes elegir varios.')
+      + campoChips('equipamiento', 'Equipamiento disponible', true, 'Marca lo que tienes a mano (puede ser ninguno).');
+    // paso 4
+    let h = `<div class="wz-field" data-f="lesiones"><label for="wz_lesiones">Lesiones o molestias actuales <span class="opt">(opcional)</span></label>
+      <textarea id="wz_lesiones" data-k="lesiones" rows="3" placeholder="Ej: molestia leve en el codo derecho al hacer fondos">${escapeHtml(wz.draft.lesiones)}</textarea></div>`;
+    if(wz.modo==='crear'){
+      h += `<div class="wz-sec">Tests máximos <span class="opt">· si aún no puedes hacer alguno, pon 0</span></div>
+        <div class="wz-row">${campoTexto('dominadas', 'Dominadas', {inputmode:'numeric', sufijo:'reps'})}${campoTexto('flexiones', 'Flexiones', {inputmode:'numeric', sufijo:'reps'})}</div>
+        <div class="wz-row">${campoTexto('fondos', 'Fondos', {inputmode:'numeric', sufijo:'reps'})}</div>
+        <div class="wz-sec">Skills <span class="opt">· elige tu mejor nivel; si no la tienes, déjala en «No la tengo»</span></div>
+        ${skillsHtml('', wz.draft.skills)}`;
+    } else {
+      h += `<p class="set-tip">Para registrar tests nuevos usa <b>Registrar nuevos tests</b> en Ajustes → Mi ficha: se guardan con su fecha, sin borrar los anteriores.</p>`;
+    }
+    h += `<label class="wz-consent"><input type="checkbox" id="wz_consent" ${wz.draft.consentimiento ? 'checked' : ''}><span>${CONSENT_TXT}</span></label>
+      <div class="wz-err" id="err_consentimiento"></div>`;
+    return h;
+  }
+  function validarPaso(p){
+    const d = wz.draft, e = {};
+    if(p===0){
+      if(d.nombre.trim().length < 2) e.nombre = 'Escribe tu nombre.';
+      if(!esEntero(d.edad, 10, 99)) e.edad = 'Escribe tu edad en años (entre 10 y 99).';
+      if(!esDecimal(d.peso, 25, 250)) e.peso = 'Escribe tu peso en kg (ej: 72 o 72,5).';
+      if(!esEntero(d.estatura, 100, 230)) e.estatura = 'Escribe tu estatura en cm (ej: 175).';
+    }
+    if(p===1){
+      if(!d.tiempo) e.tiempo = 'Elige cuánto tiempo llevas entrenando.';
+      if(!d.nivel) e.nivel = 'Elige tu nivel.';
+      if(!d.objetivos.length) e.objetivos = 'Elige al menos un objetivo.';
+    }
+    if(p===2){
+      if(!esEntero(d.dias, 1, 7)) e.dias = 'Entre 1 y 7 días.';
+      if(!esEntero(d.minutos, 10, 240)) e.minutos = 'Entre 10 y 240 minutos.';
+      if(!d.lugar.length) e.lugar = 'Elige al menos un lugar.';
+    }
+    if(p===3){
+      if(wz.modo==='crear'){
+        [['dominadas',200],['flexiones',300],['fondos',200]].forEach(([k,max])=>{
+          if(!esEntero(d[k], 0, max)) e[k] = 'Escribe un número entero (0 si aún no puedes).';
+        });
+        skillsValidar(d.skills, '', e);
+      }
+      if(!d.consentimiento) e.consentimiento = 'Debes aceptar para guardar tu ficha.';
+    }
+    return e;
+  }
+  function renderWizard(){
+    const p = wz.paso, total = PASOS.length, ultimo = p===total-1;
+    el('fichaWizard').innerHTML = `
+      <div class="wz-top">
+        <div class="wz-step">${wz.modo==='crear' ? 'Tu ficha de atleta · ' : 'Editar ficha · '}Paso ${p+1} de ${total}</div>
+        ${wz.modo==='crear' ? '<button type="button" class="wz-later" id="wzLater">Completar más tarde</button>' : '<button type="button" class="wz-later" id="wzLater">Cancelar</button>'}
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((p+1)/total*100)}%"></div></div>
+      <h2 class="wz-title" id="wzTitle">${PASOS[p].titulo}</h2>
+      <p class="wz-sub">${PASOS[p].sub}${p===0 && wz.modo==='crear' ? ' Tus datos quedan guardados solo en este celular.' : ''}</p>
+      <div class="wz-body">${pasoHtml(p)}</div>
+      <div class="wz-foot">
+        <button type="button" class="wz-btn ghost" id="wzBack" ${p===0 ? 'style="visibility:hidden"' : ''}>Atrás</button>
+        <button type="button" class="wz-btn primary" id="wzNext">${ultimo ? 'Guardar ficha' : 'Siguiente'}</button>
+      </div>`;
+    el('fichaWizard').scrollTop = 0;
+  }
+  function mostrarErrores(e){
+    el('fichaWizard').querySelectorAll('.wz-err').forEach(x=>{ x.textContent = ''; });
+    el('fichaWizard').querySelectorAll('.wz-field').forEach(x=>x.classList.remove('bad'));
+    Object.entries(e).forEach(([k,msg])=>{
+      const er = el('err_'+k); if(er) er.textContent = msg;
+      const fld = el('fichaWizard').querySelector(`.wz-field[data-f="${k}"]`); if(fld) fld.classList.add('bad');
+    });
+    const primero = Object.keys(e)[0];
+    if(primero){
+      const objetivo = el('wz_'+primero) || el('err_'+primero);
+      if(objetivo){ objetivo.scrollIntoView({block:'center', behavior:'smooth'}); if(objetivo.focus && objetivo.tagName==='INPUT') objetivo.focus({preventScroll:true}); }
+    }
+  }
+  function openFichaWizard(modoWz){
+    wz = {modo: modoWz, paso: 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
+    renderWizard();
+    el('fichaWizard').classList.add('show');
+    document.body.classList.add('wz-open');
+  }
+  function closeFichaWizard(){
+    el('fichaWizard').classList.remove('show');
+    document.body.classList.remove('wz-open');
+    wz = null;
+    if(tabActual==='ajustes') fillSettings();
+  }
+  function guardarFicha(){
+    const previa = wz.modo==='editar' ? getFicha() : null;
+    const ficha = draftToFicha(wz.draft, previa);
+    localStorage.setItem(LS_FICHA, JSON.stringify(ficha));
+    setOnboarding({fichaMostrada: true, fichaCompletada: ficha.actualizada});
+    const nombre = ficha.datos.nombre.split(' ')[0];
+    const eraCrear = wz.modo==='crear';
+    closeFichaWizard();
+    if(eraCrear) alert(`¡Listo, ${nombre}! Tu ficha quedó guardada. Puedes verla y editarla en Ajustes → Mi ficha.`);
+  }
+  // Eventos del formulario (un solo listener)
+  el('fichaWizard').addEventListener('input', e=>{
+    if(wz && skillsInput(wz.draft.skills, e)) return;
+    const k = e.target.dataset && e.target.dataset.k;
+    if(k && wz) wz.draft[k] = e.target.value;
+  });
+  el('fichaWizard').addEventListener('change', e=>{
+    if(e.target.id==='wz_consent' && wz) wz.draft.consentimiento = e.target.checked;
+  });
+  el('fichaWizard').addEventListener('click', e=>{
+    if(!wz) return;
+    if(skillsClick(wz.draft.skills, e)) return;
+    const chip = e.target.closest('.chip-opt');
+    if(chip){
+      const grupo = chip.closest('.chip-opts'), k = grupo.dataset.k, v = chip.dataset.v;
+      if(grupo.dataset.multi==='true'){
+        wz.draft[k] = wz.draft[k].includes(v) ? wz.draft[k].filter(x=>x!==v) : wz.draft[k].concat(v);
+      } else wz.draft[k] = v;
+      grupo.querySelectorAll('.chip-opt').forEach(b=>{
+        const on = grupo.dataset.multi==='true' ? wz.draft[k].includes(b.dataset.v) : wz.draft[k]===b.dataset.v;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      });
+      return;
+    }
+    if(e.target.closest('#wzLater')){ closeFichaWizard(); return; }
+    if(e.target.closest('#wzBack')){ if(wz.paso>0){ wz.paso--; renderWizard(); } return; }
+    if(e.target.closest('#wzNext')){
+      const errores = validarPaso(wz.paso);
+      if(Object.keys(errores).length){ mostrarErrores(errores); return; }
+      if(wz.paso < PASOS.length-1){ wz.paso++; renderWizard(); }
+      else guardarFicha();
+    }
+  });
+
+  // ---- Ajustes → Mi ficha ----
+  function testsHistorialHtml(tests){
+    const ord = tests.slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1);
+    return ord.slice().reverse().map((t, i)=>{
+      const prev = ord[ord.length-2-i];
+      const delta = (dd, txtDelta) => dd ? ` <span class="delta ${dd>0?'up':'down'}">${txtDelta || ((dd>0?'+':'')+dd)}</span>` : '';
+      let celdas = TESTS_CAMPOS.map(([k, lbl])=>{
+        const d = prev && typeof prev[k]==='number' && typeof t[k]==='number' ? t[k]-prev[k] : null;
+        return `<span>${lbl} <b>${t[k] ?? '—'}</b>${delta(d)}</span>`;
+      }).join('');
+      if(typeof t.planchaSeg==='number') celdas += `<span>Plancha (anterior) <b>${t.planchaSeg} s</b></span>`;
+      SKILLS.forEach(s=>{
+        const v = t.skills && t.skills[s.k]; if(!v) return;
+        const n = skillNivel(s.k, v.nivel), pv = prev && prev.skills && prev.skills[s.k];
+        let dl = '';
+        if(pv){
+          const pn = skillNivel(s.k, pv.nivel);
+          dl = n.i!==pn.i ? delta(n.i-pn.i, n.i>pn.i ? '↑ nivel' : '↓ nivel') : delta(v.seg-pv.seg, ((v.seg-pv.seg)>0?'+':'')+(v.seg-pv.seg)+' s');
+        }
+        celdas += `<span class="ft-skill">${s.t} <b>${escapeHtml(n.t)} · ${v.seg} s</b>${dl}</span>`;
+      });
+      return `<div class="ficha-test"><div class="ft-date">${isValidIsoDate(t.fecha) ? fmtDate(parseDate(t.fecha)) : escapeHtml(txt(t.fecha))}${i===ord.length-1 ? ' · inicial' : ''}</div><div class="ft-vals">${celdas}</div></div>`;
+    }).join('');
+  }
+  function renderFichaBox(){
+    const box = el('fichaBox'), f = getFicha();
+    if(!f){
+      box.innerHTML = `<p class="set-tip" style="margin:0 0 10px;">Aún no completas tu ficha. Son 4 pasos cortos y sirven para analizar tu progreso y ajustar tu plan.</p>
+        <button class="file-btn" id="fbCrear">🧍 Completar mi ficha</button>`;
+      el('fbCrear').addEventListener('click', ()=>openFichaWizard('crear'));
+      el('fichaInfo').textContent = 'Pendiente';
+      return;
+    }
+    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {}, tests = arr(f.tests);
+    el('fichaInfo').innerHTML = `<b>${escapeHtml(txt(d.nombre))}</b> · ${escapeHtml(etiquetaOpc('nivel', x.nivel))}`;
+    const fila = (k, v) => v ? `<div class="ficha-row"><span>${k}</span><b>${v}</b></div>` : '';
+    box.innerHTML = `
+      ${fila('Edad · peso · estatura', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm`)}
+      ${fila('Experiencia', escapeHtml(etiquetaOpc('tiempo', x.tiempoEntrenando)))}
+      ${fila('Objetivos', arr(x.objetivos).map(o=>escapeHtml(etiquetaOpc('objetivos', o))).join(', '))}
+      ${fila('Disponibilidad', `${di.diasPorSemana} días · ${di.minutosPorSesion} min · ${arr(di.lugares).map(o=>escapeHtml(etiquetaOpc('lugar', o))).join(', ')}`)}
+      ${fila('Equipamiento', arr(di.equipamiento).map(o=>escapeHtml(etiquetaOpc('equipamiento', o))).join(', ') || 'Ninguno')}
+      ${fila('Lesiones o molestias', f.salud && f.salud.lesiones ? escapeHtml(f.salud.lesiones) : 'Ninguna')}
+      <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
+      <button class="file-btn" id="fbTests" style="margin-top:12px;">📏 Registrar nuevos tests</button>
+      <button class="file-btn" id="fbEditar">✏️ Editar ficha</button>`;
+    el('fbEditar').addEventListener('click', ()=>openFichaWizard('editar'));
+    el('fbTests').addEventListener('click', openNuevosTests);
+  }
+  function openNuevosTests(){
+    openInfoSheet('📏 Registrar nuevos tests', `
+      <p class="sub" style="margin-top:4px;">Se guardan con su fecha y no borran las mediciones anteriores. Si ya registraste tests ese mismo día, se reemplazan.</p>
+      <label class="block">Fecha</label><input type="date" id="ntFecha" value="${isoDate(new Date())}">
+      <div class="wz-row" style="margin-top:12px;">${TESTS_CAMPOS.map(([k,lbl,u])=>`<div class="wz-field" data-f="nt_${k}"><label for="nt_${k}">${lbl}</label>
+        <div class="wz-input"><input id="nt_${k}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="suf">${u}</span></div>
+        <div class="wz-err" id="nterr_${k}"></div></div>`).join('')}</div>
+      <div class="wz-sec">Skills <span class="opt">· si no la tienes, déjala en «No la tengo»</span></div>
+      ${skillsHtml('nt', ntSkills = {})}
+      <button class="save-btn" id="ntGuardar" style="margin-top:8px;">Guardar tests</button>`);
+    el('ntGuardar').addEventListener('click', ()=>{
+      const fecha = el('ntFecha').value;
+      let ok = isValidIsoDate(fecha);
+      const t = {fecha};
+      TESTS_CAMPOS.forEach(([k])=>{
+        const v = el('nt_'+k).value, bien = esEntero(v, 0, 300);
+        el('nterr_'+k).textContent = bien ? '' : 'Número entero (0 si no puedes).';
+        if(bien) t[k] = +v; else ok = false;
+      });
+      const errSk = {}; skillsValidar(ntSkills, 'nt', errSk);
+      SKILLS.forEach(s=>{ el('nterr_'+s.k).textContent = errSk['nt'+s.k] || ''; });
+      if(Object.keys(errSk).length) ok = false;
+      if(!ok) return;
+      t.skills = skillsParaGuardar(ntSkills);
+      const f = getFicha();
+      f.tests = arr(f.tests).filter(x=>x.fecha!==fecha).concat(t).sort((a,b)=> a.fecha<b.fecha ? -1 : 1);
+      f.actualizada = new Date().toISOString();
+      localStorage.setItem(LS_FICHA, JSON.stringify(f));
+      closeInfoSheet();
+      renderFichaBox();
+    });
+  }
+
+  // Estado de los skills en "Registrar nuevos tests" (la hoja se reutiliza; un listener basta).
+  let ntSkills = {};
+  el('infoSheet').addEventListener('click', e=>{ skillsClick(ntSkills, e); });
+  el('infoSheet').addEventListener('input', e=>{ skillsInput(ntSkills, e); });
+
+  // Se muestra una sola vez si no hay ficha (también a quien ya tenía plan y progreso al actualizar).
+  function mostrarFichaSiCorresponde(){
+    if(getFicha() || getOnboarding().fichaMostrada) return;
+    setOnboarding({fichaMostrada: true});
+    openFichaWizard('crear');
+  }
+
   // ---------- Respaldo completo: Exportar / Importar ----------
   // Incluye TODAS las claves "calistenia_*" (plan, progreso, tests, Sheets y lo que se agregue después),
   // guardadas tal cual (texto), así que no se pierde ni transforma nada.
@@ -2662,6 +3073,7 @@ REGLAS:
       ['Días con registros', String(diasConRegistro)],
       ['Tests guardados', String(Object.keys(tests).length)],
       ['Google Sheets', d.calistenia_sheetsUrl ? 'conectada' : 'sin conectar'],
+      ['Ficha', (json('calistenia_ficha') || {}).datos ? txt(json('calistenia_ficha').datos.nombre) : 'sin ficha'],
       ['Creado', r.creado ? new Date(r.creado).toLocaleString('es-CL', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—']
     ];
   }
@@ -2831,6 +3243,7 @@ REGLAS:
   renderDay();
   if(routine) renderDashboard();
   applyTabVisibility();
+  mostrarFichaSiCorresponde(); // una sola vez si no hay ficha (queda bajo la pantalla de carga)
 
   // Ocultar la pantalla de carga cuando la app está lista (mínimo ~2,3 s para que se vea el latido).
   (function hideSplash(){
