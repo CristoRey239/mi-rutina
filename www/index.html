@@ -21,6 +21,8 @@
     --border:#2C2C33;
     --accent:#FF6B1A;
     --accent-2:#FFB238;
+    --accent-rgb:255,107,26;   /* para sombras y fondos tenues del color del modo */
+    --accent-soft:#FFB27A;
     --grad:linear-gradient(135deg, #FF5A0F 0%, #FF8A1F 55%, #FFB238 100%);
     --accent-text:#FFFFFF;
     --mint:#34D399;
@@ -219,6 +221,7 @@
   .series-block{ margin-bottom:10px; }
   .series-block .series-head{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px; }
   .serie-row{ display:grid; grid-template-columns:52px 1fr 1fr; gap:8px; align-items:center; margin-bottom:6px; }
+  .serie-row.sin-rir{ grid-template-columns:52px 1fr; }
   .serie-row.serie-row-bilateral{ grid-template-columns:52px 1fr 1fr 1fr; }
   .serie-row .serie-num{ font-size:12.5px; color:var(--text-muted); font-weight:700; }
   .serie-row input{
@@ -358,13 +361,13 @@
   .rule .v.acc{ color:var(--text); }
   .chip{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--surface); color:var(--text-muted); border:1px solid var(--border); text-transform:none; }
   .chip.alta, .chip.principal, .chip.competencia{ background:var(--coral-deep); color:var(--coral-on-dark); border-color:transparent; }
-  .chip.media, .chip.carga, .chip.realizacion{ background:rgba(255,107,26,0.15); color:#FFB27A; border-color:transparent; }
+  .chip.media, .chip.carga, .chip.realizacion{ background:rgba(var(--accent-rgb),0.15); color:var(--accent-soft); border-color:transparent; }
   .chip.baja, .chip.descarga, .chip.transicion, .chip.taper{ background:var(--mint-deep); color:var(--mint-on-dark); border-color:transparent; }
   .chip.now{ background:var(--accent); color:#fff; border-color:transparent; }
   .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
   .micro .d{ color:var(--text); font-weight:700; }
   .micro .f{ color:var(--text-muted); }
-  .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(255,107,26,0.04); }
+  .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(var(--accent-rgb),0.04); }
   .block-head{ display:flex; align-items:center; gap:8px; padding:0 6px; }
   .block-id{ width:26px; height:26px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
   .block-modo{ font-size:13.5px; font-weight:700; color:var(--text); }
@@ -474,10 +477,44 @@
   .w-opt b{ font-size:15.5px; }
   .w-opt small{ font-size:12.5px; color:var(--text-muted); line-height:1.4; }
   .w-opt .w-arrow{ font-size:24px; color:var(--text-faint); }
-  .w-opt:first-of-type{ border-color:rgba(255,107,26,.35); }
+  .w-opt:first-of-type{ border-color:rgba(var(--accent-rgb),.35); }
   .how{ margin:10px 0 0; padding-left:20px; }
   .how li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:6px; }
   .how li b{ color:var(--text); }
+
+  /* Selector Simple | Detallado */
+  .mode-switch{ display:flex; gap:4px; padding:4px; margin-bottom:12px; background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:999px; }
+  .mode-opt{ flex:1; min-height:42px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .25s ease, color .2s ease; }
+  .mode-opt.on{ background:var(--grad); color:#fff; box-shadow:0 4px 14px rgba(var(--accent-rgb),.35); }
+  .set-sec .mode-switch{ margin:0; background:var(--surface-2); }
+
+  /* Modo Simple: se ocultan los extras; las tarjetas y el registro son los mismos */
+  body.modo-simple #btnAutoreg, body.modo-simple #btnCoach, body.modo-simple #dayBody .cat-legend,
+  body.modo-simple .ex-extra:not(.test-box), body.modo-simple .tecnica-line{ display:none !important; }
+  .rir-info{ display:none; }
+  body.modo-simple .rir-info{
+    display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:6px; padding:0;
+    border-radius:50%; border:1.5px solid var(--accent); background:transparent; color:var(--accent-soft);
+    font:italic 700 12px/1 Georgia, serif; text-transform:none; letter-spacing:0; cursor:pointer; vertical-align:middle;
+  }
+
+  /* Inicio: "Tu sesión de hoy" */
+  .ses-card{ background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+  .ses-h{ display:flex; align-items:center; gap:8px; font-size:15.5px; font-weight:700; margin-bottom:6px; }
+  .ses-h .count{ font-size:12px; font-weight:700; color:var(--text-faint); background:var(--surface-2); border-radius:20px; padding:1px 8px; }
+  .ses-block{ font-size:11.5px; font-weight:700; color:var(--accent-soft); text-transform:uppercase; letter-spacing:.4px; margin:12px 0 2px; }
+  .ses-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .ses-row:last-child{ border-bottom:none; padding-bottom:2px; }
+  .ses-dot{ width:22px; height:22px; border-radius:50%; border:1.5px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:transparent; }
+  .ses-row.done .ses-dot{ background:var(--mint); border-color:var(--mint); color:var(--mint-text); }
+  .ses-row.done .ses-name{ color:var(--text-muted); }
+  .ses-main{ flex:1; min-width:0; }
+  .ses-name{ font-size:14px; color:var(--text); line-height:1.35; }
+  .ses-meta{ font-size:12.5px; color:var(--text-muted); margin-top:3px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .ses-band{ display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted); }
+  .ses-next b{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; }
+  .ses-next span{ display:block; font-size:12.5px; color:var(--text-muted); margin-top:3px; }
+  .ses-mat{ display:flex; gap:8px; align-items:flex-start; font-size:13.5px; color:var(--text-muted); line-height:1.5; }
 
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
@@ -501,9 +538,21 @@
   .pv-ex .n{ font-size:13.5px; color:var(--text); }
   .pv-ex .m{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
 
+  /* ================= Modo Simple: mismo diseño, acento azul ================= */
+  body.modo-simple{
+    --accent:#2F7BFF;
+    --accent-2:#38BDF8;
+    --accent-rgb:47,123,255;
+    --accent-soft:#93C5FD;
+    --grad:linear-gradient(135deg, #1E5BFF 0%, #2F8BFF 55%, #38BDF8 100%);
+    --cat-especifico:#38BDF8;
+  }
+
   /* ================= Rediseño: negro + degradado naranja, barra inferior, tarjetas redondeadas ================= */
   header.top{ position:relative; z-index:3; align-items:center; height:44px; margin-bottom:16px; }
   header.top h1{ font-size:21px; font-weight:800; letter-spacing:-0.3px; text-shadow:0 1px 14px rgba(0,0,0,.6); }
+  header.top h1.brand{ line-height:0; }
+  header.top h1.brand img{ width:40px; height:40px; border-radius:50%; display:block; box-shadow:0 4px 16px rgba(0,0,0,.5); }
   header.top h1 span{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
 
   /* Barra de pestañas flotante: la activa se vuelve una píldora con degradado */
@@ -522,15 +571,15 @@
   }
   .nav-btn svg{ width:22px; height:22px; flex-shrink:0; }
   .nav-btn span{ display:none; white-space:nowrap; }
-  .nav-btn.active{ flex:1 1 auto; background:var(--grad); color:#fff; box-shadow:0 6px 20px rgba(255,107,26,.38); }
+  .nav-btn.active{ flex:1 1 auto; background:var(--grad); color:#fff; box-shadow:0 6px 20px rgba(var(--accent-rgb),.38); }
   .nav-btn.active span{ display:inline; }
   .nav-btn:active{ transform:scale(.97); }
 
   /* Botones principales con degradado */
   .save-bar{ bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); background:none; padding:12px 0 0; z-index:5; }
-  .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:#fff; box-shadow:0 8px 24px rgba(255,107,26,.35); }
+  .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:#fff; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
   .sheet .row-btns button{ border-radius:999px; min-height:50px; }
-  .today-pill, .day-switcher button.today-pill{ background:var(--grad); box-shadow:0 4px 14px rgba(255,107,26,.3); }
+  .today-pill, .day-switcher button.today-pill{ background:var(--grad); box-shadow:0 4px 14px rgba(var(--accent-rgb),.3); }
   .chip.now, .rpe-val, .block-id, .prog-step.now{ background:var(--grad); border-color:transparent; color:#fff; }
   .progress-track{ background:var(--surface-2); height:10px; border-radius:10px; }
   .progress-fill{ background:var(--grad); border-radius:10px; }
@@ -538,7 +587,7 @@
   /* Temporizador de descanso flotando sobre la barra */
   .rest-timer-bar{
     left:12px; right:12px; max-width:600px; margin:0 auto; bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom, 0px));
-    padding:14px 18px; border-radius:var(--radius); border:1px solid rgba(255,107,26,.45); background:var(--surface);
+    padding:14px 18px; border-radius:var(--radius); border:1px solid rgba(var(--accent-rgb),.45); background:var(--surface);
   }
   .rt-time{ font-size:28px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .rt-cancel{ border-radius:999px; padding:10px 16px; }
@@ -553,13 +602,13 @@
   .exercise{ border-left:4px solid var(--cat-complementario); }
   .exercise.open{ box-shadow:0 10px 28px rgba(0,0,0,.45); }
   .ex-summary{ border-radius:0 var(--radius) var(--radius) 0; }
-  .day-info{ border:1px solid rgba(255,107,26,.22); border-radius:var(--radius); background:linear-gradient(135deg, rgba(255,107,26,.10), rgba(23,23,27,1) 60%); }
+  .day-info{ border:1px solid rgba(var(--accent-rgb),.22); border-radius:var(--radius); background:linear-gradient(135deg, rgba(var(--accent-rgb),.10), rgba(23,23,27,1) 60%); }
   .warm-box{ border:1px solid rgba(52,211,153,.18); border-radius:var(--radius); }
-  .plan-banner{ border-color:rgba(255,107,26,.5); }
+  .plan-banner{ border-color:rgba(var(--accent-rgb),.5); }
   .day-switcher{ padding:12px; }
   .day-switcher button:not(.today-pill){ width:44px; height:44px; border-radius:50%; border:none; background:var(--surface-2); font-size:20px; }
   .ex-extra, .band-box, .man-row, .rule{ border-radius:14px; }
-  .block-group{ border-radius:24px; border-color:rgba(255,107,26,.18); }
+  .block-group{ border-radius:24px; border-color:rgba(var(--accent-rgb),.18); }
   .block-group .exercise{ border-radius:18px; }
   .quick-btn, .coach-btn{ min-height:52px; }
 
@@ -620,7 +669,7 @@
 
 <div class="wrap">
   <header class="top">
-    <h1>Mi<span> Rutina</span></h1>
+    <h1 class="brand"><img src="assets/icon-192.png" alt="Mi Rutina" width="40" height="40"></h1>
   </header>
 
   <!-- Bienvenida (sin plan cargado) -->
@@ -647,7 +696,17 @@
 
     <div id="dashboardView"></div>
 
+    <!-- Pestaña Plan (solo modo Detallado): el manual del plan -->
+    <div id="planView" style="display:none;">
+      <h2 class="view-title">Plan</h2>
+      <div id="planBody"></div>
+    </div>
+
     <div id="diaView" style="display:none;">
+      <div class="mode-switch" role="radiogroup" aria-label="Modo de visualización" data-switch="hoy">
+        <button type="button" class="mode-opt" data-modo="simple" role="radio">Simple</button>
+        <button type="button" class="mode-opt" data-modo="detallado" role="radio">Detallado</button>
+      </div>
       <div class="day-switcher">
         <button id="btnPrev">‹</button>
         <div class="center">
@@ -658,7 +717,6 @@
         </div>
         <button id="btnNext">›</button>
       </div>
-      <div id="weekInfo"></div>
       <div class="progress-bar-card">
         <div class="progress-top">
           <span id="progressPct">0% completado</span>
@@ -678,6 +736,7 @@
   <!-- Pestaña Ajustes: secciones con los mismos id que tenía la hoja anterior -->
   <div id="ajustesView" class="sheet settings-view" style="display:none;">
     <h2 class="view-title">Ajustes</h2>
+
 
     <section class="set-sec">
       <div class="set-head"><span class="ico">📋</span><div><div class="t">Mi plan</div><div class="s" id="planActualInfo">Todavía no has cargado un plan.</div></div></div>
@@ -788,6 +847,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
     <span>Hoy</span>
   </button>
+  <button class="nav-btn" id="tabPlan" aria-label="Plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg>
+    <span>Plan</span>
+  </button>
   <button class="nav-btn" id="btnSettings" aria-label="Ajustes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span>Ajustes</span>
@@ -832,9 +895,9 @@
   function flattenRoutine(r){
     const out = [];
     (r.semanas||[]).forEach(sem=>{
-      (sem.dias||[]).forEach(d=>{
+      (sem.dias||[]).forEach((d, di)=>{
         out.push({
-          semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
+          semana: sem.semana, dia: d.dia, diaSemana: di+1, nombre: d.nombre || ('Día '+d.dia),
           descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || [],
           tipo: d.tipo || null, sinRegistro: !!d.sinRegistro, intensidad: d.intensidad || null,
           // Extensión "manual": info de la semana y del día
@@ -905,7 +968,17 @@
 
   function allLogs(){ try{ return JSON.parse(localStorage.getItem(LS_LOGS)||'{}'); }catch(e){ return {}; } }
   function loadDayState(idx){ return allLogs()[idx] || {}; }
-  function saveDayState(idx, state){ const logs = allLogs(); logs[idx] = state; localStorage.setItem(LS_LOGS, JSON.stringify(logs)); }
+  function saveDayState(idx, state){
+    const logs = allLogs(); logs[idx] = state; localStorage.setItem(LS_LOGS, JSON.stringify(logs));
+    if(idx===viewIndex) updateSaveBar();
+  }
+  // "Guardar entrenamiento de hoy" aparece recién cuando hay algo registrado en el día visto.
+  function updateSaveBar(){
+    const d = flatDays[viewIndex];
+    if(!d || d.descanso || !d.ejercicios.length){ el('saveBar').style.display = 'none'; return; }
+    const hay = dayState.rpeSesion!=null || d.ejercicios.some((ex,i)=>{ const st = dayState[i]; return st && (st.completado || st.banda || tieneRegistro(st) || (st.descripcion && st.descripcion.trim())); });
+    el('saveBar').style.display = hay ? 'block' : 'none';
+  }
 
   function serializePorSerie(porSerie){
     if(!porSerie) return '';
@@ -996,6 +1069,7 @@
   // ---------- Tabs ----------
   el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
   el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
+  el('tabPlan').addEventListener('click', ()=>{ showTab('plan'); });
   // Pestañas: Inicio (dashboard), Hoy (dia) y Ajustes. Sin plan, Inicio/Hoy muestran el aviso vacío.
   let tabActual = 'dashboard';
   function showTab(which){
@@ -1003,10 +1077,12 @@
     tabActual = which;
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
+    el('tabPlan').classList.toggle('active', which==='plan');
     el('btnSettings').classList.toggle('active', which==='ajustes');
     applyTabVisibility();
     if(which==='dashboard' && routine && flatDays.length) renderDashboard();
     if(which==='ajustes') fillSettings();
+    if(which==='plan') renderPlanView();
     if(cambia) window.scrollTo(0,0);
   }
   function applyTabVisibility(){
@@ -1016,8 +1092,34 @@
     el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
     el('dashboardView').style.display = tabActual==='dashboard' ? 'block' : 'none';
     el('diaView').style.display = tabActual==='dia' ? 'block' : 'none';
+    el('planView').style.display = tabActual==='plan' ? 'block' : 'none';
     el('bottomNav').style.display = 'flex';
   }
+
+  // ---------- Modo de visualización (Simple / Detallado) ----------
+  // Un solo conjunto de vistas y de lógica: el modo es una clase en <body> que el CSS usa para ocultar extras.
+  const LS_MODO = 'calistenia_modo';
+  const MODO_DESC = {
+    simple: 'Solo el entrenamiento del día: ejercicios, series, reps, RIR y descanso. Acento azul.',
+    detallado: 'Todo el plan: fases, objetivos, manual, progresiones y criterios de cada ejercicio. Acento naranja.'
+  };
+  let modo = localStorage.getItem(LS_MODO)==='simple' ? 'simple' : 'detallado';
+  function applyModo(){
+    document.body.classList.toggle('modo-simple', modo==='simple');
+    document.body.classList.toggle('modo-detallado', modo==='detallado');
+    document.querySelectorAll('.mode-opt').forEach(b=>{ const on = b.dataset.modo===modo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    el('tabPlan').style.display = modo==='detallado' ? '' : 'none';
+  }
+  function setModo(m){
+    if(m===modo || !MODO_DESC[m]) return;
+    modo = m;
+    localStorage.setItem(LS_MODO, m);
+    applyModo();
+    if(modo==='simple' && tabActual==='plan') showTab('dashboard');
+    if(routine && flatDays.length){ renderDay(); if(tabActual==='dashboard') renderDashboard(); }
+  }
+  document.addEventListener('click', e=>{ const b = e.target.closest('.mode-opt'); if(b) setModo(b.dataset.modo); });
+  applyModo();
 
   // ---------- Manual del plan ----------
   // El plan puede cargarse con advertencias, así que todo se lee defensivamente.
@@ -1395,6 +1497,69 @@
     </div>`;
   }
 
+  // ---------- Inicio: "Tu sesión de hoy" (solo información; se entrena desde la pestaña Hoy) ----------
+  function proximoEventoHtml(){
+    const m = manual();
+    if(!m || !isObj(m.macrociclo)) return '';
+    const hoy = new Date();
+    const ev = arr(m.macrociclo.eventos)
+      .filter(e=>isObj(e) && isValidIsoDate(e.fecha) && daysBetween(hoy, parseDate(e.fecha))>=0)
+      .sort((a,b)=> a.fecha<b.fecha ? -1 : 1)[0];
+    if(!ev) return '';
+    const n = daysBetween(hoy, parseDate(ev.fecha));
+    return `<div class="ses-card"><div class="ses-h">🏁 Próximo evento</div>
+      <div class="ses-next"><b>${md(ev.nombre)} ${chip(ev.importancia)}</b><span>${fmtDate(parseDate(ev.fecha))} · ${n===0 ? 'hoy' : 'en '+n+' '+(n===1?'día':'días')}</span></div></div>`;
+  }
+  function sesionHtml(d){
+    if(d.descanso || !d.ejercicios.length){
+      const sig = flatDays.findIndex((x,i)=> i>todayIndex && !x.descanso && x.ejercicios.length);
+      const notaDescanso = d.nota ? `<div class="ses-card ses-mat">📌 <span>${md(d.nota)}</span></div>` : '';
+      if(sig<0) return notaDescanso;
+      const fecha = new Date(startDate); fecha.setDate(fecha.getDate()+sig);
+      return `<div class="ses-card"><div class="ses-h">Próximo entrenamiento</div>
+        <div class="ses-next"><b>${escapeHtml(flatDays[sig].nombre)}</b><span>${fmtDate(fecha)} · Semana ${flatDays[sig].semana}</span></div></div>` + notaDescanso
+        + (modo==='detallado' ? proximoEventoHtml() : '');
+    }
+    const st = loadDayState(todayIndex);
+    let filas = '', bloqueAnt = null;
+    d.ejercicios.forEach((ex, i)=>{
+      const b = isObj(ex.bloque) && ex.bloque.id!=null ? ex.bloque : null;
+      const bid = b ? txt(b.id) : null;
+      if(bid && bid!==bloqueAnt) filas += `<div class="ses-block">Bloque ${escapeHtml(bid)} · ${(MODO_BLOQUE[b.modo] || ['Bloque'])[0].replace(/^\S+\s/, '')}</div>`;
+      bloqueAnt = bid;
+      const metro = metroTarget(ex);
+      const reps = metro && metro.target!=null ? metro.target+' reps' : txt(ex.repeticiones);
+      const meta = [(ex.series!=null ? ex.series+' × ' : '') + escapeHtml(reps), ex.descansoEntreSeries ? escapeHtml(fmtRestSeconds(ex.descansoEntreSeries)) : null].filter(Boolean).join(' · ');
+      const extra = (isObj(ex.test) ? `<span class="ex-chip test">📏 Test</span>` : '')
+        + (isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? `<span class="ses-band">${bandDot(ex.banda.sugerida)}${escapeHtml(bandaLabel(ex.banda.sugerida).split(' · ')[0])}</span>` : '');
+      filas += `<div class="ses-row${st[i] && st[i].completado ? ' done' : ''}"><span class="ses-dot">✓</span>
+        <div class="ses-main"><div class="ses-name">${escapeHtml(ex.nombre)}</div><div class="ses-meta">${meta}${extra ? ' '+extra : ''}</div></div></div>`;
+    });
+    const material = arr(d.material).filter(x=>x!=null);
+    let html = '';
+    if(modo==='detallado') html += dayInfoHtml(d);
+    else if(material.length) html += `<div class="ses-card ses-mat">🧰 <span>Lleva: ${material.map(md).join(' · ')}</span></div>`;
+    html += `<div class="ses-card"><div class="ses-h">Tu sesión de hoy <span class="count">${d.ejercicios.length} ejercicios</span></div>${filas}</div>`;
+    if(modo==='detallado') html += weekInfoHtml(d) + proximoEventoHtml();
+    return html;
+  }
+
+  // ---------- Pestaña Plan: el manual (modo Detallado) ----------
+  function renderPlanView(){
+    const abiertas = new Set([...el('planBody').querySelectorAll('details[open]')].map(x=>x.dataset.k));
+    el('planBody').innerHTML = manualSectionsHtml(abiertas)
+      || '<div class="ses-card"><p class="man-p" style="margin:0;">Este plan no trae manual (fases, reglas, tests…). Si tu entrenador lo agrega, aparecerá aquí.</p></div>';
+  }
+
+  // ⓘ junto al RIR (modo Simple): explica qué es, sin abrir ni cerrar la tarjeta.
+  const RIR_TEXTO = 'RIR = repeticiones en reserva. RIR 2 significa que terminaste la serie sintiendo que podías hacer 2 más con buena técnica.';
+  el('dayBody').addEventListener('click', e=>{
+    if(!e.target.closest('.rir-info')) return;
+    e.stopPropagation(); e.preventDefault();
+    openInfoSheet('ⓘ ¿Qué es el RIR?', `<p class="man-p" style="margin-top:6px;">${RIR_TEXTO}</p>
+      <div class="rule"><span class="k">0</span><span class="v">No podías hacer ni una más (al fallo).</span><span class="k">1-2</span><span class="v acc">Muy exigente: te quedaban 1 o 2.</span><span class="k">3+</span><span class="v">Moderado: te quedaban 3 o más.</span></div>`);
+  }, true); // fase de captura: se atiende antes que el clic de la tarjeta
+
   // Hoja de información reutilizable (autorregulación, criterios de salida…)
   function openInfoSheet(titulo, html){
     el('infoSheet').innerHTML = `<h2>${titulo}</h2>${html}<button class="close-btn" id="infoClose">Cerrar</button>`;
@@ -1472,8 +1637,7 @@
         </div>
       </div>${stats}`;
 
-    const abiertas = new Set([...el("dashboardView").querySelectorAll("details[open]")].map(d=>d.dataset.k));
-    el("dashboardView").innerHTML = heroHtml + manualSectionsHtml(abiertas);
+    el("dashboardView").innerHTML = heroHtml + sesionHtml(today);
     updateParallax();
   }
 
@@ -1509,21 +1673,20 @@
     const viewDate = new Date(startDate);
     viewDate.setDate(viewDate.getDate()+viewIndex);
 
-    el('weekLabel').textContent = 'Semana '+d.semana;
+    el('weekLabel').textContent = 'Semana '+d.semana+' · Día '+d.diaSemana;
     el('dayLabel').textContent = d.nombre;
     el('dateLabel').textContent = fmtDate(viewDate);
     el('btnToday').style.display = (viewIndex!==todayIndex) ? 'inline-block':'none';
     el('btnPrev').disabled = viewIndex<=0;
     el('btnNext').disabled = viewIndex>=flatDays.length-1;
 
-    el('weekInfo').innerHTML = weekInfoHtml(d);
 
     dayState = loadDayState(viewIndex);
     const body = el('dayBody');
     body.innerHTML='';
 
     if(d.descanso || !d.ejercicios.length){
-      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>` + dayInfoHtml(d);
+      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>`;
       el('saveBar').style.display='none';
       el('btnCoach').style.display='none';
       el('btnAutoreg').style.display='none';
@@ -1534,7 +1697,6 @@
     el('btnCoach').style.display='block';
     el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'block' : 'none';
 
-    body.innerHTML += dayInfoHtml(d);
 
     if(d.sinRegistro){
       body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
@@ -1571,32 +1733,35 @@
 
       let recordHtml;
       const {bilateral, timeBased} = analyzeRepType(ex);
+      // Si el ejercicio no tiene RIR planificado, no se pide RIR real (el envío a Sheets mantiene su formato).
+      const sinRir = ex.rir==null || (typeof ex.rir==='string' && !ex.rir.trim());
+      const rirInput = (s, si) => sinRir ? '' : `<input type="text" inputmode="numeric" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">`;
       if(st.porSerie){
         if(bilateral){
           const rows = st.porSerie.map((s,si)=>`
-            <div class="serie-row serie-row-bilateral">
+            <div class="serie-row ${sinRir ? '' : 'serie-row-bilateral'}">
               <div class="serie-num">Serie ${si+1}</div>
               <input type="text" data-field="porSerieLadoA" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoA)}" placeholder="Izq (s)">
               <input type="text" data-field="porSerieLadoB" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoB)}" placeholder="Der (s)">
-              <input type="text" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">
+              ${rirInput(s, si)}
             </div>`).join('');
-          recordHtml = `<div class="series-block"><div class="series-head">Tiempo por lado · RIR por serie</div>${rows}</div>`;
+          recordHtml = `<div class="series-block"><div class="series-head">Tiempo por lado${sinRir ? '' : ' · RIR'} por serie</div>${rows}</div>`;
         } else {
           const repLabel = timeBased ? 'tiempo' : 'reps';
           const rows = st.porSerie.map((s,si)=>`
-            <div class="serie-row">
+            <div class="serie-row${sinRir ? ' sin-rir' : ''}">
               <div class="serie-num">Serie ${si+1}</div>
               <input type="text" inputmode="${timeBased?'text':'numeric'}" data-field="porSerieReps" data-i="${i}" data-s="${si}" value="${escapeHtml(s.reps)}" placeholder="${repLabel}">
-              <input type="text" inputmode="numeric" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">
+              ${rirInput(s, si)}
             </div>`).join('');
-          recordHtml = `<div class="series-block"><div class="series-head">${timeBased?'Tiempo':'Reps'} · RIR por serie</div>${rows}</div>`;
+          recordHtml = `<div class="series-block"><div class="series-head">${timeBased?'Tiempo':'Reps'}${sinRir ? '' : ' · RIR'} por serie</div>${rows}</div>`;
         }
       } else {
         recordHtml = `<div class="actual-grid">
-          <div class="field"><label>${timeBased?'Tiempo real':'Reps reales'}</label>
+          <div class="field${sinRir ? ' full' : ''}"><label>${timeBased?'Tiempo real':'Reps reales'}</label>
             <input type="text" data-field="repsReal" data-i="${i}" value="${escapeHtml(st.repsReal)}" placeholder="ej: 10,9,8"></div>
-          <div class="field"><label>RIR real</label>
-            <input type="text" inputmode="numeric" data-field="rirReal" data-i="${i}" value="${escapeHtml(st.rirReal)}" placeholder="ej: 1"></div>
+          ${sinRir ? '' : `<div class="field"><label>RIR real</label>
+            <input type="text" inputmode="numeric" data-field="rirReal" data-i="${i}" value="${escapeHtml(st.rirReal)}" placeholder="ej: 1"></div>`}
         </div>`;
       }
 
@@ -1623,7 +1788,7 @@
               <span class="ex-chip"><b>${ex.series ?? '—'}</b> series</span>
               ${repsChip}
               <span class="ex-chip">desc. <b>${escapeHtml(fmtRestSeconds(ex.descansoEntreSeries))}</b></span>
-              <span class="ex-chip">RIR <b>${escapeHtml(String(ex.rir ?? '—'))}</b></span>
+              ${ex.rir==null || (typeof ex.rir==='string' && !ex.rir.trim()) ? '' : `<span class="ex-chip">RIR <b>${escapeHtml(String(ex.rir))}</b><button type="button" class="rir-info" aria-label="¿Qué es el RIR?">i</button></span>`}
             </div>
           </div>
           <div class="ex-side">
@@ -1659,7 +1824,7 @@
       body.appendChild(rpe);
     }
 
-    el('saveBar').style.display='block';
+    updateSaveBar();
     el('saveStatus').textContent='';
     el('saveStatus').className='save-status';
 
