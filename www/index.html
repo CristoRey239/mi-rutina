@@ -459,6 +459,26 @@
   .set-status.ok{ color:var(--mint-on-dark); }
   .set-status.err{ color:var(--danger); }
 
+  /* Bienvenida sin plan y ayuda paso a paso */
+  .welcome{ padding-top:8px; }
+  .welcome .w-top{ text-align:center; padding:18px 8px 22px; }
+  .welcome .w-emoji{ font-size:44px; line-height:1; margin-bottom:10px; }
+  .welcome h2{ font-size:24px; font-weight:800; letter-spacing:-.4px; margin:0 0 8px; }
+  .welcome .w-top p{ font-size:14px; color:var(--text-muted); line-height:1.55; margin:0 auto; max-width:330px; }
+  .w-opt{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer; font-family:inherit; color:var(--text);
+    background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:var(--radius); padding:14px; margin-bottom:12px; min-height:76px;
+  }
+  .w-opt .ico{ width:46px; height:46px; border-radius:14px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+  .w-opt .w-txt{ flex:1; display:flex; flex-direction:column; gap:3px; }
+  .w-opt b{ font-size:15.5px; }
+  .w-opt small{ font-size:12.5px; color:var(--text-muted); line-height:1.4; }
+  .w-opt .w-arrow{ font-size:24px; color:var(--text-faint); }
+  .w-opt:first-of-type{ border-color:rgba(255,107,26,.35); }
+  .how{ margin:10px 0 0; padding-left:20px; }
+  .how li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:6px; }
+  .how li b{ color:var(--text); }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -603,10 +623,23 @@
     <h1>Mi<span> Rutina</span></h1>
   </header>
 
-  <div id="emptyState" class="empty" style="display:none;">
-    <h2>Todavía no has cargado una rutina</h2>
-    <p>Carga el archivo JSON de tu programa para empezar: ve a <b>Ajustes → Mi plan</b>, o compártelo con «Mi Rutina» desde cualquier app. Si aún no lo tienes, pídeselo a tu entrenador a partir de tu documento del plan.</p>
-    <button class="save-btn" id="btnOpenSettingsEmpty">Ir a Mi plan</button>
+  <!-- Bienvenida (sin plan cargado) -->
+  <div id="emptyState" class="welcome" style="display:none;">
+    <div class="w-top">
+      <div class="w-emoji">👋</div>
+      <h2>Bienvenido a Mi Rutina</h2>
+      <p>Tu plan de calistenia día a día: qué te toca hoy, cuántas series y repeticiones, y el registro de cómo te fue.</p>
+    </div>
+    <button class="w-opt" id="btnOpenSettingsEmpty">
+      <span class="ico">📂</span>
+      <span class="w-txt"><b>Ya tengo un plan</b><small>Cárgalo desde un archivo o pégalo desde el portapapeles.</small></span>
+      <span class="w-arrow">›</span>
+    </button>
+    <button class="w-opt" id="btnNoPlan">
+      <span class="ico">✨</span>
+      <span class="w-txt"><b>Aún no tengo plan</b><small>Créalo con una IA (ChatGPT, Claude, Gemini…) en pocos minutos.</small></span>
+      <span class="w-arrow">›</span>
+    </button>
   </div>
 
   <div id="appContent" style="display:none;">
@@ -697,11 +730,22 @@
     </section>
 
     <section class="set-sec">
-      <div class="set-head"><span class="ico">❓</span><div><div class="t">Ayuda</div><div class="s">Formato del plan para tu entrenador.</div></div></div>
+      <div class="set-head"><span class="ico">❓</span><div><div class="t">Ayuda</div><div class="s">Cómo usar la app y cómo crear tu plan.</div></div></div>
       <details>
-        <summary>Formato del JSON esperado</summary>
+        <summary>¿Cómo funciona la app?</summary>
+        <ol class="how">
+          <li><b>Carga tu plan</b> (un archivo JSON) en Ajustes → Mi plan, o compártelo con «Mi Rutina».</li>
+          <li>En <b>Inicio</b> ves el día de hoy: tipo de sesión, intensidad y cuánto llevas.</li>
+          <li>En <b>Hoy</b> está tu entrenamiento: toca un ejercicio para abrirlo.</li>
+          <li>Anota <b>reps y RIR</b> de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado.</li>
+          <li>Al terminar, toca <b>Guardar entrenamiento de hoy</b> (se envía a tu Google Sheet si la conectaste).</li>
+        </ol>
+      </details>
+      <button class="file-btn" id="btnPlanIA" style="margin-top:12px;">✨ Crear un plan con IA</button>
+      <details>
+        <summary>Formato del JSON (para quien arma el plan)</summary>
         <div class="help">
-          Pídele a tu entrenador que convierta tu rutina a este formato (la referencia completa está en <code>FORMATO_RUTINA.md</code>):
+          Si tu plan lo arma un entrenador o una IA, debe venir en este formato. Lo más simple es usar <b>Crear un plan con IA</b>, que copia las instrucciones completas. Estructura básica:
           <pre>{
   "programa": "Nombre",
   "fechaInicio": "2026-09-09",
@@ -2277,6 +2321,87 @@
     closePreview();
     afterPlanChange();
   }
+
+  // ---------- Crear un plan con IA ----------
+  // Instrucciones para pegar en ChatGPT / Claude / Gemini: pregunta lo necesario y responde con el JSON que la app valida.
+  const PROMPT_IA = `Actúa como mi entrenador de calistenia. Quiero un plan de entrenamiento para cargarlo en la app «Mi Rutina».
+
+PRIMERO hazme, en un solo mensaje, las preguntas que necesites: nivel y tiempo entrenando, objetivos (fuerza, hipertrofia, skills como muscle-up, front lever, handstand o planche, resistencia, salud), días por semana y minutos por sesión, dónde entreno y qué equipamiento tengo (barra, paralelas, anillas, bandas, lastre), lesiones o molestias, mis máximos actuales (dominadas, flexiones, fondos, segundos de plancha), cuántas semanas quiero y la fecha de inicio.
+
+DESPUÉS de mis respuestas, responde SOLO con el JSON (sin texto antes ni después, sin comentarios), con este formato exacto:
+
+{
+  "programa": "Nombre del plan",
+  "fechaInicio": "AAAA-MM-DD",
+  "semanas": [
+    {
+      "semana": 1,
+      "fase": "Adaptación",
+      "tipo": "carga",
+      "objetivo": "Objetivo corto de la semana",
+      "dias": [
+        {
+          "dia": 1,
+          "nombre": "Lunes — Empuje",
+          "intensidad": "alta",
+          "objetivo": "Objetivo corto del día",
+          "duracionEstimada": "50 min",
+          "material": ["Paralelas"],
+          "calentamiento": ["Movilidad de hombro — 5 min"],
+          "ejercicios": [
+            {
+              "nombre": "Fondos en paralelas",
+              "series": 4,
+              "repeticiones": "6-8",
+              "descansoEntreSeries": "2 min",
+              "rir": 2,
+              "descripcion": "Frase corta (menos de 70 caracteres)",
+              "tecnica": "Indicaciones técnicas",
+              "categoria": "fuerza-base"
+            }
+          ]
+        },
+        { "dia": 2, "nombre": "Martes", "descanso": true }
+      ]
+    }
+  ]
+}
+
+REGLAS:
+1. Cada semana tiene 7 días seguidos, de lunes a domingo, incluidos los de descanso ("descanso": true, sin ejercicios). El día 1 de la semana 1 es la fecha de inicio.
+2. "dia" es un número entero (puede ser correlativo en todo el plan).
+3. "intensidad" en cada día de entrenamiento: "alta", "media" o "baja" (en minúsculas). Descargas, tests y días técnicos son "media" o "baja".
+4. En cada ejercicio van siempre "series" (entero, o null si no tiene series fijas), "repeticiones" (texto: "8-10", "30s", "6 por lado", "máx"), "descansoEntreSeries" con unidad ("90s", "2 min", o "-" si no hay) y "rir" (número, rango como "1-2", o null).
+5. "categoria": "especifico", "fuerza-base" o "complementario" (minúsculas, sin tilde).
+6. "tipo" de semana: "carga", "descarga", "test", "realizacion", "taper", "competencia" o "transicion".
+7. Números y true/false sin comillas; comillas dobles; sin comas finales. Revisa que el JSON sea válido antes de responder.`;
+
+  async function copiarTexto(texto){
+    const Clip = isNative ? window.Capacitor.Plugins.Clipboard : null;
+    if(Clip){ await Clip.write({string: texto}); return; }
+    await navigator.clipboard.writeText(texto);
+  }
+  function openPlanIA(){
+    openInfoSheet('✨ Crea tu plan con IA', `
+      <p class="sub" style="margin-top:4px;">Una IA como ChatGPT, Claude o Gemini puede armar tu plan en el formato de la app. Solo necesitas copiar y pegar:</p>
+      <ol class="how">
+        <li>Toca <b>Copiar instrucciones</b>.</li>
+        <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (nivel, objetivos, días, equipamiento…).</li>
+        <li>Cuando te responda con el plan, <b>copia todo el texto del plan</b>.</li>
+        <li>Vuelve aquí y toca <b>Pegar plan</b>: verás una vista previa antes de cargarlo.</li>
+      </ol>
+      <button class="save-btn" id="iaCopy" style="margin-top:14px;">📋 Copiar instrucciones</button>
+      <div class="set-status" id="iaStatus" style="text-align:center;"></div>
+      <button class="file-btn" id="iaPaste" style="margin-top:8px;min-height:48px;border-style:solid;color:var(--text);font-weight:700;">Pegar plan</button>
+      <p class="set-tip">Si ya tienes un plan en un documento (Word o PDF), pégale el contenido a la IA junto con las instrucciones y pídele que lo convierta.</p>`);
+    el('iaCopy').addEventListener('click', async ()=>{
+      try{ await copiarTexto(PROMPT_IA); setStatus('iaStatus', 'Instrucciones copiadas ✓ Pégalas en tu IA.'); }
+      catch(e){ setStatus('iaStatus', 'No se pudo copiar. Intenta de nuevo.', false); }
+    });
+    el('iaPaste').addEventListener('click', ()=>{ closeInfoSheet(); el('btnPastePlan').click(); });
+  }
+  el('btnNoPlan').addEventListener('click', openPlanIA);
+  el('btnPlanIA').addEventListener('click', openPlanIA);
 
   // ---------- Respaldo completo: Exportar / Importar ----------
   // Incluye TODAS las claves "calistenia_*" (plan, progreso, tests, Sheets y lo que se agregue después),
