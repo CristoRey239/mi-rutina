@@ -441,6 +441,24 @@
   }
   .sheet .close-btn{ width:100%; min-height:46px; margin-top:14px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:10px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
 
+  /* Pestaña Ajustes: reutiliza los estilos de la hoja inferior, pero en la página */
+  .settings-view.sheet{ background:none; border:none; padding:0; max-height:none; overflow:visible; border-radius:0; width:auto; max-width:none; }
+  .view-title{ font-size:26px; font-weight:800; letter-spacing:-.4px; margin:0 0 16px; }
+  .set-sec{ background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+  .set-sec.danger{ border-color:rgba(248,113,113,.25); }
+  .set-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .set-head .ico{ width:42px; height:42px; border-radius:13px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+  .set-head .t{ font-size:15.5px; font-weight:700; }
+  .set-head .s{ font-size:12.5px; color:var(--text-muted); margin-top:2px; line-height:1.4; }
+  .set-head .s b{ color:var(--text); }
+  .settings-view .file-btn{ min-height:48px; border-style:solid; color:var(--text); font-weight:700; }
+  .settings-view details{ margin-top:12px; border-top:1px solid rgba(255,255,255,0.06); }
+  .set-tip{ font-size:12px; color:var(--text-faint); line-height:1.5; margin:10px 0 0; }
+  .set-tip b{ color:var(--text-muted); }
+  .set-status{ font-size:12.5px; margin-top:6px; min-height:16px; color:var(--text-muted); }
+  .set-status.ok{ color:var(--mint-on-dark); }
+  .set-status.err{ color:var(--danger); }
+
   /* Vista previa del plan */
   .pv-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
   .pv-stat{ background:var(--surface-2); border-radius:10px; padding:10px 12px; }
@@ -587,8 +605,8 @@
 
   <div id="emptyState" class="empty" style="display:none;">
     <h2>Todavía no has cargado una rutina</h2>
-    <p>Sube el archivo JSON de tu programa de entrenamiento para empezar. Si aún no lo tienes, pídeselo a Claude en el chat a partir de tu documento Word o PDF.</p>
-    <button class="save-btn" id="btnOpenSettingsEmpty">Cargar rutina</button>
+    <p>Carga el archivo JSON de tu programa para empezar: ve a <b>Ajustes → Mi plan</b>, o compártelo con «Mi Rutina» desde cualquier app. Si aún no lo tienes, pídeselo a tu entrenador a partir de tu documento del plan.</p>
+    <button class="save-btn" id="btnOpenSettingsEmpty">Ir a Mi plan</button>
   </div>
 
   <div id="appContent" style="display:none;">
@@ -624,6 +642,97 @@
       </div>
     </div>
   </div>
+  <!-- Pestaña Ajustes: secciones con los mismos id que tenía la hoja anterior -->
+  <div id="ajustesView" class="sheet settings-view" style="display:none;">
+    <h2 class="view-title">Ajustes</h2>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">📋</span><div><div class="t">Mi plan</div><div class="s" id="planActualInfo">Todavía no has cargado un plan.</div></div></div>
+      <input type="file" id="fileInput" accept="application/json,.json" style="display:none;">
+      <button class="file-btn" id="btnPickFile">📂 Elegir archivo .json</button>
+      <button class="file-btn" id="btnPastePlan">📋 Pegar plan desde el portapapeles</button>
+      <div id="fileName" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+      <details>
+        <summary>Pegar el JSON a mano</summary>
+        <textarea id="jsonPaste" style="margin-top:10px;" placeholder='{"programa": "...", "fechaInicio": "2026-09-09", "semanas": [...] }'></textarea>
+        <button class="file-btn" id="btnApplySettings">Revisar plan pegado</button>
+      </details>
+      <div id="backupBox" style="margin-top:10px;"></div>
+      <p class="set-tip">También puedes abrir el archivo del plan desde cualquier app con <b>Compartir → Mi Rutina</b>. Siempre verás una vista previa antes de que se cargue.</p>
+    </section>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">📅</span><div><div class="t">Fecha de inicio</div><div class="s">Día 1 de la primera semana del plan.</div></div></div>
+      <input type="date" id="startDateInput">
+      <div class="date-hint" id="startDateHint"></div>
+      <button class="file-btn" id="btnSaveStart">Guardar fecha</button>
+      <div class="set-status" id="startStatus"></div>
+    </section>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">📊</span><div><div class="t">Google Sheets</div><div class="s">Dónde se guardan tus entrenamientos.</div></div></div>
+      <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="file-btn" id="btnSaveSheets">Guardar URL</button>
+      <div class="set-status" id="sheetsStatus"></div>
+      <details>
+        <summary>Cómo conectar tu Google Sheet</summary>
+        <div class="help">
+          1. Crea una hoja de cálculo nueva en Google Sheets.<br>
+          2. Ve a <code>Extensiones → Apps Script</code> y pega el código de <code>google-sheets/Code.gs</code>.<br>
+          3. <code>Implementar → Nueva implementación → Aplicación web</code>.<br>
+          4. "Quién tiene acceso": <code>Cualquier usuario</code>. "Ejecutar como": tu cuenta.<br>
+          5. Copia la URL que termina en <code>/exec</code> y pégala arriba.
+        </div>
+      </details>
+    </section>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">💾</span><div><div class="t">Respaldo</div><div class="s">Plan, progreso, tests y configuración en un solo archivo.</div></div></div>
+      <button class="file-btn" id="btnExport">⬆️ Exportar respaldo</button>
+      <input type="file" id="importInput" accept="application/json,.json" style="display:none;">
+      <button class="file-btn" id="btnImport">⬇️ Importar respaldo</button>
+      <div class="set-status" id="backupStatus"></div>
+      <div id="undoImportBox"></div>
+      <p class="set-tip">Guarda el respaldo en Google Drive o en Archivos antes de cambiar de celular o reinstalar la app.</p>
+    </section>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">❓</span><div><div class="t">Ayuda</div><div class="s">Formato del plan para tu entrenador.</div></div></div>
+      <details>
+        <summary>Formato del JSON esperado</summary>
+        <div class="help">
+          Pídele a tu entrenador que convierta tu rutina a este formato (la referencia completa está en <code>FORMATO_RUTINA.md</code>):
+          <pre>{
+  "programa": "Nombre",
+  "fechaInicio": "2026-09-09",
+  "semanas": [{
+    "semana": 1,
+    "dias": [{
+      "dia": 1,
+      "nombre": "Empuje / Push",
+      "descanso": false,
+      "calentamiento": ["Movilidad de hombro — 5 min"],
+      "ejercicios": [{
+        "nombre": "Flexiones",
+        "series": 4,
+        "repeticiones": "8-10",
+        "descansoEntreSeries": "90s",
+        "rir": 2,
+        "tecnica": "Bajada 3s, pausa 1s abajo"
+      }]
+    }]
+  }]
+}</pre>
+        </div>
+      </details>
+    </section>
+
+    <section class="set-sec danger">
+      <div class="set-head"><span class="ico">⚠️</span><div><div class="t">Zona de riesgo</div><div class="s">Acciones que no se pueden deshacer.</div></div></div>
+      <div class="help" style="margin-top:0;">Borra el checklist, reps y RIR guardados en este celular (no afecta tu Google Sheet).</div>
+      <button class="file-btn" id="btnResetProgress" style="margin-top:10px;border-color:var(--danger);color:var(--danger);">Borrar todo mi progreso local</button>
+    </section>
+  </div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav" style="display:none;" aria-label="Secciones">
@@ -645,84 +754,6 @@
   <div class="rt-label" id="rtLabel">Descanso</div>
   <div class="rt-time" id="rtTime">01:30</div>
   <button class="rt-cancel" id="rtCancel">Cancelar</button>
-</div>
-
-<div class="overlay" id="overlay">
-  <div class="sheet">
-    <h2>Configurar rutina</h2>
-    <p class="sub">Carga el JSON de tu programa y (opcional) la URL de tu Google Sheet para guardar tu progreso.</p>
-
-    <label class="block">Archivo JSON de la rutina</label>
-    <input type="file" id="fileInput" accept="application/json" style="display:none;">
-    <button class="file-btn" id="btnPickFile">Elegir archivo .json</button>
-    <button class="file-btn" id="btnPastePlan">📋 Pegar plan desde el portapapeles</button>
-    <div id="fileName" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
-
-    <label class="block">O pega el JSON directamente</label>
-    <textarea id="jsonPaste" placeholder='{"programa": "...", "fechaInicio": "2026-09-09", "semanas": [...] }'></textarea>
-
-    <label class="block">Fecha de inicio del plan (día 1 de la semana 1)</label>
-    <input type="date" id="startDateInput">
-    <div class="date-hint" id="startDateHint"></div>
-
-    <label class="block">URL de Google Apps Script (para guardar en Sheets)</label>
-    <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-
-    <div class="row-btns">
-      <button class="ghost" id="btnCancelSettings">Cancelar</button>
-      <button class="primary" id="btnApplySettings">Guardar</button>
-    </div>
-
-    <div id="backupBox" style="margin-top:14px;"></div>
-
-    <details>
-      <summary>Formato del JSON esperado</summary>
-      <div class="help">
-        Pídele a Claude en el chat que convierta tu rutina a este formato:
-        <pre>{
-  "programa": "Nombre",
-  "fechaInicio": "2026-09-09",
-  "semanas": [{
-    "semana": 1,
-    "dias": [{
-      "dia": 1,
-      "nombre": "Empuje / Push",
-      "descanso": false,
-      "calentamiento": ["Movilidad de hombro — 5 min"],
-      "ejercicios": [{
-        "nombre": "Flexiones",
-        "series": 4,
-        "repeticiones": "8-10",
-        "descansoEntreSeries": "90s",
-        "rir": 2,
-        "tecnica": "Bajada 3s, pausa 1s abajo"
-      }]
-    }]
-  }]
-}</pre>
-        <code>calentamiento</code> y <code>tecnica</code> son opcionales.
-      </div>
-    </details>
-
-    <details>
-      <summary>Cómo conectar tu Google Sheet</summary>
-      <div class="help">
-        1. Crea una hoja de cálculo nueva en Google Sheets.<br>
-        2. Ve a <code>Extensiones → Apps Script</code> y pega el código que te dio Claude.<br>
-        3. <code>Implementar → Nueva implementación → Aplicación web</code>.<br>
-        4. "Quién tiene acceso": <code>Cualquier usuario</code>. "Ejecutar como": tu cuenta.<br>
-        5. Copia la URL que termina en <code>/exec</code> y pégala arriba.
-      </div>
-    </details>
-
-    <details>
-      <summary style="color:var(--danger);">Borrar progreso guardado en este celular</summary>
-      <div class="help">
-        Esto borra el checklist, reps y RIR que tienes guardados localmente (no afecta tu Google Sheet). Úsalo solo si quieres empezar de cero.
-        <button class="file-btn" id="btnResetProgress" style="margin-top:10px;border-color:var(--danger);color:var(--danger);">Borrar todo mi progreso local</button>
-      </div>
-    </details>
-  </div>
 </div>
 
 <div class="overlay" id="infoOverlay">
@@ -921,12 +952,27 @@
   // ---------- Tabs ----------
   el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
   el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
+  // Pestañas: Inicio (dashboard), Hoy (dia) y Ajustes. Sin plan, Inicio/Hoy muestran el aviso vacío.
+  let tabActual = 'dashboard';
   function showTab(which){
+    const cambia = which !== tabActual;
+    tabActual = which;
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
-    el('dashboardView').style.display = which==='dashboard' ? 'block':'none';
-    el('diaView').style.display = which==='dia' ? 'block':'none';
-    if(which==='dashboard') renderDashboard();
+    el('btnSettings').classList.toggle('active', which==='ajustes');
+    applyTabVisibility();
+    if(which==='dashboard' && routine && flatDays.length) renderDashboard();
+    if(which==='ajustes') fillSettings();
+    if(cambia) window.scrollTo(0,0);
+  }
+  function applyTabVisibility(){
+    const conPlan = !!(routine && flatDays.length), enAjustes = tabActual==='ajustes';
+    el('ajustesView').style.display = enAjustes ? 'block' : 'none';
+    el('appContent').style.display = !enAjustes && conPlan ? 'block' : 'none';
+    el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
+    el('dashboardView').style.display = tabActual==='dashboard' ? 'block' : 'none';
+    el('diaView').style.display = tabActual==='dia' ? 'block' : 'none';
+    el('bottomNav').style.display = 'flex';
   }
 
   // ---------- Manual del plan ----------
@@ -1406,14 +1452,10 @@
   // ---------- Day view ----------
   function renderDay(){
     if(!routine || !flatDays.length){
-      el('emptyState').style.display='block';
-      el('appContent').style.display='none';
-      el('bottomNav').style.display='none';
+      applyTabVisibility();
       return;
     }
-    el('emptyState').style.display='none';
-    el('appContent').style.display='block';
-    el('bottomNav').style.display='flex';
+    applyTabVisibility();
 
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
@@ -1802,26 +1844,48 @@
   el('btnToday').addEventListener('click', ()=>{ viewIndex = todayIndex; renderDay(); });
 
   let settingsInitialStart = '';
-  function openSettings(){
+  // Rellena la pestaña Ajustes con los valores guardados.
+  function fillSettings(){
     el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
     settingsInitialStart = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
     el('startDateInput').value = settingsInitialStart;
+    el('planActualInfo').innerHTML = routine && flatDays.length
+      ? `Actual: <b>${escapeHtml(routineName(routine))}</b> · ${flatDays.length} días desde el ${fmtDate(startDate)}`
+      : 'Todavía no has cargado un plan.';
+    ['startStatus','sheetsStatus'].forEach(id=>{ el(id).textContent = ''; });
     updateStartDateHint();
     renderBackupBox();
-    el('overlay').classList.add('show');
+    renderUndoImport();
   }
-  function closeSettings(){ el('overlay').classList.remove('show'); }
+  function openSettings(){ showTab('ajustes'); }
+  function closeSettings(){ /* Ajustes ahora es una pestaña: no hay hoja que cerrar */ }
   el('btnSettings').addEventListener('click', openSettings);
   el('btnOpenSettingsEmpty').addEventListener('click', openSettings);
-  el('btnCancelSettings').addEventListener('click', closeSettings);
+  const setStatus = (id, msg, ok=true) => { const s = el(id); s.textContent = msg; s.className = 'set-status '+(ok?'ok':'err'); };
+  el('btnSaveStart').addEventListener('click', ()=>{
+    const sd = el('startDateInput').value;
+    if(!sd){ setStatus('startStatus', 'Elige una fecha.', false); return; }
+    if(!routine){ setStatus('startStatus', 'Primero carga un plan.', false); return; }
+    localStorage.setItem(LS_START, sd);
+    settingsInitialStart = sd;
+    afterPlanChange(true);
+    fillSettings();
+    setStatus('startStatus', 'Fecha guardada ✓');
+  });
+  el('btnSaveSheets').addEventListener('click', ()=>{
+    const su = el('sheetsUrlInput').value.trim();
+    if(su && !/^https:\/\/script\.google\.com\//.test(su)){ setStatus('sheetsStatus', 'La URL debe empezar con https://script.google.com/ y terminar en /exec.', false); return; }
+    if(su) localStorage.setItem(LS_SHEETS_URL, su); else localStorage.removeItem(LS_SHEETS_URL);
+    setStatus('sheetsStatus', su ? 'URL guardada ✓' : 'URL borrada: los entrenamientos se guardarán solo en el celular.');
+  });
   el('startDateInput').addEventListener('input', updateStartDateHint);
   el('startDateInput').addEventListener('change', updateStartDateHint);
   el('btnResetProgress').addEventListener('click', ()=>{
     if(confirm('¿Seguro que quieres borrar todo tu progreso guardado en este celular? Esto no se puede deshacer (tu Google Sheet no se ve afectado).')){
       localStorage.removeItem(LS_LOGS);
-      closeSettings();
+      dayState = {};
       renderDay();
-      if(routine) renderDashboard();
+      alert('Progreso local borrado.');
     }
   });
   el('btnPickFile').addEventListener('click', ()=> el('fileInput').click());
@@ -2112,6 +2176,7 @@
     closeSettings();
     pendingPlan = null;
     const parsed = parsePlanText(text);
+    if(!parsed.error && esRespaldo(parsed.plan)){ openImportPreview(parsed.plan, origen); return; }
     const {errors, warnings} = parsed.error ? {errors:[parsed.error], warnings:[]} : validateRoutine(parsed.plan);
 
     let html = `<h2>Vista previa del plan</h2><p class="sub">Origen: ${escapeHtml(origen)}</p>`;
@@ -2194,12 +2259,12 @@
   function readBackup(){
     try{ const b = JSON.parse(localStorage.getItem(LS_BACKUP)||'null'); return b && b.rutina ? b : null; }catch(e){ return null; }
   }
-  function afterPlanChange(){
+  function afterPlanChange(quedarse){
     routine = null; flatDays = [];
     loadFromStorage();
     viewIndex = computeTodayIndex();
     renderDay();
-    if(routine) showTab('dashboard');
+    if(routine && !quedarse) showTab('dashboard');
   }
 
   function loadPendingPlan(){
@@ -2212,6 +2277,118 @@
     closePreview();
     afterPlanChange();
   }
+
+  // ---------- Respaldo completo: Exportar / Importar ----------
+  // Incluye TODAS las claves "calistenia_*" (plan, progreso, tests, Sheets y lo que se agregue después),
+  // guardadas tal cual (texto), así que no se pierde ni transforma nada.
+  const LS_PRE_IMPORT = 'calistenia_antesDeImportar';
+  const RESPALDO_APP = 'mi-rutina', RESPALDO_VERSION = 1;
+  function snapshotAll(){
+    const datos = {};
+    for(let i=0; i<localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('calistenia_') && k!==LS_PRE_IMPORT) datos[k] = localStorage.getItem(k);
+    }
+    return datos;
+  }
+  function armarRespaldo(){ return {app: RESPALDO_APP, version: RESPALDO_VERSION, creado: new Date().toISOString(), datos: snapshotAll()}; }
+  function esRespaldo(o){ return isObj(o) && o.app===RESPALDO_APP && isObj(o.datos); }
+  function aplicarDatos(datos){
+    Object.keys(snapshotAll()).forEach(k=>localStorage.removeItem(k));
+    Object.entries(datos).forEach(([k,v])=>{
+      if(k.startsWith('calistenia_') && k!==LS_PRE_IMPORT && typeof v==='string') localStorage.setItem(k, v);
+    });
+  }
+  function despuesDeRestaurar(){
+    routine = null; flatDays = []; dayState = {};
+    loadFromStorage();
+    viewIndex = computeTodayIndex();
+    renderDay();
+    showTab(routine ? 'dashboard' : 'ajustes');
+  }
+  function resumenRespaldo(r){
+    const d = r.datos, json = k => { try{ return JSON.parse(d[k]); }catch(e){ return null; } };
+    const plan = json('calistenia_rutina'), logs = json('calistenia_logsLocal') || {}, tests = json('calistenia_tests') || {};
+    const diasConRegistro = Object.values(logs).filter(st=>isObj(st) && Object.values(st).some(x=>isObj(x) && (x.completado || tieneRegistro(x)))).length;
+    return [
+      ['Plan', plan ? routineName(plan) : 'sin plan'],
+      ['Fecha de inicio', d.calistenia_fechaInicio && isValidIsoDate(d.calistenia_fechaInicio) ? fmtDate(parseDate(d.calistenia_fechaInicio)) : '—'],
+      ['Días con registros', String(diasConRegistro)],
+      ['Tests guardados', String(Object.keys(tests).length)],
+      ['Google Sheets', d.calistenia_sheetsUrl ? 'conectada' : 'sin conectar'],
+      ['Creado', r.creado ? new Date(r.creado).toLocaleString('es-CL', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—']
+    ];
+  }
+
+  async function exportarRespaldo(){
+    const texto = JSON.stringify(armarRespaldo());
+    const nombre = 'mi-rutina-respaldo-' + isoDate(new Date()) + '.json';
+    const FS = isNative ? window.Capacitor.Plugins.Filesystem : null;
+    const SH = isNative ? window.Capacitor.Plugins.Share : null;
+    try{
+      if(FS && SH){
+        // El WebView de Android no descarga archivos: se escribe en caché y se abre el menú Compartir.
+        const res = await FS.writeFile({path: nombre, data: texto, directory: 'CACHE', encoding: 'utf8'});
+        await SH.share({title: 'Respaldo de Mi Rutina', files: [res.uri], dialogTitle: 'Guardar respaldo en…'});
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([texto], {type: 'application/json'}));
+        a.download = nombre; a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+      }
+      setStatus('backupStatus', 'Respaldo listo ✓ Guárdalo en Drive o en Archivos.');
+    }catch(e){
+      if(/cancel/i.test(String(e && e.message))) setStatus('backupStatus', 'Exportación cancelada.', false);
+      else setStatus('backupStatus', 'No se pudo exportar el respaldo (' + (e && e.message || e) + ').', false);
+    }
+  }
+
+  function openImportPreview(r, origen){
+    closePreview();
+    let html = `<h2>Importar respaldo</h2><p class="sub">Origen: ${escapeHtml(origen)}</p>`;
+    html += `<div class="pv-stats">${resumenRespaldo(r).map(([k,v])=>`<div class="pv-stat"><div class="k">${k}</div><div class="v">${escapeHtml(v)}</div></div>`).join('')}</div>`;
+    html += `<div class="pv-box info"><h3>Se reemplazarán todos tus datos actuales</h3>Antes de importar se guarda una copia automática de lo que tienes ahora, y podrás volver a ella con <b>Deshacer importación</b> en Ajustes → Respaldo.</div>`;
+    html += `<div class="row-btns"><button class="ghost" id="pvCancel">Cancelar</button><button class="primary" id="pvLoad">Importar</button></div>`;
+    el('previewSheet').innerHTML = html;
+    el('previewOverlay').classList.add('show');
+    el('previewSheet').scrollTop = 0;
+    el('pvCancel').addEventListener('click', closePreview);
+    el('pvLoad').addEventListener('click', ()=>{
+      localStorage.setItem(LS_PRE_IMPORT, JSON.stringify(armarRespaldo()));
+      aplicarDatos(r.datos);
+      closePreview();
+      despuesDeRestaurar();
+      alert('Respaldo importado ✓');
+    });
+  }
+  function leerRespaldo(texto, origen){
+    let r = null;
+    try{ r = JSON.parse(String(texto||'').replace(/^﻿/, '')); }catch(e){}
+    if(!esRespaldo(r)){ alert('Este archivo no es un respaldo de Mi Rutina. Si es un plan de entrenamiento, cárgalo desde "Mi plan".'); return; }
+    openImportPreview(r, origen);
+  }
+  function renderUndoImport(){
+    const box = el('undoImportBox');
+    let prev = null;
+    try{ prev = JSON.parse(localStorage.getItem(LS_PRE_IMPORT) || 'null'); }catch(e){}
+    if(!esRespaldo(prev)){ box.innerHTML = ''; return; }
+    box.innerHTML = `<button class="file-btn" id="btnUndoImport">↩ Deshacer importación<br><span style="font-size:12px;color:var(--text-faint);">Vuelve a los datos que tenías antes de importar</span></button>`;
+    el('btnUndoImport').addEventListener('click', ()=>{
+      if(!confirm('¿Volver a los datos que tenías antes de importar? Lo importado se perderá.')) return;
+      aplicarDatos(prev.datos);
+      localStorage.removeItem(LS_PRE_IMPORT);
+      despuesDeRestaurar();
+    });
+  }
+  el('btnExport').addEventListener('click', exportarRespaldo);
+  el('btnImport').addEventListener('click', ()=> el('importInput').click());
+  el('importInput').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    e.target.value = '';
+    const reader = new FileReader();
+    reader.onload = ()=> leerRespaldo(reader.result, 'archivo «'+f.name+'»');
+    reader.readAsText(f);
+  });
 
   function renderBackupBox(){
     const b = readBackup();
@@ -2254,20 +2431,10 @@
   }
 
   el('btnApplySettings').addEventListener('click', ()=>{
-    const su = el('sheetsUrlInput').value.trim();
-    if(su) localStorage.setItem(LS_SHEETS_URL, su); else localStorage.removeItem(LS_SHEETS_URL);
-    const sd = el('startDateInput').value;
-    const sdChanged = !!sd && sd !== settingsInitialStart;
     const txt = el('jsonPaste').value.trim();
-    if(txt){
-      // Un plan pegado pasa por la vista previa; la fecha elegida aquí se aplica a ese plan.
-      el('jsonPaste').value = '';
-      openPlanPreview(txt, 'texto pegado en ⚙', sdChanged ? sd : null);
-      return;
-    }
-    if(sdChanged) localStorage.setItem(LS_START, sd);
-    closeSettings();
-    afterPlanChange();
+    if(!txt){ alert('Pega primero el JSON del plan en el recuadro.'); return; }
+    el('jsonPaste').value = '';
+    openPlanPreview(txt, 'texto pegado en Ajustes');
   });
 
   el('btnSave').addEventListener('click', async ()=>{
@@ -2317,6 +2484,7 @@
   if(routine) viewIndex = computeTodayIndex();
   renderDay();
   if(routine) renderDashboard();
+  applyTabVisibility();
 
   // Ocultar la pantalla de carga cuando la app está lista (mínimo ~2,3 s para que se vea el latido).
   (function hideSplash(){
