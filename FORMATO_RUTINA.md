@@ -35,7 +35,8 @@ Reglas generales:
 > 10. Agrupa superseries, alternados y circuitos con `bloque` (mismo `id`, ejercicios **seguidos**). Escribe `progresion` como `"S11: … → S12: … → S13: …"` y agrega `cortes` cuando haya criterios técnicos para cortar la serie.
 > 11. Marca los tests con `test` (mismo `id` en todas las semanas de test, `etiqueta` como `"S10"`) y, en los ejercicios que dependen de un test, agrega `metronomo` con `porcentaje`, `testRef` y `etiquetaRef`.
 > 12. Incluye en `manual.bandas` el catálogo de bandas elásticas y, en los ejercicios asistidos, `banda` con `registrar: true` (y `sugerida` con el `id` de la banda del plan). Activa el RPE con `"registro": { "rpeSesion": true }`.
-> 13. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
+> 13. Si te paso mi **ficha de atleta** (archivo `ficha-<nombre>-AAAA-MM-DD.json` o el texto "FICHA DE ATLETA" que copia la app), úsala como base del plan según la [sección 11](#11-ficha-del-atleta-v2-y-sesión-de-entrada): pregunta solo lo que falte o no calce. Si la ficha trae **sesión de entrada**, calcula las reps objetivo del metrónomo desde esos máximos con `"etiquetaRef": "entrada"`; si no la trae, empieza el plan con **una semana de test**.
+> 14. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
 
 ---
 
@@ -138,7 +139,15 @@ Reglas generales:
 | `subida` / `bajada` | enteros | No | Beats por fase de la repetición. |
 | `porcentaje` | número | No | % del máximo del test para calcular las reps objetivo. Requiere `testRef`. |
 | `testRef` | texto | No | `id` del test de referencia. Debe existir un ejercicio con ese `test.id` (si no, advertencia). |
-| `etiquetaRef` | texto | No | Etiqueta del test de referencia (ej: `"S10"`). Si falta, se usa el mejor de todas las etiquetas. |
+| `etiquetaRef` | texto | No | Etiqueta del test de referencia (ej: `"S10"`). Si falta, se usa el mejor de todas las etiquetas. Con `"entrada"` se usa el máximo de la **sesión de entrada** de la ficha (ver [sección 11.3](#113-sesión-de-entrada-tests-y-máximos)). |
+
+Los `testRef` de la sesión de entrada (`dominadas-max`, `fondos-max`, `flexiones-max`, `pike-max`,
+`mu-max`, `hollow-max`, `lsit-max`, `sentadillas-max`) son válidos aunque el plan no tenga un
+ejercicio con ese `test.id`: la app los guarda fuera del plan.
+
+```json
+"metronomo": { "bpm": 60, "subida": 1, "bajada": 1, "porcentaje": 80, "testRef": "dominadas-max", "etiquetaRef": "entrada" }
+```
 
 ### 4.4 `banda`
 
@@ -374,3 +383,125 @@ todas las filas del día. Los días con `"sinRegistro": true` no se envían.
 | Advertencia: `… › duracionEstimada: debe ser un tiempo con unidad` | `"58"` | `"58 min"` |
 | Advertencia: `N ejercicios piden registrar la banda, pero el plan no trae "manual.bandas"` | Falta el catálogo | Agregar `manual.bandas` |
 | Advertencia: `… › banda: la sugerida "…" no está en "manual.bandas"` | `id` distinto al del catálogo | Usar el mismo `id` |
+| Advertencia: `"testRef" "dominadas_max" no corresponde a ningún "test.id"` | Id de la sesión de entrada mal escrito | Usar exactamente `dominadas-max`, `pike-max`, etc. (sección 11.3) |
+
+---
+
+## 11. Ficha del atleta (v2) y sesión de entrada
+
+La app guarda una **ficha de atleta** con todo lo necesario para armar un plan. Se completa
+en dos partes:
+
+1. **Registro** (8 a 12 pantallas, 7-10 min): datos, objetivo y las preguntas de cada objetivo
+   (competencia, freestyle, lastre, skills), experiencia, salud, disponibilidad, equipamiento,
+   semana y preferencias. Las preguntas opcionales sin responder van como `null`.
+2. **Sesión de entrada** (en el parque, ~40 min, guiada por la app): movilidad, tests máximos,
+   tests de competencia, skills y video.
+
+### 11.1 Cómo llega la ficha al entrenador
+
+Desde **Ajustes → Mi ficha**:
+
+- **Exportar ficha (archivo)** → `ficha-<nombre>-AAAA-MM-DD.json`:
+
+  ```json
+  {
+    "tipo": "ficha-atleta-mi-rutina",
+    "exportada": "2026-10-21T19:00:00.000Z",
+    "nota": "…qué es cada parte…",
+    "resumen": ["FICHA DE ATLETA — Ana", "- Objetivo principal: …", "…"],
+    "ficha": { "version": 2, "…": "todos los datos (sección 11.2)" },
+    "testsDelPlan": { "dominadas-max": { "entrada": { "2026-10-23": { "valor": 12, "unidad": "reps", "nombre": "Dominadas" } } } },
+    "planActual": { "nombre": "…", "fechaInicio": "2026-10-12" }
+  }
+  ```
+
+  `resumen` es la versión legible; `ficha` trae los datos completos; `testsDelPlan` son todos los
+  máximos guardados (de los planes y de la sesión de entrada), por `id`, etiqueta y fecha.
+- **Copiar ficha como texto**: el mismo `resumen` más los tests, para pegarlo en un chat.
+- **Crea tu plan con IA** (Inicio): las instrucciones copiadas ya incluyen el resumen de la ficha.
+
+### 11.2 Campos de la ficha (`calistenia_ficha`, `version: 2`)
+
+| Sección | Campos | Cómo usarlos en el plan |
+|---|---|---|
+| `estado` | `inicio`, `completa`, `sesionEntrada` (fecha o `null`) | Sin `sesionEntrada`: la **primera semana es de test**. |
+| `datos` | `nombre`, `edad`, `pesoKg`, `estaturaCm`, `sexo` | Cargas relativas y ritmo de progresión. |
+| `objetivo` | `tipos` (lista), `principal`, `fechaLimite` | `principal` es el objetivo dominante; los demás van en segundo plano. Con `fechaLimite` el plan se arma **hacia atrás** desde esa fecha (o la fecha de competencia). |
+| `objetivo.competenciaReps` | `ejercicios` (en orden), `formato` (`fallo` / `tiempo` / `metronomo` / `no-se`), `tiempoLimiteSeg`, `metronomo`, `estandar`, `pausas`, `descansoCategorias`, `reglamento`, `fechaFin` | Entrena los ejercicios **en ese orden y con ese estándar**; simula el formato en las semanas de realización. |
+| `objetivo.freestyle` | `categoria`, `estilos`, `dinamicos` (`[{id, estado}]`), `experienciaAcrobatica`, `rutinaYTrucos`, `duracionRutinaSeg` | Sueltas, suicidas y salidas con mortal **solo** con experiencia acrobática `algo`/`bastante` y `disponibilidad.zonaCaidaBlanda: true`. |
+| `objetivo.competenciaLastre` | `ejercicios`, `formato` (`1rm` / `reps-peso-fijo`), `pesoFijoKg`, `maximos` (`[{ejercicio, kg, reps}]`), `categoriaPeso` | Con lastre se programa **intensidad (kg)**, no volumen. |
+| `objetivo.skills` | `[{id, prioridad, nivel}]` (máx. 3) | Metas a lograr o perfeccionar, por prioridad. |
+| `objetivo.objetivoFisico` | `fuerza` / `masa` / `repeticiones` / `bienestar` | Solo si el principal es fuerza, resistencia o salud. |
+| `experiencia` | `tiempoEntrenando`, `nivel`, `nivelFuente`, `skillsActuales` (`[{id, nivel}]`), `historial`, `deporteAnterior`, `entrenaPiernaCore`, `incluirPierna` | `nivel`: `principiante` / `intermedio` / `intermedio-resistencia` / `avanzado`. `nivelFuente: "sesion-entrada"` = calculado con los tests (sección 11.4); `"autopercibido"` = lo eligió el atleta en la ficha antigua. |
+| `salud` | `molestias` (`[{zona, cual, lado, ejercicio, desde, persiste, causaPercibida}]`), `lesionesPrevias`, `condiciones`, `condicionOtra` | Adapta o reemplaza los ejercicios que molestan. Si una molestia `persiste` o lleva `"3m+"`, recomienda consultar a un profesional. Con `hipertension` evita apneas largas en isométricos; con `embarazo` adapta core e inversiones. |
+| `disponibilidad` | `dias` (`[{dia, lugar}]`), `diasPorSemana`, `minutosPorSesion`, `incluyeCalentamiento`, `horario`, `sesionesCortasCasa` (`{puede, porSemana}`), `lugares`, `equipamiento`, `equipamientoPorLugar`, `zonaCaidaBlanda`, `bandas` (`[{color, resistenciaKg}]`), `lastre` (`{kg, tipo}`) | Cada día del plan usa **solo el equipamiento del lugar de ese día**. Las bandas de la ficha sirven para armar `manual.bandas`. |
+| `recuperacion` | `suenoHoras`, `cargaExterna`, `estres` (1-5), `epocaPesada`, `frecuenciaFaltas` | Define cuánto volumen se puede recuperar. Con `frecuenciaFaltas: "seguido"`, sesiones que se puedan mover de día. |
+| `preferencias` | `disfruta`, `evita`, `formato` (`series` / `circuitos` / `igual`) | — |
+| `seguimiento` | `experienciaRIR` (`si` / `mas-o-menos` / `no`), `puedeEnviarVideos` | Si no conoce el RIR, explícalo en el manual y parte más conservador. |
+| `movilidad` | `hombros`, `compresion`, `munecas`: `si` / `a-medias` / `no` | Hombro → handstand y press; compresión → L-sit, manna y press; muñeca → planche y handstand. Con `no`, incluye trabajo de movilidad para esa skill. |
+| `tests` | lista de mediciones (sección 11.3) | El historial no se borra: cada sesión nueva se agrega. |
+
+**Ids de skills** (`objetivo.skills`, `skillsActuales`, `tests[].skills`): `handstand`, `muscle-up`,
+`front-lever`, `back-lever`, `planche`, `victorian`, `lsit` (L-sit, V-sit o manna), `human-flag`,
+`dragon-flag`, `hspu`, `press-handstand`, `dominada-una-mano`, `flexion-un-brazo`, `pistol`.
+Los niveles van de más fácil a más difícil (ej: `hspu`: `pike` → `pike-elevado` → `pared-parcial`
+→ `pared-completa` → `libre` → `90`), más `no-tengo` y `no-se`. El `resumen` exportado los trae en texto.
+
+### 11.3 Sesión de entrada: tests y máximos
+
+Se guarda en `ficha.tests` con `"etiqueta": "entrada"`:
+
+```json
+{
+  "fecha": "2026-10-23", "etiqueta": "entrada",
+  "dominadas": 12, "fondos": 0, "flexiones": 20, "pikePushUps": 10, "muscleUp": 3,
+  "hollowSeg": 40, "lsit": { "variante": "tuck", "seg": 15 }, "sentadillas": 35,
+  "quiebre": { "dominadas": 9, "flexiones": 16, "fondos": null, "pikePushUps": null, "muscleUp": 2, "sentadillas": null },
+  "alternativas": { "fondosBanco": 12 },
+  "competencia": [ { "ejercicio": "muscle-up", "reps": 3, "quiebre": 2 }, { "ejercicio": "dominadas", "reps": 12, "quiebre": 9 } ],
+  "skills": { "planche": { "nivel": "tuck", "seg": 6, "unidad": "s" }, "muscle-up": { "nivel": "kipping", "reps": 2 } },
+  "video": { "link": "https://…", "que": "serie-maxima" }
+}
+```
+
+- `quiebre`: rep donde se empezó a romper la técnica (`null` = no se rompió). Mucha diferencia con
+  las reps totales indica que falta **resistencia**; poca, que falta **técnica o fuerza**.
+- `muscleUp: 0` = no tiene muscle up. `lsit.variante`: `tuck`, `una-pierna`, `completo` o `ninguna`.
+- `alternativas` (solo si un básico dio 0): `australianas`, `dominadaNegativaSeg`, `colgadoSeg`,
+  `fondosBanco`, `fondoNegativoSeg`, `flexionesRodillas`.
+- `competencia`: los ejercicios de `competenciaReps`, en su orden y con su estándar. Si un ejercicio
+  también es test base, se mide una sola vez y su valor llena el campo base (ej: `dominadas`).
+- `skills`: `seg` para estáticos, `reps` para dinámicos y `seg` con `"unidad": "s de bajada"` en las negativas.
+
+Además, los máximos quedan en el almacén de tests de la app (el mismo de la sección 8) con la
+etiqueta `"entrada"`. Úsalos en el metrónomo con `"etiquetaRef": "entrada"`:
+
+| `testRef` | Test | Unidad |
+|---|---|---|
+| `dominadas-max` | Dominadas | reps |
+| `fondos-max` | Fondos en paralelas | reps |
+| `flexiones-max` | Flexiones | reps |
+| `pike-max` | Flexiones de pica | reps |
+| `mu-max` | Muscle up | reps |
+| `hollow-max` | Hollow body hold | s |
+| `lsit-max` | L-sit (en su variante) | s |
+| `sentadillas-max` | Sentadillas | reps |
+
+Solo se guardan los valores mayores que 0. Si el atleta no ha hecho la sesión, el ejercicio con
+metrónomo muestra sus `repeticiones` tal cual.
+
+### 11.4 Nivel calculado
+
+La app lo calcula al guardar la sesión de entrada (libro *Calistenia y Street Workout*):
+
+- **Principiante:** no llega a 10 dominadas, 15 fondos y 30 flexiones.
+- **Intermedio:** llega a 10 dominadas, 15 fondos y 30 flexiones.
+- **Intermedio en resistencia:** además, 15 dominadas, 25 fondos y 40 flexiones.
+- **Avanzado:** lo define el nivel de skills (planche o front lever straddle/full, victorian desde
+  una pierna, human flag full, HSPU libre o a 90°, handstand a una mano, press con piernas juntas,
+  dominada a una mano o flexión a un brazo completas), no las reps.
+
+Las **20 flexiones de pica** no cambian el nivel: si no llega, la app avisa y el plan debería reforzar
+la fuerza de hombro (base del handstand, el HSPU y la planche). Si es principiante y eligió skills
+avanzadas, primero se consolidan los básicos y las progresiones de skill entran en dosis pequeñas.

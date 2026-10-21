@@ -2564,7 +2564,10 @@
       });
     });
     if(bandaSinCatalogo) warnings.push(`${bandaSinCatalogo} ${bandaSinCatalogo===1?'ejercicio pide':'ejercicios piden'} registrar la banda, pero el plan no trae "manual.bandas": solo se podrá marcar "Libre".`);
+    // Máximos de la sesión de entrada de la ficha: existen fuera del plan (etiqueta "entrada").
+    const IDS_ENTRADA = ['dominadas-max','fondos-max','flexiones-max','pike-max','mu-max','hollow-max','lsit-max','sentadillas-max'];
     refs.forEach(({ref, etiqueta, path})=>{
+      if(IDS_ENTRADA.includes(ref) && (etiqueta==null || etiqueta==='entrada') && !testsEtiqueta.has(ref+'|'+etiqueta)) return;
       if(!tests.has(ref)) warnings.push(`${path} › metronomo: "testRef" ${JSON.stringify(ref)} no corresponde a ningún "test.id" del plan.`);
       else if(etiqueta!=null && !testsEtiqueta.has(ref+'|'+etiqueta)) warnings.push(`${path} › metronomo: no hay un test ${JSON.stringify(ref)} con etiqueta ${JSON.stringify(etiqueta)} en el plan.`);
     });
@@ -2878,9 +2881,12 @@ REGLAS:
     if(!f) return PROMPT_IA;
     const lt = testsFichaTexto(f);
     const tests = lt.length ? 'MIS TESTS:\n' + lt.join('\n') + '\n' : '';
+    const entrada = f.estado.sesionEntrada
+      ? 'Mis máximos de la sesión de entrada ya están guardados en la app: para las reps objetivo con metrónomo usa "testRef" (dominadas-max, fondos-max, flexiones-max, pike-max, mu-max, hollow-max, lsit-max o sentadillas-max) con "etiquetaRef": "entrada".\n'
+      : 'Aún no hago la sesión de entrada: parte el plan con una semana de test.\n';
     const datos = `MIS DATOS (${f.datos.nombre}):
 ${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}
-${tests}
+${tests}${entrada}
 Si falta algo importante para armar el plan (por ejemplo cuántas semanas quiero o la fecha de inicio), pregúntamelo primero en un solo mensaje.
 
 Cuando tengas todo, responde SOLO con el JSON`;
@@ -3631,12 +3637,13 @@ Cuando tengas todo, responde SOLO con el JSON`;
     el('fichaWizard').classList.add('show');
     document.body.classList.add('wz-open');
   }
-  function closeFichaWizard(saludo){
+  function closeFichaWizard(saludo, sinSiguiente){
     const eraCrear = !!(wz && wz.modo==='crear');
     el('fichaWizard').classList.remove('show');
     document.body.classList.remove('wz-open');
     wz = null;
     if(tabActual==='ajustes') fillSettings();
+    if(sinSiguiente) return;
     if(eraCrear && !getOnboarding().modoElegido) setTimeout(()=>openModoChooser(saludo), 200);
     else if(saludo) alert(saludo);
   }
@@ -3646,7 +3653,26 @@ Cuando tengas todo, responde SOLO con el JSON`;
     localStorage.removeItem(LS_FICHA_BORRADOR);
     setOnboarding({fichaMostrada: true, fichaCompletada: ficha.actualizada});
     const nombre = ficha.datos.nombre.split(' ')[0];
+    if(wz.modo==='crear' && !ficha.estado.sesionEntrada){ ofrecerEntrada(nombre); return; }
     closeFichaWizard(wz.modo==='crear' ? `¡Listo, ${nombre}! Tu ficha quedó guardada. Puedes verla y editarla en Ajustes → Mi ficha.` : null);
+  }
+  // Último paso del registro: hacer ahora la sesión de entrada o dejarla para el parque.
+  function ofrecerEntrada(nombre){
+    wz.oferta = nombre;
+    el('fichaWizard').innerHTML = `
+      <div class="mc-hello">¡Listo, ${escapeHtml(nombre)}! Tu ficha quedó guardada.</div>
+      <h2 class="wz-title" id="wzTitle" style="margin-top:6px;">¿Haces ahora la sesión de entrada?</h2>
+      <p class="wz-sub">Es el último paso: medir tus máximos, tu movilidad y tus skills (unos 40 minutos). Con esos números tu plan parte de tu nivel real; sin ellos, parte con una semana de test.</p>
+      <div class="pv-box info"><h3>Para hacerla necesitas</h3><ul>
+        <li>Estar en el parque (o donde tengas barra y paralelas).</li>
+        <li>Llegar descansado y calentar antes.</li>
+        <li>Tu celular para cronometrar y anotar.</li></ul></div>
+      <p class="wz-help">Si no es buen momento, la encuentras en la tarjeta 🏁 del Inicio y en Ajustes → Mi ficha. Puedes dejarla a medias y seguir después.</p>
+      <div class="wz-foot">
+        <button type="button" class="wz-btn ghost" id="wzOfLuego">Más tarde</button>
+        <button type="button" class="wz-btn primary" id="wzOfAhora">Empezar ahora</button>
+      </div>`;
+    el('fichaWizard').scrollTop = 0;
   }
   const alternar = (lista, v) => lista.includes(v) ? lista.filter(x=>x!==v) : lista.concat(v);
   function elegirChip(k, v, multi, opcional){
@@ -3692,6 +3718,12 @@ Cuando tengas todo, responde SOLO con el JSON`;
   });
   el('fichaWizard').addEventListener('click', e=>{
     if(!wz) return;
+    if(e.target.closest('#wzOfAhora')){ closeFichaWizard(null, true); abrirEntrada(); return; }
+    if(e.target.closest('#wzOfLuego')){
+      closeFichaWizard(`¡Listo, ${wz.oferta}! Tu ficha quedó guardada. Haz la sesión de entrada cuando vayas al parque: la encuentras en la tarjeta 🏁 del Inicio.`);
+      return;
+    }
+    if(wz.oferta) return;
     const chip = e.target.closest('.chip-opt');
     if(chip){
       const grupo = chip.closest('.chip-opts');
@@ -3991,7 +4023,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     arr(f.experiencia.skillsActuales).forEach(s=>{ niveles[s.id] = s.nivel; });
     Object.entries(t.skills || {}).forEach(([id, s])=>{ niveles[id] = s.nivel; });
     const avanzadoPor = Object.entries(niveles).filter(([id, nv])=>(NIVEL_AVANZADO[id] || []).includes(nv)).map(([id, nv])=>`${catSkill(id).t} ${nivelSkillTxt(id, nv).toLowerCase()}`);
-    const crit = [['10 dominadas', n('dominadas')>=10], ['15 fondos', n('fondos')>=15], ['30 flexiones', n('flexiones')>=30], ['20 flexiones de pica', n('pikePushUps')>=20]];
+    const crit = [['10 dominadas', n('dominadas')>=10], ['15 fondos', n('fondos')>=15], ['30 flexiones', n('flexiones')>=30]];
     const inter = crit.every(c=>c[1]);
     const resist = inter && n('dominadas')>=15 && n('fondos')>=25 && n('flexiones')>=40;
     return {nivel: avanzadoPor.length ? 'avanzado' : resist ? 'intermedio-resistencia' : inter ? 'intermedio' : 'principiante', crit, avanzadoPor};
@@ -4006,6 +4038,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       const hs = (t.skills || {}).handstand, hsOk = hs && ['libre-10-30','libre-30','una-mano'].includes(hs.nivel), lsOk = t.lsit && t.lsit.variante==='completo';
       if(!hsOk || !lsOk) a.push('Press a handstand: pide handstand libre de 10 s y L-sit completo.' + base);
     }
+    if(nv.nivel!=='principiante' && n('pikePushUps')<20) a.push(`Flexiones de pica: llevas ${n('pikePushUps')} de 20. No cambia tu nivel, pero es la base de fuerza de hombro para el handstand, el HSPU y la planche; tu plan la reforzará.`);
     if(nv.nivel==='principiante' && metas.some(id=>SK_AVANZADAS.includes(id))) a.push('Primero se consolidan los básicos; las progresiones de skill entran en paralelo, en dosis pequeñas.');
     return a;
   }
@@ -4218,6 +4251,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(tabActual==='ajustes') fillSettings();
     if(tabActual==='dashboard' && routine && flatDays.length) renderDashboard();
     applyTabVisibility();
+    if(!getOnboarding().modoElegido) setTimeout(()=>openModoChooser(), 200);
   }
   function guardarEntrada(){
     const f = getFicha(), t = construirTest(f, se.draft), nv = nivelCalculado(t, f), ahora = new Date().toISOString();
