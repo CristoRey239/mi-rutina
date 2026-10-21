@@ -928,7 +928,7 @@
         <button class="file-btn" id="btnApplySettings">Revisar plan pegado</button>
       </details>
       <div id="backupBox" style="margin-top:10px;"></div>
-      <p class="set-tip">También puedes abrir el archivo del plan desde cualquier app con <b>Compartir → Mi Rutina</b>. Siempre verás una vista previa antes de que se cargue.</p>
+      <p class="set-tip" id="tipCompartir">También puedes abrir el archivo del plan desde cualquier app con <b>Compartir → Mi Rutina</b>. Siempre verás una vista previa antes de que se cargue.</p>
     </section>
 
     <section class="set-sec">
@@ -984,6 +984,10 @@
 
     <section class="set-sec">
       <div class="set-head"><span class="ico">❓</span><div><div class="t">Ayuda</div><div class="s">Cómo usar la app y cómo crear tu plan.</div></div></div>
+      <div class="pv-box info" id="tipWebApp" style="display:none;"><h3>📱 Úsala como app en tu iPhone</h3>
+        Abre esta página en <b>Safari</b>, toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b> y entra siempre desde ese ícono.
+        Tus datos quedan guardados solo en este navegador: exporta un <b>respaldo</b> de vez en cuando (Ajustes → Respaldo).
+        El aviso de fin de descanso suena solo con la app abierta y la pantalla encendida.</div>
       <details>
         <summary>¿Cómo funciona la app?</summary>
         <ol class="how">
@@ -2339,6 +2343,8 @@
   // segundo plano o con la pantalla apagada (ahí el setInterval queda pausado).
   const REST_NOTIF_ID = 1001;
   const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  // Versión web (iPhone y navegadores): sin "Abrir con" y con la guía para instalarla en la pantalla de inicio.
+  if(!isNative){ el('tipCompartir').style.display = 'none'; el('tipWebApp').style.display = ''; }
   const LocalNotif = isNative ? window.Capacitor.Plugins.LocalNotifications : null;
   let notifReady = null;
   function setupNotifications(){
@@ -4601,7 +4607,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   const PASO_DIA = {prep: ()=>{ showTab('dashboard'); }, target: ()=>document.querySelector('#dashboardView .day-nav'),
     titulo: 'Elige el día', texto: ()=>'Con ‹ › pasas entre tus entrenamientos y todo el Inicio cambia: imagen, objetivos y ejercicios. «Volver a hoy» te trae de regreso.' + (soloVer ? '' : ' Lo que registres va al día que elijas aquí.')};
   const PASO_PLAN_NUEVO = {prep: ()=>{}, target: ()=>el('btnSettings'),
-    titulo: 'Cargar un plan nuevo', texto: 'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan». También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina. Siempre verás una vista previa antes de cargarlo.'};
+    titulo: 'Cargar un plan nuevo', texto: ()=>'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan».' + (isNative ? ' También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina.' : '') + ' Siempre verás una vista previa antes de cargarlo.'};
   const TOURS = {
     simple: [
       PASO_DIA,
