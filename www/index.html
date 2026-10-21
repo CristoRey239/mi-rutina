@@ -564,6 +564,30 @@
   .ft-vals b{ color:var(--text); }
   .ft-vals .ft-skill{ grid-column:1 / -1; }
   .skill-block .sk-seg{ margin-top:8px; }
+  .wz-why{ font-size:12px; color:var(--text-faint); font-style:italic; line-height:1.45; margin:-3px 0 8px; }
+  .wizard input[type=date]{ color-scheme:dark; }
+  .chip-opts.sm .chip-opt{ min-height:38px; padding:6px 12px; font-size:13px; }
+  .dia-row{ display:flex; align-items:center; gap:8px 10px; margin-top:10px; flex-wrap:wrap; }
+  .dia-row > span{ width:84px; font-size:13.5px; font-weight:700; color:var(--text); }
+  .sk-sel{ background:var(--surface); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:12px; }
+  .sk-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .sk-head b{ flex:1; font-size:15px; }
+  .sk-num{ width:26px; height:26px; border-radius:50%; background:var(--grad); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sk-mv{ display:flex; gap:6px; }
+  .sk-mv button{ width:40px; height:40px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-size:17px; cursor:pointer; }
+  .sk-mv button:disabled{ opacity:.3; cursor:default; }
+  .sk-sel .wz-help{ margin:8px 0 0; }
+  .sk-sel .sk-head + .sk-head{ margin-top:4px; }
+  .sk-sel .wz-field{ margin:10px 0 0; }
+  .sk-sel .pv-box{ margin:12px 0 0; }
+  .wz-index{ display:flex; flex-direction:column; gap:10px; }
+  .wz-index-btn{ display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; min-height:58px; padding:14px 16px; border-radius:16px;
+    background:var(--surface); border:1px solid rgba(255,255,255,.06); color:var(--text); font-family:inherit; font-size:15px; font-weight:700; text-align:left; cursor:pointer; }
+  .wz-index-btn .ok{ color:var(--text-faint); font-size:16px; }
+  .wz-index-btn .pend{ color:var(--accent-soft); font-size:12.5px; flex-shrink:0; }
+  .band-row{ align-items:flex-start; flex-wrap:nowrap; }
+  .band-row .wz-field{ flex:1 1 0; }
+  .band-del{ width:44px; height:50px; margin-top:27px; flex-shrink:0; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted); font-size:15px; cursor:pointer; }
   /* Dentro de las hojas, los campos con sufijo no llevan el recuadro propio de .sheet input */
   .sheet .wz-input input[type=text]{ background:none; border:none; border-radius:0; padding:0; width:auto; min-height:50px; font-size:16px; }
   .skill-block .sk-seg[hidden]{ display:none; }
@@ -2844,9 +2868,7 @@ REGLAS:
   function promptIA(){
     const f = getFicha();
     if(!f) return PROMPT_IA;
-    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {};
-    const lista = (k, vals) => arr(vals).map(v=>etiquetaOpc(k, v)).join(', ');
-    const t = arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).pop();
+    const t =arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).pop();
     let tests = '';
     if(t){
       tests = `- Últimos tests (${t.fecha}): dominadas ${t.dominadas ?? '—'}, flexiones ${t.flexiones ?? '—'}, fondos ${t.fondos ?? '—'}`;
@@ -2854,13 +2876,8 @@ REGLAS:
       tests += sk.length ? '; ' + sk.join('; ') : '; sin skills (planche, front lever y handstand aún no los tengo)';
       tests += '\n';
     }
-    const datos = `MIS DATOS:
-- ${d.nombre}, ${d.edad} años, ${String(d.pesoKg).replace('.', ',')} kg, ${d.estaturaCm} cm
-- Experiencia: ${etiquetaOpc('tiempo', x.tiempoEntrenando)} entrenando calistenia, nivel ${etiquetaOpc('nivel', x.nivel).toLowerCase()}
-- Objetivos: ${lista('objetivos', x.objetivos)}
-- Disponibilidad: ${di.diasPorSemana} días por semana, ${di.minutosPorSesion} min por sesión, entreno en: ${lista('lugar', di.lugares)}
-- Equipamiento: ${lista('equipamiento', di.equipamiento) || 'ninguno'}
-- Lesiones o molestias: ${(f.salud && f.salud.lesiones) || 'ninguna'}
+    const datos = `MIS DATOS (${f.datos.nombre}):
+${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}
 ${tests}
 Si falta algo importante para armar el plan (por ejemplo cuántas semanas quiero o la fecha de inicio), pregúntamelo primero en un solo mensaje.
 
@@ -2876,7 +2893,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
   function openPlanIA(){
     openInfoSheet('✨ Crea tu plan con IA', `
       <p class="sub" style="margin-top:4px;">Una IA como ChatGPT, Claude o Gemini puede armar tu plan en el formato de la app. Solo necesitas copiar y pegar:</p>
-      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">✓ Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): nivel, objetivos, disponibilidad, equipamiento, lesiones y tests.</div>` : ''}
+      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">✓ Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): objetivo, skills, días, equipamiento, salud y tests.</div>` : ''}
       <ol class="how">
         <li>Toca <b>Copiar instrucciones</b>.</li>
         <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (nivel, objetivos, días, equipamiento…).</li>
@@ -2901,14 +2918,47 @@ Cuando tengas todo, responde SOLO con el JSON`;
   // Se guarda solo en este celular (clave nueva, no toca plan ni progreso). Estructura versionada para
   // poder enviarla más adelante a una Google Sheet; por ahora NO se envía.
   const LS_FICHA = 'calistenia_ficha', LS_ONBOARDING = 'calistenia_onboarding';
-  const FICHA_VERSION = 1;
+  const FICHA_VERSION = 2;
   const CONSENT_TXT = 'Acepto que mis datos de la ficha y de mis entrenamientos se usen para analizar mi progreso y ajustar mi plan.';
   const OPC = {
     tiempo: [['<6m','Menos de 6 meses'],['6-12m','6 a 12 meses'],['1-2a','1 a 2 años'],['2-4a','2 a 4 años'],['4+a','Más de 4 años']],
     nivel: [['principiante','Principiante'],['intermedio','Intermedio'],['avanzado','Avanzado']],
     objetivos: [['fuerza','Fuerza'],['hipertrofia','Hipertrofia'],['muscle-up','Muscle-up'],['front-lever','Front lever'],['handstand','Handstand'],['planche','Planche'],['resistencia','Resistencia'],['salud','Salud general']],
     lugar: [['parque','Parque'],['casa','Casa'],['gimnasio','Gimnasio']],
-    equipamiento: [['barra','Barra'],['paralelas','Paralelas'],['anillas','Anillas'],['bandas','Bandas elásticas'],['lastre','Lastre']]
+    sexo: [['mujer','Mujer'],['hombre','Hombre'],['no-dice','Prefiero no decir']],
+    tipos: [['competencia-reps','Competir en repeticiones'],['competencia-freestyle','Competir en freestyle o power freestyle'],['competencia-lastre','Competir con lastre / streetlifting'],
+      ['skills','Aprender skills o trucos'],['fuerza','Ganar fuerza o masa muscular'],['resistencia','Mejorar mi resistencia'],['salud','Salud y condición general']],
+    equipo: [['barra-alta','Barra alta'],['barra-baja','Barra baja (altura de cadera)'],['paralelas','Paralelas'],['paralelas-piso','Paralelas de piso'],['anillas','Anillas'],
+      ['barra-puerta','Barra de puerta'],['barra-vertical','Barra vertical o espaldera'],['bandas','Bandas elásticas'],['lastre','Lastre'],['mancuernas','Mancuernas'],['ninguno','Ninguno']],
+    molestia: [['no','No'],['si','Sí']],
+    zonas: [['muneca','Muñeca'],['codo','Codo'],['hombro','Hombro'],['espalda-baja','Espalda baja'],['rodilla','Rodilla'],['otra','Otra']],
+    sueno: [['<6','Menos de 6 h'],['6-7','6 a 7 h'],['7-8','7 a 8 h'],['8+','Más de 8 h']],
+    sino: [['si','Sí'],['no','No']],
+    sinoNs: [['si','Sí'],['no','No'],['no-se','No sé']],
+    repsEj: [['dominadas','Dominadas'],['fondos','Fondos'],['muscle-up','Muscle up'],['flexiones','Flexiones'],['sentadillas','Sentadillas'],['otro','Otro']],
+    repsFormato: [['fallo','Al fallo'],['tiempo','Tiempo límite'],['metronomo','Con metrónomo'],['no-se','No sé']],
+    estandar: [['estricto','Estricto'],['semi-estricto','Semi-estricto'],['kipping','Kipping permitido'],['no-se','No sé']],
+    descanso: [['<5','Menos de 5 min'],['5-15','5 a 15 min'],['15+','Más de 15 min'],['no-se','No sé']],
+    fsCategoria: [['freestyle','Freestyle (dinámicos)'],['power','Power freestyle (estáticos y fuerza)'],['ambas','Ambas'],['no-se','No sé']],
+    fsEstilos: [['estaticos','Estáticos o tensión'],['dinamicos-barra','Dinámicos de barra'],['flow-paralelas','Flow en paralelas'],['power','Power (fuerza explosiva)'],['combos','Combos enlazados'],['no-se','No sé']],
+    dinEstado: [['no-tengo','No lo tengo'],['en-proceso','En proceso'],['lo-tengo','Lo tengo']],
+    acro: [['ninguna','Ninguna'],['algo','Algo'],['bastante','Bastante']],
+    lastreEj: [['dominada-lastrada','Dominada lastrada'],['fondo-lastrado','Fondo lastrado'],['muscle-up-lastrado','Muscle up lastrado'],['sentadilla-lastrada','Sentadilla lastrada'],['otro','Otro']],
+    lastreFormato: [['1rm','Máximo peso a 1 rep'],['reps-peso-fijo','Repeticiones con peso fijo'],['no-se','No sé']],
+    lastreTipo: [['fijo','Fijo'],['ajustable','Ajustable']],
+    fisico: [['fuerza','Más fuerza'],['masa','Más masa muscular'],['repeticiones','Más repeticiones'],['bienestar','Sentirme bien y moverme mejor']],
+    rir: [['si','Sí'],['mas-o-menos','Más o menos'],['no','No']],
+    piernaCore: [['pierna','Pierna'],['core','Core'],['ambos','Ambos'],['ninguno','Ninguno']],
+    incluirPierna: [['si','Sí'],['no','No'],['aparte','Ya la entreno aparte']],
+    lado: [['izquierdo','Izquierdo'],['derecho','Derecho'],['ambos','Ambos']],
+    desde: [['<2s','Menos de 2 semanas'],['2s-3m','2 semanas a 3 meses'],['3m+','Más de 3 meses']],
+    condiciones: [['hipertension','Hipertensión'],['asma','Asma'],['diabetes','Diabetes'],['cardiacos','Problemas cardíacos'],['espalda','Problemas de espalda (hernia, escoliosis…)'],
+      ['artrosis','Artrosis o artritis'],['osteoporosis','Osteoporosis'],['embarazo','Embarazo o posparto reciente'],['otra','Otra'],['ninguna','Ninguna']],
+    horario: [['manana','Mañana'],['tarde','Tarde'],['noche','Noche'],['varia','Varía']],
+    actividad: [['oficina','Trabajo de oficina'],['fisico','Trabajo físico'],['estudio','Estudio'],['turnos','Turnos'],['deporte','Otro deporte'],['ninguna','Ninguna de esas']],
+    estres: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5']],
+    faltas: [['casi-nunca','Casi nunca'],['a-veces','A veces'],['seguido','Seguido']],
+    formato: [['series','Series tradicionales'],['circuitos','Circuitos o EMOM'],['igual','Me da igual']]
   };
   const TESTS_CAMPOS = [['dominadas','Dominadas','reps'],['flexiones','Flexiones','reps'],['fondos','Fondos','reps']];
   // Skills por nivel: la mejor progresión que se logra y cuántos segundos se sostiene. Si no se tiene, se omite.
@@ -2957,132 +3007,603 @@ Cuando tengas todo, responde SOLO con el JSON`;
   const etiquetaOpc = (k, v) => ((OPC[k] || []).find(o=>o[0]===v) || [v, v])[1];
 
   function leerJSON(k, def){ try{ const v = JSON.parse(localStorage.getItem(k) || 'null'); return v==null ? def : v; }catch(e){ return def; } }
-  function getFicha(){ const f = leerJSON(LS_FICHA, null); return isObj(f) ? f : null; }
+  // Siempre devuelve una ficha v2. Una v1 (o un respaldo antiguo importado) se migra al leerla:
+  // primero se copia tal cual en LS_FICHA_V1 y luego se guarda la versión migrada.
+  function getFicha(){
+    const f = leerJSON(LS_FICHA, null);
+    if(!isObj(f)) return null;
+    if((+f.version || 1) >= 2) return rellenar(fichaVacia(), f);
+    localStorage.setItem(LS_FICHA_V1, JSON.stringify(f));
+    const v2 = migrarFichaV1(f);
+    localStorage.setItem(LS_FICHA, JSON.stringify(v2));
+    return v2;
+  }
   function getOnboarding(){ const o = leerJSON(LS_ONBOARDING, {}); return isObj(o) ? o : {}; }
   function setOnboarding(cambios){ localStorage.setItem(LS_ONBOARDING, JSON.stringify(Object.assign(getOnboarding(), cambios))); }
   const numero = v => parseFloat(String(v).trim().replace(',', '.'));
   const esEntero = (v, min, max) => /^\d+$/.test(String(v==null?'':v).trim()) && +v>=min && +v<=max;
   const esDecimal = (v, min, max) => /^\d+([.,]\d+)?$/.test(String(v==null?'':v).trim()) && numero(v)>=min && numero(v)<=max;
 
-  // Borrador plano que edita el formulario.
-  function fichaToDraft(f){
-    if(!f) return {nombre:'', edad:'', peso:'', estatura:'', tiempo:'', nivel:'', objetivos:[], dias:'', minutos:'', lugar:[], equipamiento:[], lesiones:'',
-      dominadas:'', flexiones:'', fondos:'', skills:{}, consentimiento:false};
-    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {};
-    return {nombre: d.nombre || '', edad: d.edad ?? '', peso: d.pesoKg!=null ? String(d.pesoKg).replace('.', ',') : '', estatura: d.estaturaCm ?? '',
-      tiempo: x.tiempoEntrenando || '', nivel: x.nivel || '', objetivos: arr(x.objetivos).slice(),
-      dias: di.diasPorSemana ?? '', minutos: di.minutosPorSesion ?? '', lugar: arr(di.lugares).slice(), equipamiento: arr(di.equipamiento).slice(),
-      lesiones: (f.salud && f.salud.lesiones) || '', dominadas:'', flexiones:'', fondos:'', skills:{},
-      consentimiento: !!(f.consentimiento && f.consentimiento.aceptado)};
+  // ---- Ficha v2 (FICHA_ATLETA.md): catálogos ----
+  const LS_FICHA_V1 = 'calistenia_ficha_v1'; // copia intacta de la ficha v1 antes de migrarla
+  const LUGARES = ['parque','casa','gimnasio'];
+  const EN_LUGAR = {parque: 'en el parque', casa: 'en casa', gimnasio: 'en el gimnasio'};
+  const DIAS_SEM = [['lunes','Lun','Lunes'],['martes','Mar','Martes'],['miercoles','Mié','Miércoles'],['jueves','Jue','Jueves'],['viernes','Vie','Viernes'],['sabado','Sáb','Sábado'],['domingo','Dom','Domingo']];
+  const CAT_SKILLS = [
+    {id:'handstand', t:'Handstand', niveles:[['puntal','Puntal (headstand)'],['pared','Contra la pared'],['salidas','Salidas o intentos libres'],['libre-10','Libre menos de 10 s'],['libre-10-30','Libre 10-30 s'],['libre-30','Libre más de 30 s'],['una-mano','A una mano']]},
+    {id:'muscle-up', t:'Muscle up', niveles:[['negativo','Negativo'],['salto','Con salto'],['banda','Con banda'],['kipping','Con kipping'],['estricto-1-2','Estricto 1-2 reps'],['estricto-3-5','Estricto 3-5 reps'],['estricto-6','Estricto 6 o más']]},
+    {id:'front-lever', t:'Front lever', niveles:[['skin-the-cat','Skin the cat'],['mastil','Mástil (colgado invertido)'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {id:'back-lever', t:'Back lever', niveles:[['skin-the-cat','Skin the cat'],['mastil','Mástil'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {id:'planche', t:'Planche', niveles:[['lean','Lean'],['rana','Rana (frogstand)'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['straddle','Straddle'],['full','Full']]},
+    {id:'victorian', t:'Victorian', niveles:[['antebrazos','Apoyo de antebrazos'],['45','A 45°'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {id:'lsit', t:'L-sit, V-sit o Manna', niveles:[['tuck','Tuck'],['una-pierna','Una pierna'],['lsit','L-sit'],['vsit','V-sit'],['manna','Manna']]},
+    {id:'human-flag', t:'Human flag', niveles:[['vertical','Vertical'],['negativas','Negativas'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {id:'dragon-flag', t:'Dragon flag', niveles:[['rodillas','Con rodillas flexionadas'],['negativas','Negativas'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
+    {id:'hspu', t:'HSPU', niveles:[['pike','Pike'],['pike-elevado','Pike con pies elevados'],['pared-parcial','Contra la pared parcial'],['pared-completa','Contra la pared completa'],['libre','Libre'],['90','A 90°']]},
+    {id:'press-handstand', t:'Press a handstand', niveles:[['pared','Contra la pared'],['libre-abiertas','Libre con piernas abiertas'],['libre-juntas','Libre con piernas juntas']]},
+    {id:'dominada-una-mano', t:'Dominada a una mano', niveles:[['arquera','Arquera'],['asistida','Asistida'],['negativa','Negativa'],['completa','Completa']]},
+    {id:'flexion-un-brazo', t:'Flexión a un brazo', niveles:[['arquera','Arquera'],['inclinada','Inclinada'],['negativa','Negativa'],['completa','Completa']]},
+    {id:'pistol', t:'Pistol squat', niveles:[['bulgara','Búlgara'],['cossack','Cossack'],['asistida','Pistol asistida'],['negativa','Negativa'],['completa','Completa']]}
+  ];
+  const PRERREQ = {
+    'front-lever': 'skin the cat controlado y mástil', 'back-lever': 'skin the cat controlado y mástil',
+    'muscle-up': '10 dominadas y 15 fondos (para el estricto)', planche: '15 flexiones de pica', hspu: '15 flexiones de pica',
+    'press-handstand': 'handstand libre de 10 s y L-sit completo', 'human-flag': '10 dominadas y barra vertical disponible'
+  };
+  const catSkill = id => CAT_SKILLS.find(s=>s.id===id);
+  const nivelSkillTxt = (id, v) => v==='no-tengo' ? 'No lo tengo' : v==='no-se' ? 'No sé' : ((catSkill(id) || {niveles:[]}).niveles.find(n=>n[0]===v) || [v, v])[1];
+  const diaTxt = d => (DIAS_SEM.find(x=>x[0]===d) || [d, d, d])[2];
+
+  // ---- Estructura v2 y migración desde la v1 (no se pierde nada: la v1 queda copiada en LS_FICHA_V1) ----
+  function fichaVacia(){
+    return {version: 2, creada: null, actualizada: null,
+      estado: {inicio: null, completa: null, tarjetas: {}, sesionEntrada: null},
+      datos: {nombre: '', edad: null, pesoKg: null, estaturaCm: null, sexo: null},
+      objetivo: {tipos: [], principal: null, fechaLimite: null, competenciaReps: null, competenciaLastre: null, freestyle: null, skills: [], skillsOtras: null, objetivoFisico: null},
+      experiencia: {tiempoEntrenando: null, nivel: null, skillsActuales: [], historial: null, deporteAnterior: null, entrenaPiernaCore: null, incluirPierna: null},
+      salud: {molestias: null, lesionesPrevias: null, condiciones: null, condicionOtra: null},
+      disponibilidad: {dias: null, diasPorSemana: null, minutosPorSesion: null, incluyeCalentamiento: null, horario: null, lugares: [], equipamiento: [],
+        equipamientoPorLugar: {parque: null, casa: null, gimnasio: null}, bandas: null, lastre: null, zonaCaidaBlanda: null, sesionesCortasCasa: null},
+      recuperacion: {suenoHoras: null, cargaExterna: null, estres: null, epocaPesada: null, frecuenciaFaltas: null},
+      preferencias: {disfruta: null, evita: null, formato: null},
+      seguimiento: {experienciaRIR: null, puedeEnviarVideos: null},
+      movilidad: null, tests: [], consentimiento: null};
   }
-  function draftToFicha(dr, previa){
-    const ahora = new Date().toISOString();
-    const tests = previa ? arr(previa.tests).slice()
-      : [{fecha: isoDate(new Date()), dominadas: +dr.dominadas, flexiones: +dr.flexiones, fondos: +dr.fondos, skills: skillsParaGuardar(dr.skills)}];
-    return {
-      version: FICHA_VERSION,
-      creada: (previa && previa.creada) || ahora,
-      actualizada: ahora,
-      datos: {nombre: dr.nombre.trim(), edad: +dr.edad, pesoKg: numero(dr.peso), estaturaCm: +dr.estatura},
-      experiencia: {tiempoEntrenando: dr.tiempo, nivel: dr.nivel, objetivos: dr.objetivos.slice()},
-      disponibilidad: {diasPorSemana: +dr.dias, minutosPorSesion: +dr.minutos, lugares: dr.lugar.slice(), equipamiento: dr.equipamiento.slice()},
-      salud: {lesiones: dr.lesiones.trim()},
-      tests,
-      consentimiento: {aceptado: true, fecha: (previa && previa.consentimiento && previa.consentimiento.fecha) || ahora, texto: CONSENT_TXT}
-    };
+  // Agrega con su valor por defecto lo que falte, sin tocar lo que ya existe (ni campos desconocidos).
+  function rellenar(base, f){
+    Object.keys(base).forEach(k=>{
+      if(f[k]===undefined) f[k] = base[k];
+      else if(isObj(base[k]) && isObj(f[k])) rellenar(base[k], f[k]);
+    });
+    return f;
+  }
+  const V1_SKILL_OBJ = {planche: 'planche', frontLever: 'front-lever', handstand: 'handstand'};
+  function nivelV1aV2(k, v){
+    if(!v || !v.nivel) return 'no-tengo';
+    if(k==='handstand' && v.nivel==='oahs') return 'una-mano';
+    if(k==='handstand' && v.nivel==='libre') return v.seg>30 ? 'libre-30' : v.seg>=10 ? 'libre-10-30' : 'libre-10';
+    return v.nivel; // pared, lean, tuck, adv-tuck, una-pierna, straddle y full tienen el mismo id en la v2
+  }
+  function migrarFichaV1(v1){
+    const f = JSON.parse(JSON.stringify(v1));
+    const x = isObj(f.experiencia) ? f.experiencia : {}, di = isObj(f.disponibilidad) ? f.disponibilidad : {}, sa = isObj(f.salud) ? f.salud : {};
+    const objs = arr(x.objetivos), tipos = [];
+    const add = t => { if(!tipos.includes(t)) tipos.push(t); };
+    objs.forEach(o=>{
+      if(o==='fuerza' || o==='hipertrofia') add('fuerza');
+      else if(o==='resistencia' || o==='salud') add(o);
+      else if(['muscle-up','front-lever','handstand','planche'].includes(o)) add('skills');
+    });
+    const ult = arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).pop();
+    const skills = objs.filter(o=>catSkill(o)).slice(0, 3).map((o, i)=>{
+      const k = Object.keys(V1_SKILL_OBJ).find(c=>V1_SKILL_OBJ[c]===o);
+      return {id: o, prioridad: i+1, nivel: (!k || !ult) ? 'no-se' : nivelV1aV2(k, ult.skills && ult.skills[k])};
+    });
+    const skillsActuales = ult ? Object.keys(V1_SKILL_OBJ).filter(k=>ult.skills && ult.skills[k] && ult.skills[k].nivel)
+      .map(k=>({id: V1_SKILL_OBJ[k], nivel: nivelV1aV2(k, ult.skills[k])})) : [];
+    const equipo = arr(di.equipamiento).map(e=>e==='barra' ? 'barra-alta' : e);
+    const porLugar = {parque: null, casa: null, gimnasio: null};
+    arr(di.lugares).forEach(l=>{ if(l in porLugar) porLugar[l] = equipo.length ? equipo.slice() : ['ninguno']; });
+    f.version = 2;
+    f.migradaDeV1 = new Date().toISOString();
+    f.estado = {inicio: f.creada || null, tarjetas: {}, sesionEntrada: null};
+    f.objetivo = {tipos, principal: tipos.length===1 ? tipos[0] : null, fechaLimite: null, competenciaReps: null, competenciaLastre: null, freestyle: null,
+      skills, objetivoFisico: objs.includes('hipertrofia') && !objs.includes('fuerza') ? 'masa' : null};
+    f.experiencia = Object.assign({}, x, {objetivosV1: objs, nivelFuente: x.nivel ? 'autopercibido' : null, skillsActuales});
+    delete f.experiencia.objetivos;
+    f.salud = Object.assign({}, sa, {molestias: null, lesionesPrevias: sa.lesiones || '', condiciones: null});
+    delete f.salud.lesiones;
+    f.disponibilidad = Object.assign({}, di, {dias: null, equipamiento: equipo, equipamientoPorLugar: porLugar});
+    return rellenar(fichaVacia(), f);
   }
 
-  // ---- Formulario por pasos ----
-  let wz = null; // {modo:'crear'|'editar', paso, draft}
-  const PASOS = [
-    {titulo: 'Datos básicos', sub: 'Para conocerte y ajustar las cargas del plan.'},
-    {titulo: 'Experiencia y objetivos', sub: 'Qué tan entrenado estás y qué quieres lograr.'},
-    {titulo: 'Disponibilidad', sub: 'Cuánto tiempo tienes y con qué entrenas.'},
-    {titulo: 'Salud y tests iniciales', sub: 'Tu punto de partida para medir el progreso.'}
+  // Dinámicos de freestyle (FICHA_ATLETA.md 5.2), por grupo.
+  const DINAMICOS = [
+    ['Barra · básicos', [['pull-over','Pull over'],['barspin','Barspin'],['pasa-vallas','Pasa vallas'],['columpio','Columpio']]],
+    ['Barra · giros', [['180','180'],['360','360'],['swing-360','Swing 360'],['muscle-up-360','Muscle up 360'],['ole','Olé'],['super-ole','Super olé'],['mega-ole','Mega olé']]],
+    ['Barra · sueltas y salidas', [['geinger','Geinger'],['shrimpflip','Shrimpflip'],['backflip-barra','Backflip agarrando la barra'],['suicida','Suicida'],['salida-mortal','Salidas con mortal']]],
+    ['Fuerza dinámica', [['hefesto','Hefesto'],['entrada-angel','Entrada de ángel'],['subida-mono','Subida de mono']]],
+    ['Paralelas', [['flow-paralelas','Flow en paralelas'],['fondos-180','Fondos con 180 o 270']]],
+    ['Suelo', [['flexion-palmada','Flexiones con palmada'],['flexion-palmada-atras','Flexiones con palmada atrás'],['acrobacias','Acrobacias (mortales, flic-flac)']]]
   ];
+  const DIN_TODOS = DINAMICOS.flatMap(g=>g[1]);
+  const DIN_SUELTAS = DINAMICOS[2][1].map(x=>x[0]);
+  const dinTxt = id => (DIN_TODOS.find(x=>x[0]===id) || [id, id])[1];
+  const EXCLUSIVOS = ['ninguno','ninguna','no-se'];
+
+  // Rutas tipo "reps.formato" o "salud.det.codo.lado" dentro del borrador.
+  const getPath = (o, p) => p.split('.').reduce((a, k)=> a==null ? undefined : a[k], o);
+  function setPath(o, p, v){
+    const ks = p.split('.'); let a = o;
+    ks.slice(0, -1).forEach(k=>{ if(a[k]==null || typeof a[k]!=='object') a[k] = {}; a = a[k]; });
+    a[ks[ks.length-1]] = v;
+  }
+  const sinoA = v => v==='si' ? true : v==='no' ? false : null;
+  const aSino = b => b===true ? 'si' : b===false ? 'no' : '';
+  const txtN = v => String(v==null ? '' : v).trim() || null;
+  const numN = v => String(v==null ? '' : v).trim()==='' ? null : numero(v);
+  const s0 = v => v==null ? '' : String(v);
+
+  // Borrador que edita el formulario (strings y listas; se convierte a la ficha al guardar).
+  function fichaToDraft(f){
+    f = f || fichaVacia();
+    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad, sa = f.salud, r = f.recuperacion, pr = f.preferencias, sg = f.seguimiento;
+    const cr = o.competenciaReps || {}, fs = o.freestyle || {}, cl = o.competenciaLastre || {};
+    const dias = {};
+    arr(di.dias).forEach(z=>{ if(z && z.dia) dias[z.dia] = z.lugar || ''; });
+    const equipo = {};
+    LUGARES.forEach(l=>{ equipo[l] = arr(di.equipamientoPorLugar && di.equipamientoPorLugar[l]).slice(); });
+    const det = {};
+    arr(sa.molestias).forEach(m=>{ if(m && m.zona) det[m.zona] = {cual: m.cual || '', lado: m.lado || '', ejercicio: m.ejercicio || '', desde: m.desde || '', persiste: aSino(m.persiste), causa: m.causaPercibida || ''}; });
+    const dinamicos = {};
+    arr(fs.dinamicos).forEach(z=>{ if(z && z.id) dinamicos[z.id] = z.estado || 'no-tengo'; });
+    const max = {};
+    arr(cl.maximos).forEach(m=>{ if(m && m.ejercicio) max[m.ejercicio] = {kg: s0(m.kg).replace('.', ','), reps: s0(m.reps)}; });
+    const sc = di.sesionesCortasCasa;
+    return {
+      nombre: d.nombre || '', edad: s0(d.edad), peso: s0(d.pesoKg).replace('.', ','), estatura: s0(d.estaturaCm), sexo: d.sexo || '',
+      tipos: arr(o.tipos).slice(), principal: o.principal || '', fecha: o.fechaLimite || '',
+      reps: {fechaFin: cr.fechaFin || '', ejercicios: arr(cr.ejercicios).slice(), otro: cr.otro || '', formato: cr.formato || '', tiempoSeg: s0(cr.tiempoLimiteSeg),
+        cadencia: cr.metronomo || '', estandar: cr.estandar || '', pausas: cr.pausas || '', descanso: cr.descansoCategorias || '', reglamento: cr.reglamento || ''},
+      fs: {categoria: fs.categoria || '', estilos: arr(fs.estilos).slice(), dinamicos, acro: fs.experienciaAcrobatica || '', rutina: fs.rutinaYTrucos || '', duracion: s0(fs.duracionRutinaSeg)},
+      lastre: {ejercicios: arr(cl.ejercicios).slice(), otro: cl.otro || '', formato: cl.formato || '', pesoFijo: s0(cl.pesoFijoKg).replace('.', ','), categoriaPeso: cl.categoriaPeso || '', max},
+      skills: arr(o.skills).slice().sort((a,b)=>(a.prioridad||0)-(b.prioridad||0)).map(s=>({id: s.id, nivel: s.nivel || ''})),
+      skillsTengo: arr(x.skillsActuales).map(s=>({id: s.id, nivel: s.nivel || ''})), skillsOtras: o.skillsOtras || '',
+      fisico: o.objetivoFisico || '',
+      exp: {tiempo: x.tiempoEntrenando || '', rir: sg.experienciaRIR || '', deporte: x.deporteAnterior || '', historial: x.historial || '',
+        piernaCore: x.entrenaPiernaCore || '', incluirPierna: x.incluirPierna || ''},
+      salud: {molestia: sa.molestias==null ? '' : (sa.molestias.length ? 'si' : 'no'), zonas: Object.keys(det), det,
+        lesiones: sa.lesionesPrevias || '', condiciones: arr(sa.condiciones).slice(), condOtra: sa.condicionOtra || ''},
+      dias, ultimoLugar: '', minutos: s0(di.minutosPorSesion), calentamiento: aSino(di.incluyeCalentamiento), horario: di.horario || '',
+      cortas: sc ? aSino(sc.puede) : '', cortasN: sc ? s0(sc.porSemana) : '',
+      equipo, caida: aSino(di.zonaCaidaBlanda),
+      bandas: arr(di.bandas).map(b=>({color: (b && b.color) || '', kg: s0(b && b.resistenciaKg).replace('.', ',')})),
+      lastreKg: di.lastre ? s0(di.lastre.kg).replace('.', ',') : '', lastreTipo: di.lastre ? di.lastre.tipo || '' : '',
+      rec: {sueno: r.suenoHoras || '', actividad: arr(r.cargaExterna).slice(), estres: s0(r.estres), epoca: r.epocaPesada || '', faltas: r.frecuenciaFaltas || ''},
+      pref: {disfruta: pr.disfruta || '', evita: pr.evita || '', formato: pr.formato || '', videos: aSino(sg.puedeEnviarVideos)},
+      consentimiento: !!(f.consentimiento && f.consentimiento.aceptado)
+    };
+  }
+  const pideSkills = d => d.tipos.includes('skills') || d.tipos.includes('competencia-freestyle');
+  const esCompetencia = d => d.tipos.some(t=>t.startsWith('competencia'));
+  const conDinamicos = d => d.tipos.includes('competencia-freestyle') && (d.fs.estilos.includes('dinamicos-barra') || d.fs.estilos.includes('flow-paralelas'));
+  const aplicaFisico = d => ['fuerza','resistencia','salud'].includes(d.principal);
+  const lugaresDraft = d => LUGARES.filter(l=>Object.values(d.dias).includes(l));
+  const equipoDraft = d => lugaresDraft(d).flatMap(l=>arr(d.equipo[l]));
+  const ordenOpc = (k, lista) => OPC[k].map(x=>x[0]).filter(v=>lista.includes(v));
+
+  function draftToFicha(dr, previa){
+    const ahora = new Date().toISOString();
+    const f = previa ? JSON.parse(JSON.stringify(previa)) : fichaVacia();
+    const tiene = t => dr.tipos.includes(t);
+    f.version = FICHA_VERSION;
+    f.creada = f.creada || ahora;
+    f.actualizada = ahora;
+    f.estado.inicio = f.estado.inicio || ahora;
+    f.estado.completa = ahora;
+    Object.assign(f.datos, {nombre: dr.nombre.trim(), edad: +dr.edad, pesoKg: numero(dr.peso), estaturaCm: +dr.estatura, sexo: dr.sexo || null});
+    const tipos = ordenOpc('tipos', dr.tipos);
+    const r = dr.reps, fs = dr.fs, la = dr.lastre;
+    Object.assign(f.objetivo, {
+      tipos, principal: tipos.includes(dr.principal) ? dr.principal : tipos[0], fechaLimite: dr.fecha || null,
+      competenciaReps: tiene('competencia-reps') ? {fecha: dr.fecha || null, fechaFin: r.fechaFin || null, ejercicios: r.ejercicios.slice(),
+        otro: r.ejercicios.includes('otro') ? txtN(r.otro) : null, formato: r.formato,
+        tiempoLimiteSeg: r.formato==='tiempo' ? numN(r.tiempoSeg) : null, metronomo: r.formato==='metronomo' ? txtN(r.cadencia) : null,
+        estandar: r.estandar, pausas: r.pausas || null, descansoCategorias: r.descanso || null, reglamento: txtN(r.reglamento)} : null,
+      freestyle: tiene('competencia-freestyle') ? {categoria: fs.categoria, estilos: ordenOpc('fsEstilos', fs.estilos),
+        dinamicos: conDinamicos(dr) ? DIN_TODOS.map(x=>x[0]).filter(id=>id in fs.dinamicos).map(id=>({id, estado: fs.dinamicos[id]})) : [],
+        experienciaAcrobatica: fs.estilos.includes('dinamicos-barra') ? fs.acro || null : null,
+        rutinaYTrucos: txtN(fs.rutina), duracionRutinaSeg: numN(fs.duracion)} : null,
+      competenciaLastre: tiene('competencia-lastre') ? {fecha: dr.fecha || null, ejercicios: ordenOpc('lastreEj', la.ejercicios),
+        otro: la.ejercicios.includes('otro') ? txtN(la.otro) : null, formato: la.formato,
+        pesoFijoKg: la.formato==='reps-peso-fijo' ? numN(la.pesoFijo) : null, categoriaPeso: txtN(la.categoriaPeso),
+        maximos: ordenOpc('lastreEj', la.ejercicios).filter(e=>la.max[e] && (String(la.max[e].kg).trim() || String(la.max[e].reps).trim()))
+          .map(e=>({ejercicio: e, kg: numN(la.max[e].kg), reps: numN(la.max[e].reps)}))} : null,
+      skills: pideSkills(dr) ? dr.skills.map((s, i)=>({id: s.id, prioridad: i+1, nivel: s.nivel})) : [],
+      skillsOtras: txtN(dr.skillsOtras),
+      objetivoFisico: aplicaFisico(dr) ? dr.fisico || null : null
+    });
+    Object.assign(f.experiencia, {skillsActuales: dr.skillsTengo.map(s=>({id: s.id, nivel: s.nivel})), tiempoEntrenando: dr.exp.tiempo, historial: txtN(dr.exp.historial), deporteAnterior: txtN(dr.exp.deporte),
+      entrenaPiernaCore: dr.exp.piernaCore || null, incluirPierna: dr.exp.incluirPierna || null});
+    const sa = dr.salud;
+    Object.assign(f.salud, {
+      molestias: sa.molestia==='si' ? ordenOpc('zonas', sa.zonas).map(z=>{
+        const m = sa.det[z] || {};
+        return {zona: z, cual: z==='otra' ? txtN(m.cual) : null, lado: m.lado || null, ejercicio: txtN(m.ejercicio), desde: m.desde || null,
+          persiste: sinoA(m.persiste), causaPercibida: txtN(m.causa)};
+      }) : [],
+      lesionesPrevias: txtN(sa.lesiones), condiciones: ordenOpc('condiciones', sa.condiciones),
+      condicionOtra: sa.condiciones.includes('otra') ? txtN(sa.condOtra) : null});
+    const dias = DIAS_SEM.map(x=>x[0]).filter(x=>x in dr.dias).map(x=>({dia: x, lugar: dr.dias[x]}));
+    const lugares = LUGARES.filter(l=>dias.some(x=>x.lugar===l));
+    const porLugar = {parque: null, casa: null, gimnasio: null};
+    lugares.forEach(l=>{ porLugar[l] = ordenOpc('equipo', arr(dr.equipo[l])); });
+    const equipamiento = OPC.equipo.map(e=>e[0]).filter(e=>e!=='ninguno' && lugares.some(l=>porLugar[l].includes(e)));
+    Object.assign(f.disponibilidad, {dias, diasPorSemana: dias.length, minutosPorSesion: +dr.minutos,
+      incluyeCalentamiento: sinoA(dr.calentamiento), horario: dr.horario || null,
+      sesionesCortasCasa: dr.cortas ? {puede: dr.cortas==='si', porSemana: dr.cortas==='si' ? numN(dr.cortasN) : null} : null,
+      lugares, equipamiento, equipamientoPorLugar: porLugar,
+      zonaCaidaBlanda: conDinamicos(dr) ? sinoA(dr.caida) : null,
+      bandas: equipamiento.includes('bandas') ? dr.bandas.filter(b=>String(b.color).trim() || String(b.kg).trim()).map(b=>({color: txtN(b.color), resistenciaKg: numN(b.kg)})) : null,
+      lastre: equipamiento.includes('lastre') && (String(dr.lastreKg).trim() || dr.lastreTipo) ? {kg: numN(dr.lastreKg), tipo: dr.lastreTipo || null} : null});
+    Object.assign(f.recuperacion, {suenoHoras: dr.rec.sueno, cargaExterna: ordenOpc('actividad', dr.rec.actividad), estres: numN(dr.rec.estres),
+      epocaPesada: txtN(dr.rec.epoca), frecuenciaFaltas: dr.rec.faltas || null});
+    Object.assign(f.preferencias, {disfruta: txtN(dr.pref.disfruta), evita: txtN(dr.pref.evita), formato: dr.pref.formato || null});
+    Object.assign(f.seguimiento, {experienciaRIR: dr.exp.rir || null, puedeEnviarVideos: sinoA(dr.pref.videos)});
+    f.consentimiento = {aceptado: true, fecha: (f.consentimiento && f.consentimiento.fecha) || ahora, texto: CONSENT_TXT};
+    return f;
+  }
+
+  // ---- Pantallas del registro ----
+  const porQue = t => `<div class="wz-why">${t}</div>`;
+  const optTxt = o => o.opcional ? ' <span class="opt">(opcional)</span>' : '';
   function campoTexto(k, label, o = {}){
-    const v = wz.draft[k];
-    return `<div class="wz-field" data-f="${k}"><label for="wz_${k}">${label}${o.opcional ? ' <span class="opt">(opcional)</span>' : ''}</label>
-      <div class="wz-input"><input id="wz_${k}" data-k="${k}" type="text" inputmode="${o.inputmode || 'text'}" ${o.inputmode==='numeric' ? 'pattern="[0-9]*"' : ''} autocomplete="off" placeholder="${o.placeholder || ''}" value="${escapeHtml(v==null ? '' : v)}">${o.sufijo ? `<span class="suf">${o.sufijo}</span>` : ''}</div>
+    const v = getPath(wz.draft, k);
+    return `<div class="wz-field" data-f="${k}"><label for="wz_${k}">${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
+      <div class="wz-input"><input id="wz_${k}" data-k="${k}" type="${o.tipo || 'text'}" inputmode="${o.inputmode || 'text'}" ${o.inputmode==='numeric' ? 'pattern="[0-9]*"' : ''} autocomplete="off" placeholder="${o.placeholder || ''}" value="${escapeHtml(v==null ? '' : v)}">${o.sufijo ? `<span class="suf">${o.sufijo}</span>` : ''}</div>
       <div class="wz-err" id="err_${k}"></div></div>`;
   }
-  function campoChips(k, label, multi, ayuda){
-    const sel = v => multi ? wz.draft[k].includes(v) : wz.draft[k]===v;
-    return `<div class="wz-field" data-f="${k}"><label>${label}</label>${ayuda ? `<div class="wz-help">${ayuda}</div>` : ''}
-      <div class="chip-opts" data-k="${k}" data-multi="${multi}" role="${multi ? 'group' : 'radiogroup'}">${OPC[k].map(([v,t])=>`<button type="button" class="chip-opt${sel(v) ? ' on' : ''}" data-v="${v}" aria-pressed="${sel(v)}">${t}</button>`).join('')}</div>
+  function campoArea(k, label, o = {}){
+    const v = getPath(wz.draft, k);
+    return `<div class="wz-field" data-f="${k}"><label for="wz_${k}">${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
+      <textarea id="wz_${k}" data-k="${k}" rows="${o.rows || 3}" placeholder="${o.placeholder || ''}">${escapeHtml(v==null ? '' : v)}</textarea>
       <div class="wz-err" id="err_${k}"></div></div>`;
   }
-  function pasoHtml(p){
-    if(p===0) return campoTexto('nombre', 'Nombre', {placeholder:'Cómo quieres que te llamemos'})
-      + `<div class="wz-row">${campoTexto('edad', 'Edad', {inputmode:'numeric', sufijo:'años'})}${campoTexto('peso', 'Peso', {inputmode:'decimal', sufijo:'kg'})}</div>`
-      + campoTexto('estatura', 'Estatura', {inputmode:'numeric', sufijo:'cm', placeholder:'Ej: 175'});
-    if(p===1) return campoChips('tiempo', 'Tiempo entrenando calistenia', false)
-      + campoChips('nivel', 'Nivel', false)
-      + campoChips('objetivos', 'Objetivos', true, 'Puedes elegir varios.');
-    if(p===2) return `<div class="wz-row">${campoTexto('dias', 'Días por semana', {inputmode:'numeric', sufijo:'días', placeholder:'1 a 7'})}${campoTexto('minutos', 'Minutos por sesión', {inputmode:'numeric', sufijo:'min'})}</div>`
-      + campoChips('lugar', 'Dónde entrenas', true, 'Puedes elegir varios.')
-      + campoChips('equipamiento', 'Equipamiento disponible', true, 'Marca lo que tienes a mano (puede ser ninguno).');
-    // paso 4
-    let h = `<div class="wz-field" data-f="lesiones"><label for="wz_lesiones">Lesiones o molestias actuales <span class="opt">(opcional)</span></label>
-      <textarea id="wz_lesiones" data-k="lesiones" rows="3" placeholder="Ej: molestia leve en el codo derecho al hacer fondos">${escapeHtml(wz.draft.lesiones)}</textarea></div>`;
-    if(wz.modo==='crear'){
-      h += `<div class="wz-sec">Tests máximos <span class="opt">· si aún no puedes hacer alguno, pon 0</span></div>
-        <div class="wz-row">${campoTexto('dominadas', 'Dominadas', {inputmode:'numeric', sufijo:'reps'})}${campoTexto('flexiones', 'Flexiones', {inputmode:'numeric', sufijo:'reps'})}</div>
-        <div class="wz-row">${campoTexto('fondos', 'Fondos', {inputmode:'numeric', sufijo:'reps'})}</div>
-        <div class="wz-sec">Skills <span class="opt">· elige tu mejor nivel; si no la tienes, déjala en «No la tengo»</span></div>
-        ${skillsHtml('', wz.draft.skills)}`;
-    } else {
-      h += `<p class="set-tip">Para registrar tests nuevos usa <b>Registrar nuevos tests</b> en Ajustes → Mi ficha: se guardan con su fecha, sin borrar los anteriores.</p>`;
-    }
-    h += `<label class="wz-consent"><input type="checkbox" id="wz_consent" ${wz.draft.consentimiento ? 'checked' : ''}><span>${CONSENT_TXT}</span></label>
-      <div class="wz-err" id="err_consentimiento"></div>`;
-    return h;
+  // Grupo de chips; k es la ruta en el borrador (o una clave especial: diasSel, skillsSel, dinSel).
+  function chipsGrupo(k, opciones, sel, multi, cls, opcional){
+    const on = v => multi ? arr(sel).includes(v) : sel===v;
+    return `<div class="chip-opts${cls ? ' '+cls : ''}" data-k="${k}" data-multi="${multi}"${opcional ? ' data-opcional="1"' : ''} role="${multi ? 'group' : 'radiogroup'}">${opciones.map(([v,t])=>`<button type="button" class="chip-opt${on(v) ? ' on' : ''}" data-v="${v}" aria-pressed="${on(v)}">${t}</button>`).join('')}</div>`;
   }
-  function validarPaso(p){
-    const d = wz.draft, e = {};
-    if(p===0){
-      if(d.nombre.trim().length < 2) e.nombre = 'Escribe tu nombre.';
-      if(!esEntero(d.edad, 10, 99)) e.edad = 'Escribe tu edad en años (entre 10 y 99).';
-      if(!esDecimal(d.peso, 25, 250)) e.peso = 'Escribe tu peso en kg (ej: 72 o 72,5).';
-      if(!esEntero(d.estatura, 100, 230)) e.estatura = 'Escribe tu estatura en cm (ej: 175).';
-    }
-    if(p===1){
-      if(!d.tiempo) e.tiempo = 'Elige cuánto tiempo llevas entrenando.';
-      if(!d.nivel) e.nivel = 'Elige tu nivel.';
-      if(!d.objetivos.length) e.objetivos = 'Elige al menos un objetivo.';
-    }
-    if(p===2){
-      if(!esEntero(d.dias, 1, 7)) e.dias = 'Entre 1 y 7 días.';
-      if(!esEntero(d.minutos, 10, 240)) e.minutos = 'Entre 10 y 240 minutos.';
-      if(!d.lugar.length) e.lugar = 'Elige al menos un lugar.';
-    }
-    if(p===3){
-      if(wz.modo==='crear'){
-        [['dominadas',200],['flexiones',300],['fondos',200]].forEach(([k,max])=>{
-          if(!esEntero(d[k], 0, max)) e[k] = 'Escribe un número entero (0 si aún no puedes).';
+  function campoChips(k, label, multi, o = {}){
+    const f = o.f || k;
+    return `<div class="wz-field" data-f="${f}"><label>${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}${o.porQue ? porQue(o.porQue) : ''}
+      ${chipsGrupo(k, o.opciones || OPC[o.opc || k.split('.').pop()], o.sel!==undefined ? o.sel : getPath(wz.draft, k), multi, o.cls, o.opcional)}${o.extra || ''}
+      <div class="wz-err" id="err_${f}"></div></div>`;
+  }
+  // Lista ordenable con ↑ ↓ (ejercicios de competencia, skills).
+  function filaOrden(lista, i, total, nombre){
+    return `<div class="sk-head"><span class="sk-num">${i+1}</span><b>${nombre}</b>
+      <span class="sk-mv"><button type="button" data-mv="-1" data-list="${lista}" data-i="${i}" aria-label="Subir ${nombre}" ${i===0 ? 'disabled' : ''}>↑</button><button type="button" data-mv="1" data-list="${lista}" data-i="${i}" aria-label="Bajar ${nombre}" ${i===total-1 ? 'disabled' : ''}>↓</button></span></div>`;
+  }
+  const aviso = (t, cls) => `<div class="pv-box ${cls || 'warn'}">${t}</div>`;
+
+  const PASOS = [
+    {id: 'datos', t: 'Tus datos', sub: 'Para conocerte y ajustar las cargas del plan.',
+      html: d => campoTexto('nombre', 'Nombre', {placeholder: 'Cómo quieres que te llamemos'})
+        + `<div class="wz-row">${campoTexto('edad', 'Edad', {inputmode: 'numeric', sufijo: 'años'})}${campoTexto('peso', 'Peso', {inputmode: 'decimal', sufijo: 'kg'})}</div>`
+        + campoTexto('estatura', 'Estatura', {inputmode: 'numeric', sufijo: 'cm', placeholder: 'Ej: 175'})
+        + campoChips('sexo', 'Sexo', false, {opcional: true, porQue: 'Ayuda a estimar progresiones de fuerza relativa y tiempos de adaptación.'}),
+      val: (d, e) => {
+        if(d.nombre.trim().length < 2) e.nombre = 'Escribe tu nombre.';
+        if(!esEntero(d.edad, 10, 99)) e.edad = 'Escribe tu edad en años (entre 10 y 99).';
+        if(!esDecimal(d.peso, 25, 250)) e.peso = 'Escribe tu peso en kg (ej: 72 o 72,5).';
+        if(!esEntero(d.estatura, 100, 230)) e.estatura = 'Escribe tu estatura en cm (ej: 175).';
+      }},
+    {id: 'objetivo', t: 'Tu objetivo', sub: 'Qué quieres lograr y para cuándo. Según lo que marques, después verás preguntas solo de eso.',
+      html: d => {
+        let h = campoChips('tipos', '¿Qué quieres lograr?', true, {ayuda: 'Puedes elegir varios.'});
+        if(d.tipos.length > 1) h += campoChips('principal', 'De esas, ¿cuál es la más importante?', false,
+          {opciones: OPC.tipos.filter(t=>d.tipos.includes(t[0])), porQue: 'Un plan tiene un objetivo dominante. Los demás se trabajan en segundo plano.'});
+        const comp = esCompetencia(d);
+        h += campoTexto('fecha', comp ? 'Fecha de la competencia' : 'Fecha límite', {tipo: 'date', opcional: !comp,
+          ayuda: comp ? 'Si compites en varias, pon la más cercana.' : 'Con fecha, el plan se arma hacia atrás desde ese día. Si no tienes, déjala vacía.'});
+        if(comp && isValidIsoDate(d.fecha)){
+          const dias = Math.round((parseDate(d.fecha) - parseDate(isoDate(new Date()))) / 864e5);
+          if(dias >= 0 && dias < 28) h += aviso('Queda poco tiempo: el plan se enfocará en llegar fresco, no en mejorar mucho.');
+        }
+        return h;
+      },
+      val: (d, e) => {
+        if(!d.tipos.length) e.tipos = 'Elige al menos una opción.';
+        else if(!d.tipos.includes(d.principal)) e.principal = 'Elige cuál es la más importante.';
+        if(esCompetencia(d)){
+          if(!isValidIsoDate(d.fecha)) e.fecha = 'Elige la fecha de la competencia.';
+          else if(d.fecha < isoDate(new Date())) e.fecha = 'Esa fecha ya pasó.';
+        } else if(d.fecha && !isValidIsoDate(d.fecha)) e.fecha = 'Fecha no válida.';
+      }},
+    {id: 'reps', t: 'Tu competencia de repeticiones', sub: 'Para entrenar exactamente lo que te van a pedir.', si: d => d.tipos.includes('competencia-reps'),
+      html: d => {
+        const r = d.reps;
+        let h = campoChips('reps.ejercicios', '¿Qué ejercicios se compiten?', true, {opc: 'repsEj', ayuda: 'Márcalos y después ordénalos como se compiten.'});
+        if(r.ejercicios.includes('otro')) h += campoTexto('reps.otro', '¿Cuál es el otro ejercicio?', {placeholder: 'Ej: australianas'});
+        if(r.ejercicios.length > 1) h += `<div class="wz-field sk-sel"><div class="wz-help" style="margin:0 0 8px;">Orden de la competencia</div>${r.ejercicios.map((x, i)=>filaOrden('reps.ejercicios', i, r.ejercicios.length, x==='otro' ? escapeHtml(r.otro || 'Otro') : etiquetaOpc('repsEj', x))).join('')}</div>`;
+        h += campoChips('reps.formato', 'Formato', false, {opc: 'repsFormato'});
+        if(r.formato==='tiempo') h += campoTexto('reps.tiempoSeg', 'Tiempo límite por ejercicio', {inputmode: 'numeric', sufijo: 's', placeholder: 'Ej: 60'});
+        if(r.formato==='metronomo') h += campoTexto('reps.cadencia', 'Cadencia del metrónomo', {placeholder: 'Ej: 1 rep cada 3 segundos'});
+        h += campoChips('reps.estandar', 'Estándar de ejecución', false, {opc: 'estandar', porQue: 'Entrenar con otro estándar es regalar reps el día de la competencia.'});
+        h += campoChips('reps.pausas', '¿Se puede pausar durante la serie?', false, {opc: 'sinoNs', opcional: true});
+        h += campoChips('reps.descanso', 'Descanso entre categorías', false, {opc: 'descanso', opcional: true});
+        h += campoTexto('reps.fechaFin', 'Si dura varios días, fecha del último', {tipo: 'date', opcional: true});
+        h += campoArea('reps.reglamento', 'Reglamento o detalles', {opcional: true, placeholder: 'Qué cuenta como rep válida, si hay jueces, pausas permitidas…'});
+        return h;
+      },
+      val: (d, e) => {
+        const r = d.reps;
+        if(!r.ejercicios.length) e['reps.ejercicios'] = 'Elige al menos un ejercicio.';
+        if(r.ejercicios.includes('otro') && !r.otro.trim()) e['reps.otro'] = 'Escribe cuál es.';
+        if(!r.formato) e['reps.formato'] = 'Elige el formato (o «No sé»).';
+        if(r.formato==='tiempo' && !esEntero(r.tiempoSeg, 5, 1800)) e['reps.tiempoSeg'] = 'Escribe los segundos (ej: 60).';
+        if(r.formato==='metronomo' && !r.cadencia.trim()) e['reps.cadencia'] = 'Escribe la cadencia (o elige «No sé» en el formato).';
+        if(!r.estandar) e['reps.estandar'] = 'Elige el estándar (o «No sé»).';
+        if(r.fechaFin && (!isValidIsoDate(r.fechaFin) || (isValidIsoDate(d.fecha) && r.fechaFin < d.fecha))) e['reps.fechaFin'] = 'Debe ser igual o posterior a la fecha de la competencia.';
+      }},
+    {id: 'freestyle', t: 'Tu freestyle', sub: 'Qué tipo de freestyle haces y qué trucos quieres lograr.', si: d => d.tipos.includes('competencia-freestyle'),
+      html: d => {
+        const fs = d.fs;
+        let h = campoChips('fs.categoria', 'Categoría', false, {opc: 'fsCategoria'});
+        h += campoChips('fs.estilos', 'Estilo que te interesa', true, {opc: 'fsEstilos', ayuda: 'Puedes elegir varios.'});
+        if(conDinamicos(d)){
+          const sel = Object.keys(fs.dinamicos);
+          h += `<div class="wz-field" data-f="dinSel"><label>Dinámicos que quieres lograr <span class="opt">(opcional)</span></label><div class="wz-help">Marca los que te interesan y di cómo vas con cada uno.</div>
+            ${DINAMICOS.map(([g, items])=>`<div class="wz-help" style="margin:10px 0 6px;">${g}</div>${chipsGrupo('dinSel', items, sel, true, 'sm')}`).join('')}</div>`;
+          DIN_TODOS.filter(x=>x[0] in fs.dinamicos).forEach(([id, t])=>{
+            h += `<div class="dia-row"><span>${t}</span>${chipsGrupo('fs.dinamicos.'+id, OPC.dinEstado, fs.dinamicos[id], false, 'sm')}</div>`;
+          });
+        }
+        if(fs.estilos.includes('dinamicos-barra')){
+          h += campoChips('fs.acro', '¿Tienes experiencia en acrobacias?', false, {opc: 'acro', ayuda: 'Mortales, giros en el aire, salidas de barra.',
+            porQue: 'Los dinámicos con sueltas o mortales se enseñan distinto si nunca has girado en el aire: primero en suelo blando y con ayuda.'});
+          if(fs.acro==='ninguna' && DIN_SUELTAS.some(id=>id in fs.dinamicos)) h += aviso('Las sueltas, suicidas y salidas con mortal solo se programan con algo de experiencia acrobática y una zona de caída blanda. Tu plan partirá por la base para llegar a ellas.');
+        }
+        h += campoArea('fs.rutina', 'Tu rutina y trucos', {opcional: true, placeholder: 'Si ya tienes una rutina armada, cómo es, y trucos que no estén en la lista.'});
+        h += campoTexto('fs.duracion', 'Duración de la rutina de competencia', {opcional: true, inputmode: 'numeric', sufijo: 's', placeholder: 'Ej: 90'});
+        return h;
+      },
+      val: (d, e) => {
+        if(!d.fs.categoria) e['fs.categoria'] = 'Elige la categoría (o «No sé»).';
+        if(!d.fs.estilos.length) e['fs.estilos'] = 'Elige al menos un estilo (o «No sé»).';
+        if(d.fs.estilos.includes('dinamicos-barra') && !d.fs.acro) e['fs.acro'] = 'Elige una opción.';
+        if(d.fs.duracion && !esEntero(d.fs.duracion, 10, 1200)) e['fs.duracion'] = 'Escribe los segundos (ej: 90).';
+      }},
+    {id: 'lastre', t: 'Tu competencia con lastre', sub: 'Con lastre se entrena distinto: importa cuánto peso, no tanto cuántas reps.', si: d => d.tipos.includes('competencia-lastre'),
+      html: d => {
+        const la = d.lastre;
+        let h = campoChips('lastre.ejercicios', 'Ejercicios que se compiten', true, {opc: 'lastreEj'});
+        if(la.ejercicios.includes('otro')) h += campoTexto('lastre.otro', '¿Cuál es el otro ejercicio?');
+        h += campoChips('lastre.formato', 'Formato', false, {opc: 'lastreFormato', porQue: 'Con lastre se entrena intensidad (kg), no volumen. Cambia toda la estructura del plan.'});
+        if(la.formato==='reps-peso-fijo') h += campoTexto('lastre.pesoFijo', 'Peso fijo de la competencia', {inputmode: 'decimal', sufijo: 'kg'});
+        const ejs = ordenOpc('lastreEj', la.ejercicios);
+        if(ejs.length) h += `<div class="wz-sec">Tus máximos actuales con lastre <span class="opt">(opcional)</span></div>`
+          + ejs.map(x=>`<div class="wz-row">${campoTexto(`lastre.max.${x}.kg`, `${x==='otro' ? escapeHtml(la.otro || 'Otro') : etiquetaOpc('lastreEj', x)} · kg extra`, {inputmode: 'decimal', sufijo: 'kg'})}${campoTexto(`lastre.max.${x}.reps`, 'Reps', {inputmode: 'numeric', sufijo: 'reps'})}</div>`).join('');
+        h += campoTexto('lastre.categoriaPeso', 'Categoría de peso corporal', {opcional: true, placeholder: 'Ej: -75 kg, o «no hay»'});
+        return h;
+      },
+      val: (d, e) => {
+        const la = d.lastre;
+        if(!la.ejercicios.length) e['lastre.ejercicios'] = 'Elige al menos un ejercicio.';
+        if(la.ejercicios.includes('otro') && !la.otro.trim()) e['lastre.otro'] = 'Escribe cuál es.';
+        if(!la.formato) e['lastre.formato'] = 'Elige el formato (o «No sé»).';
+        if(la.formato==='reps-peso-fijo' && !esDecimal(la.pesoFijo, 1, 200)) e['lastre.pesoFijo'] = 'Escribe los kg (ej: 20).';
+        la.ejercicios.forEach(x=>{
+          const m = la.max[x] || {};
+          if(String(m.kg || '').trim() && !esDecimal(m.kg, 0, 250)) e[`lastre.max.${x}.kg`] = 'Número en kg.';
+          if(String(m.reps || '').trim() && !esEntero(m.reps, 1, 100)) e[`lastre.max.${x}.reps`] = 'Número entero.';
         });
-        skillsValidar(d.skills, '', e);
-      }
-      if(!d.consentimiento) e.consentimiento = 'Debes aceptar para guardar tu ficha.';
-    }
-    return e;
+      }},
+    {id: 'skills', t: 'Tus skills', sub: 'Las que ya dominas y las que quieres lograr o perfeccionar.',
+      html: d => {
+        const tengo = d.skillsTengo.map(s=>s.id), sel = d.skills.map(s=>s.id);
+        let h = campoChips('tengoSel', '¿Qué skills ya dominas?', true, {sel: tengo, opcional: true, opciones: CAT_SKILLS.map(s=>[s.id, s.t]),
+          ayuda: 'Marca las que ya te salen, aunque sea en una progresión (tuck, contra la pared…). Si aún no tienes ninguna, déjalo vacío.'});
+        d.skillsTengo.forEach((s, i)=>{
+          const c = catSkill(s.id); if(!c) return;
+          h += `<div class="wz-field sk-sel" data-f="skillsTengo.${i}.nivel"><div class="sk-head"><b>${c.t}</b></div>
+            <div class="wz-help" style="margin:0 0 8px;">Tu mejor nivel hoy</div>
+            ${chipsGrupo(`skillsTengo.${i}.nivel`, c.niveles, s.nivel, false, 'sm')}
+            <div class="wz-err" id="err_skillsTengo.${i}.nivel"></div></div>`;
+        });
+        if(pideSkills(d)){
+          h += campoChips('skillsSel', '¿Cuáles quieres lograr o perfeccionar?', true, {sel,
+            opciones: CAT_SKILLS.map(s=>[s.id, (sel.includes(s.id) ? (sel.indexOf(s.id)+1)+'. ' : '') + s.t]),
+            ayuda: 'Máximo 3. Puede ser una nueva o una que ya tienes y quieres llevar al siguiente nivel.' + (d.tipos.includes('competencia-freestyle') ? ' Los dinámicos se eligen en la pantalla de freestyle.' : ''),
+            porQue: 'Con más de 3 a la vez, el avance se reparte y ninguna progresa.'});
+          if(d.skills.length) h += `<div class="wz-sec">Prioridad y nivel actual <span class="opt">· los segundos o reps se miden en la sesión de entrada</span></div>`;
+          d.skills.forEach((s, i)=>{
+            const c = catSkill(s.id); if(!c) return;
+            h += `<div class="wz-field sk-sel" data-f="skills.${i}.nivel">${filaOrden('skills', i, d.skills.length, c.t)}
+              ${chipsGrupo(`skills.${i}.nivel`, [['no-tengo','No lo tengo']].concat(c.niveles, [['no-se','No sé']]), s.nivel, false, 'sm')}
+              ${PRERREQ[s.id] ? `<div class="wz-help">Requisito previo: ${PRERREQ[s.id]}. Si aún no lo tienes, tu plan partirá construyendo esa base.</div>` : ''}
+              <div class="wz-err" id="err_skills.${i}.nivel"></div></div>`;
+          });
+        }
+        h += campoTexto('skillsOtras', 'Otras skills que tengas o quieras lograr', {opcional: true, placeholder: 'Las que no estén en la lista'});
+        return h;
+      },
+      val: (d, e) => {
+        d.skillsTengo.forEach((s, i)=>{ if(!s.nivel) e[`skillsTengo.${i}.nivel`] = 'Elige tu mejor nivel.'; });
+        if(pideSkills(d)){
+          if(!d.skills.length) e.skillsSel = 'Elige al menos una skill para lograr o perfeccionar.';
+          d.skills.forEach((s, i)=>{ if(!s.nivel) e[`skills.${i}.nivel`] = 'Elige tu nivel actual (o «No sé»).'; });
+        }
+      }},
+    {id: 'experiencia', t: 'Tu experiencia', sub: 'De dónde vienes y cómo entrenas hoy.',
+      html: d => {
+        let h = aplicaFisico(d) ? campoChips('fisico', '¿Qué te importa más?', false, {opcional: true}) : '';
+        h += campoChips('exp.tiempo', '¿Cuánto tiempo llevas entrenando calistenia?', false, {opc: 'tiempo'});
+        h += campoChips('exp.rir', '¿Has entrenado con RIR o con un plan estructurado?', false, {opc: 'rir', opcional: true,
+          porQue: 'Si nunca lo hiciste, el plan parte más conservador y te explica el RIR y los descansos.'});
+        if(d.exp.rir==='no' || d.exp.rir==='mas-o-menos') h += aviso('<b>RIR</b> son las repeticiones que te quedan "en el tanque" al terminar una serie. <b>RIR 2</b> = podrías haber hecho 2 más con buena técnica.', 'info');
+        h += campoTexto('exp.deporte', '¿Vienes de otro deporte?', {opcional: true, placeholder: 'Gimnasio, escalada, gimnasia, fútbol…'});
+        h += campoArea('exp.historial', '¿Cómo entrenas hoy?', {opcional: true, placeholder: 'Días, ejercicios típicos, series y reps aproximadas.'});
+        h += campoChips('exp.piernaCore', '¿Entrenas pierna y core?', false, {opc: 'piernaCore', opcional: true});
+        h += campoChips('exp.incluirPierna', '¿Quieres incluir pierna en el plan?', false, {opc: 'incluirPierna', opcional: true});
+        return h;
+      },
+      val: (d, e) => { if(!d.exp.tiempo) e['exp.tiempo'] = 'Elige cuánto tiempo llevas entrenando.'; }},
+    {id: 'salud', t: 'Tu salud', sub: 'Para cuidar tu cuerpo: el plan se adapta a lo que marques.',
+      html: d => {
+        const sa = d.salud;
+        let h = campoChips('salud.molestia', '¿Tienes alguna molestia o dolor al entrenar?', false, {opc: 'molestia'});
+        if(sa.molestia==='si'){
+          h += campoChips('salud.zonas', '¿Dónde?', true, {opc: 'zonas', ayuda: 'Puedes marcar varias.'});
+          ordenOpc('zonas', sa.zonas).forEach(z=>{
+            const p = `salud.det.${z}`, m = sa.det[z] || {};
+            h += `<div class="wz-field sk-sel"><div class="sk-head"><b>${etiquetaOpc('zonas', z)}</b></div>
+              ${z==='otra' ? campoTexto(p+'.cual', '¿Qué zona?') : ''}
+              ${campoChips(p+'.lado', 'Lado', false, {opc: 'lado', cls: 'sm', opcional: true})}
+              ${campoTexto(p+'.ejercicio', '¿En qué ejercicio aparece?', {opcional: true, placeholder: 'Ej: fondos, handstand'})}
+              ${campoChips(p+'.desde', '¿Desde cuándo?', false, {opc: 'desde', cls: 'sm', opcional: true})}
+              ${campoChips(p+'.persiste', '¿Sigue al día siguiente?', false, {opc: 'sino', cls: 'sm', opcional: true})}
+              ${campoTexto(p+'.causa', '¿A qué crees que se debe?', {opcional: true})}
+              ${m.persiste==='si' || m.desde==='3m+' ? aviso('Si el dolor sigue al día siguiente o lleva más de 3 meses, te recomendamos consultar a un profesional antes de empezar.') : ''}</div>`;
+          });
+        }
+        h += campoArea('salud.lesiones', 'Lesiones anteriores u otra cosa de tu salud', {opcional: true, rows: 2, placeholder: 'Zona, cuándo y si está rehabilitada.'});
+        h += campoChips('salud.condiciones', '¿Tienes alguna de estas condiciones?', true, {opc: 'condiciones',
+          porQue: 'Ninguna impide entrenar, pero varias cambian cosas concretas: con hipertensión se evitan las apneas largas en isométricos; en embarazo o posparto se adaptan el core y las inversiones.'});
+        if(sa.condiciones.includes('otra')) h += campoTexto('salud.condOtra', '¿Cuál?');
+        return h;
+      },
+      val: (d, e) => {
+        const sa = d.salud;
+        if(!sa.molestia) e['salud.molestia'] = 'Responde Sí o No.';
+        else if(sa.molestia==='si' && !sa.zonas.length) e['salud.zonas'] = 'Elige al menos una zona.';
+        if(sa.molestia==='si' && sa.zonas.includes('otra') && !String((sa.det.otra || {}).cual || '').trim()) e['salud.det.otra.cual'] = 'Escribe qué zona.';
+        if(!sa.condiciones.length) e['salud.condiciones'] = 'Marca las que tengas, o «Ninguna».';
+        if(sa.condiciones.includes('otra') && !sa.condOtra.trim()) e['salud.condOtra'] = 'Escribe cuál.';
+      }},
+    {id: 'dias', t: 'Tu disponibilidad', sub: 'Cuándo y dónde puedes entrenar.',
+      html: d => {
+        const filas = DIAS_SEM.filter(x=>x[0] in d.dias).map(x=>`<div class="dia-row"><span>${x[2]}</span>${chipsGrupo('dias.'+x[0], OPC.lugar, d.dias[x[0]], false, 'sm')}</div>`).join('');
+        let h = campoChips('diasSel', '¿Qué días puedes entrenar?', true, {f: 'dias', sel: Object.keys(d.dias),
+          opciones: DIAS_SEM.map(x=>[x[0], x[1]]), ayuda: 'Marca los días y elige dónde entrenas cada uno.', extra: filas});
+        h += campoTexto('minutos', 'Minutos por sesión', {inputmode: 'numeric', sufijo: 'min', placeholder: 'Ej: 60'});
+        h += campoChips('calentamiento', '¿Ese tiempo incluye el calentamiento?', false, {opc: 'sino', opcional: true});
+        h += campoChips('horario', '¿A qué hora entrenas normalmente?', false, {opcional: true});
+        h += campoChips('cortas', '¿Podrías sumar sesiones cortas en casa (15-30 min)?', false, {opc: 'sino', opcional: true,
+          porQue: 'Para resistencia y skills, practicar seguido y corto suele rendir más que pocas sesiones largas.'});
+        if(d.cortas==='si') h += campoTexto('cortasN', '¿Cuántas por semana?', {inputmode: 'numeric', placeholder: 'Ej: 2'});
+        return h;
+      },
+      val: (d, e) => {
+        const dias = Object.keys(d.dias);
+        if(!dias.length) e.dias = 'Marca al menos un día.';
+        else if(dias.some(x=>!d.dias[x])) e.dias = 'Elige dónde entrenas cada día marcado.';
+        if(!esEntero(d.minutos, 10, 240)) e.minutos = 'Entre 10 y 240 minutos.';
+        if(d.cortas==='si' && !esEntero(d.cortasN, 1, 14)) e.cortasN = 'Escribe cuántas (1 a 14).';
+      }},
+    {id: 'equipo', t: 'Tu equipamiento', sub: 'Qué tienes en cada lugar donde entrenas.',
+      html: d => {
+        const lugares = lugaresDraft(d);
+        let h = lugares.length ? '' : `<p class="wz-help">Primero marca tus días y lugares en la pantalla anterior.</p>`;
+        lugares.forEach(l=>{
+          h += campoChips('equipo.'+l, `Equipamiento ${EN_LUGAR[l]}`, true, {f: 'equipo.'+l, opc: 'equipo', ayuda: 'Marca todo lo que tienes ahí.', cls: 'sm'});
+        });
+        if(lugares.length) h += porQue('La barra baja permite australianas y progresiones de front lever; la barra vertical es necesaria para la bandera.');
+        if(conDinamicos(d)) h += campoChips('caida', '¿Hay zona de caída blanda?', false, {opc: 'sino', ayuda: 'Pasto, arena o colchoneta.',
+          porQue: 'Es requisito para practicar sueltas y salidas.'});
+        const eq = equipoDraft(d);
+        if(eq.includes('bandas')){
+          h += `<div class="wz-sec">Tus bandas <span class="opt">(opcional)</span></div>`;
+          d.bandas.forEach((b, i)=>{
+            h += `<div class="wz-row band-row">${campoTexto(`bandas.${i}.color`, 'Color', {placeholder: 'Ej: verde'})}${campoTexto(`bandas.${i}.kg`, 'Resistencia aprox.', {inputmode: 'decimal', sufijo: 'kg'})}
+              <button type="button" class="band-del" data-act="banda-del" data-i="${i}" aria-label="Quitar banda">✕</button></div>`;
+          });
+          h += `<button type="button" class="file-btn" data-act="banda-add">＋ Agregar banda</button>`;
+        }
+        if(eq.includes('lastre')){
+          h += `<div class="wz-sec" style="margin-top:14px;">Tu lastre <span class="opt">(opcional)</span></div>`;
+          h += campoTexto('lastreKg', 'Peso', {inputmode: 'decimal', sufijo: 'kg'}) + campoChips('lastreTipo', '¿Es fijo o ajustable?', false, {cls: 'sm'});
+        }
+        return h;
+      },
+      val: (d, e) => {
+        lugaresDraft(d).forEach(l=>{ if(!arr(d.equipo[l]).length) e['equipo.'+l] = 'Marca lo que tienes (o «Ninguno»).'; });
+        if(conDinamicos(d) && !d.caida) e.caida = 'Responde Sí o No.';
+        if(equipoDraft(d).includes('bandas')) d.bandas.forEach((b, i)=>{ if(String(b.kg).trim() && !esDecimal(b.kg, 1, 150)) e[`bandas.${i}.kg`] = 'Número en kg.'; });
+        if(equipoDraft(d).includes('lastre') && String(d.lastreKg).trim() && !esDecimal(d.lastreKg, 1, 200)) e.lastreKg = 'Número en kg.';
+      }},
+    {id: 'semana', t: 'Tu semana', sub: 'Cuánto puedes recuperar depende de todo lo que haces, no solo del entreno.',
+      html: d => campoChips('rec.sueno', '¿Cuántas horas duermes en promedio?', false, {opc: 'sueno'})
+        + campoChips('rec.actividad', '¿Qué más haces en la semana?', true, {opc: 'actividad', ayuda: 'Puedes marcar varias.'})
+        + campoChips('rec.estres', 'Nivel de estrés actual', false, {opc: 'estres', opcional: true, ayuda: '1 = muy tranquilo · 5 = muy estresado'})
+        + campoTexto('rec.epoca', '¿Se viene alguna época pesada?', {opcional: true, placeholder: 'Exámenes, viajes, cierres de mes…'})
+        + campoChips('rec.faltas', '¿Qué tan seguido crees que faltarías a un entreno?', false, {opc: 'faltas', opcional: true,
+          porQue: 'Si faltas seguido, el plan se arma con sesiones que se pueden mover de día sin romper la semana.'})
+        + porQue('Más volumen del que recuperas no te hace avanzar más rápido: te estanca.'),
+      val: (d, e) => {
+        if(!d.rec.sueno) e['rec.sueno'] = 'Elige cuántas horas duermes.';
+        if(!d.rec.actividad.length) e['rec.actividad'] = 'Marca al menos una (o «Ninguna de esas»).';
+      }},
+    {id: 'final', t: 'Preferencias y seguimiento', sub: 'Lo último: qué te gusta y cómo seguimos tu avance.',
+      html: d => campoArea('pref.disfruta', 'Ejercicios que disfrutas', {opcional: true, rows: 2})
+        + campoArea('pref.evita', 'Ejercicios que no quieres hacer', {opcional: true, rows: 2})
+        + campoChips('pref.formato', '¿Qué formato te motiva más?', false, {opc: 'formato', opcional: true})
+        + campoChips('pref.videos', '¿Puedes enviar videos de vez en cuando para revisar tu técnica?', false, {opc: 'sino', opcional: true})
+        + `<label class="wz-consent"><input type="checkbox" id="wz_consent" ${d.consentimiento ? 'checked' : ''}><span>${CONSENT_TXT}</span></label>
+          <div class="wz-err" id="err_consentimiento"></div>`,
+      val: (d, e) => { if(!d.consentimiento) e.consentimiento = 'Debes aceptar para guardar tu ficha.'; }}
+  ];
+  const pasosActivos = d => PASOS.filter(p=>!p.si || p.si(d));
+  const erroresPaso = (p, d) => { const e = {}; p.val(d, e); return e; };
+  // Secciones obligatorias que faltan (p. ej. en una ficha migrada desde la v1).
+  function faltanEnFicha(f){
+    const d = fichaToDraft(f);
+    return pasosActivos(d).filter(p=>Object.keys(erroresPaso(p, d)).length).map(p=>p.t.replace(/^Tus? /, ''));
   }
-  function renderWizard(){
-    const p = wz.paso, total = PASOS.length, ultimo = p===total-1;
+
+  // ---- Formulario ----
+  // Al crear, el avance se guarda en LS_FICHA_BORRADOR (se puede cerrar y seguir después).
+  // Al editar, se abre un índice de secciones para ir directo a la que se quiere cambiar.
+  const LS_FICHA_BORRADOR = 'calistenia_ficha_borrador';
+  let wz = null; // {modo:'crear'|'editar', paso (-1 = índice al editar), draft, aviso}
+  function guardarBorrador(){
+    if(wz && wz.modo==='crear') localStorage.setItem(LS_FICHA_BORRADOR, JSON.stringify({paso: wz.paso, draft: wz.draft, fecha: new Date().toISOString()}));
+  }
+  function renderIndice(){
+    const d = wz.draft, pasos = pasosActivos(d);
     el('fichaWizard').innerHTML = `
-      <div class="wz-top">
-        <div class="wz-step">${wz.modo==='crear' ? 'Tu ficha de atleta · ' : 'Editar ficha · '}Paso ${p+1} de ${total}</div>
-        ${wz.modo==='crear' ? '<button type="button" class="wz-later" id="wzLater">Completar más tarde</button>' : '<button type="button" class="wz-later" id="wzLater">Cancelar</button>'}
-      </div>
-      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((p+1)/total*100)}%"></div></div>
-      <h2 class="wz-title" id="wzTitle">${PASOS[p].titulo}</h2>
-      <p class="wz-sub">${PASOS[p].sub}${p===0 && wz.modo==='crear' ? ' Tus datos quedan guardados solo en este celular.' : ''}</p>
-      <div class="wz-body">${pasoHtml(p)}</div>
-      <div class="wz-foot">
-        <button type="button" class="wz-btn ghost" id="wzBack" ${p===0 ? 'style="visibility:hidden"' : ''}>Atrás</button>
-        <button type="button" class="wz-btn primary" id="wzNext">${ultimo ? 'Guardar ficha' : 'Siguiente'}</button>
-      </div>`;
+      <div class="wz-top"><div class="wz-step">Editar ficha</div><button type="button" class="wz-later" id="wzLater">Cancelar</button></div>
+      <h2 class="wz-title" id="wzTitle">Tu ficha</h2>
+      <p class="wz-sub">Toca una sección para revisarla o cambiarla. Nada se guarda hasta que toques <b>Guardar ficha</b>.</p>
+      <div class="wz-index">${pasos.map((p, i)=>{
+        const ok = !Object.keys(erroresPaso(p, d)).length;
+        return `<button type="button" class="wz-index-btn" data-ir="${i}"><span>${p.t}</span><span class="${ok ? 'ok' : 'pend'}">${ok ? '✓' : 'Falta completar'}</span></button>`;
+      }).join('')}</div>
+      <div class="wz-foot"><button type="button" class="wz-btn primary" id="wzNext">Guardar ficha</button></div>`;
     el('fichaWizard').scrollTop = 0;
+  }
+  function renderWizard(mantenerScroll){
+    if(wz.paso < 0) return renderIndice();
+    const pasos = pasosActivos(wz.draft);
+    if(wz.paso > pasos.length-1) wz.paso = pasos.length-1;
+    const p = wz.paso, paso = pasos[p], total = pasos.length, ultimo = p===total-1, crear = wz.modo==='crear';
+    const caja = el('fichaWizard'), scroll = caja.scrollTop;
+    caja.innerHTML = `
+      <div class="wz-top">
+        <div class="wz-step">${crear ? `Tu ficha · Paso ${p+1} de ${total}` : 'Editar ficha'}</div>
+        <button type="button" class="wz-later" id="wzLater">${crear ? 'Seguir más tarde' : 'Cancelar'}</button>
+      </div>
+      ${crear ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.round((p+1)/total*100)}%"></div></div>` : ''}
+      <h2 class="wz-title" id="wzTitle">${paso.t}</h2>
+      <p class="wz-sub">${paso.sub}${p===0 && crear ? ' Son entre 8 y 12 pantallas cortas según tus objetivos (7 a 10 minutos). Si lo dejas a medias, tu avance queda guardado; tus datos quedan solo en este celular.' : ''}</p>
+      <div class="wz-body">${paso.html(wz.draft)}</div>
+      <div class="wz-foot">
+        <button type="button" class="wz-btn ghost" id="wzBack" ${crear && p===0 ? 'style="visibility:hidden"' : ''}>${crear ? 'Atrás' : 'Volver'}</button>
+        <button type="button" class="wz-btn primary" id="wzNext">${!crear ? 'Listo' : ultimo ? 'Guardar ficha' : 'Siguiente'}</button>
+      </div>`;
+    caja.scrollTop = mantenerScroll ? scroll : 0;
+    guardarBorrador();
   }
   function mostrarErrores(e){
     el('fichaWizard').querySelectorAll('.wz-err').forEach(x=>{ x.textContent = ''; });
@@ -3094,11 +3615,13 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const primero = Object.keys(e)[0];
     if(primero){
       const objetivo = el('wz_'+primero) || el('err_'+primero);
-      if(objetivo){ objetivo.scrollIntoView({block:'center', behavior:'smooth'}); if(objetivo.focus && objetivo.tagName==='INPUT') objetivo.focus({preventScroll:true}); }
+      if(objetivo){ objetivo.scrollIntoView({block:'center', behavior:'smooth'}); if(objetivo.focus && objetivo.tagName==='INPUT' && objetivo.type!=='date') objetivo.focus({preventScroll:true}); }
     }
   }
   function openFichaWizard(modoWz){
-    wz = {modo: modoWz, paso: 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
+    const borrador = modoWz==='crear' ? leerJSON(LS_FICHA_BORRADOR, null) : null;
+    if(borrador && isObj(borrador.draft)) wz = {modo: 'crear', paso: +borrador.paso || 0, draft: Object.assign(fichaToDraft(null), borrador.draft)};
+    else wz = {modo: modoWz, paso: modoWz==='editar' ? -1 : 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
     renderWizard();
     el('fichaWizard').classList.add('show');
     document.body.classList.add('wz-open');
@@ -3110,49 +3633,250 @@ Cuando tengas todo, responde SOLO con el JSON`;
     wz = null;
     if(tabActual==='ajustes') fillSettings();
     if(eraCrear && !getOnboarding().modoElegido) setTimeout(()=>openModoChooser(saludo), 200);
-    else if(saludo) alert(saludo + ' Puedes verla y editarla en Ajustes → Mi ficha.');
+    else if(saludo) alert(saludo);
   }
   function guardarFicha(){
-    const previa = wz.modo==='editar' ? getFicha() : null;
-    const ficha = draftToFicha(wz.draft, previa);
+    const ficha = draftToFicha(wz.draft, getFicha());
     localStorage.setItem(LS_FICHA, JSON.stringify(ficha));
+    localStorage.removeItem(LS_FICHA_BORRADOR);
     setOnboarding({fichaMostrada: true, fichaCompletada: ficha.actualizada});
     const nombre = ficha.datos.nombre.split(' ')[0];
-    closeFichaWizard(wz.modo==='crear' ? `¡Listo, ${nombre}! Tu ficha quedó guardada.` : null);
+    closeFichaWizard(wz.modo==='crear' ? `¡Listo, ${nombre}! Tu ficha quedó guardada. Puedes verla y editarla en Ajustes → Mi ficha.` : null);
   }
-  // Eventos del formulario (un solo listener)
+  const alternar = (lista, v) => lista.includes(v) ? lista.filter(x=>x!==v) : lista.concat(v);
+  function elegirChip(k, v, multi, opcional){
+    const d = wz.draft;
+    if(k==='diasSel'){
+      if(v in d.dias) delete d.dias[v];
+      else d.dias[v] = d.ultimoLugar || (lugaresDraft(d).length===1 ? lugaresDraft(d)[0] : '');
+      return;
+    }
+    if(k==='skillsSel'){
+      const i = d.skills.findIndex(s=>s.id===v);
+      if(i >= 0) d.skills.splice(i, 1);
+      else if(d.skills.length >= 3) wz.aviso = {skillsSel: 'Máximo 3. Quita una para elegir otra.'};
+      else { const t = d.skillsTengo.find(s=>s.id===v); d.skills.push({id: v, nivel: t ? t.nivel : ''}); }
+      return;
+    }
+    if(k==='tengoSel'){
+      const i = d.skillsTengo.findIndex(s=>s.id===v);
+      if(i >= 0) d.skillsTengo.splice(i, 1); else d.skillsTengo.push({id: v, nivel: ''});
+      return;
+    }
+    if(k==='dinSel'){ if(v in d.fs.dinamicos) delete d.fs.dinamicos[v]; else d.fs.dinamicos[v] = 'no-tengo'; return; }
+    const actual = getPath(d, k);
+    if(multi){
+      const l = arr(actual);
+      setPath(d, k, EXCLUSIVOS.includes(v) ? (l.includes(v) ? [] : [v]) : alternar(l.filter(x=>!EXCLUSIVOS.includes(x)), v));
+    } else setPath(d, k, actual===v && opcional ? '' : v); // en las opcionales, tocar de nuevo la marcada la desmarca
+    if(k.startsWith('dias.')) d.ultimoLugar = getPath(d, k);
+    if(k==='tipos'){
+      if(!d.tipos.includes(d.principal)) d.principal = '';
+      if(d.tipos.length===1) d.principal = d.tipos[0];
+    }
+  }
+  // Eventos del formulario (un solo listener por tipo)
   el('fichaWizard').addEventListener('input', e=>{
-    if(wz && skillsInput(wz.draft.skills, e)) return;
     const k = e.target.dataset && e.target.dataset.k;
-    if(k && wz) wz.draft[k] = e.target.value;
+    if(k && wz){ setPath(wz.draft, k, e.target.value); guardarBorrador(); }
   });
   el('fichaWizard').addEventListener('change', e=>{
-    if(e.target.id==='wz_consent' && wz) wz.draft.consentimiento = e.target.checked;
+    if(!wz) return;
+    if(e.target.id==='wz_consent'){ wz.draft.consentimiento = e.target.checked; guardarBorrador(); }
+    if(e.target.type==='date' && e.target.dataset.k){ setPath(wz.draft, e.target.dataset.k, e.target.value); renderWizard(true); }
   });
   el('fichaWizard').addEventListener('click', e=>{
     if(!wz) return;
-    if(skillsClick(wz.draft.skills, e)) return;
     const chip = e.target.closest('.chip-opt');
     if(chip){
-      const grupo = chip.closest('.chip-opts'), k = grupo.dataset.k, v = chip.dataset.v;
-      if(grupo.dataset.multi==='true'){
-        wz.draft[k] = wz.draft[k].includes(v) ? wz.draft[k].filter(x=>x!==v) : wz.draft[k].concat(v);
-      } else wz.draft[k] = v;
-      grupo.querySelectorAll('.chip-opt').forEach(b=>{
-        const on = grupo.dataset.multi==='true' ? wz.draft[k].includes(b.dataset.v) : wz.draft[k]===b.dataset.v;
-        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-      });
+      const grupo = chip.closest('.chip-opts');
+      elegirChip(grupo.dataset.k, chip.dataset.v, grupo.dataset.multi==='true', grupo.dataset.opcional==='1');
+      renderWizard(true);
+      if(wz.aviso){ mostrarErrores(wz.aviso); wz.aviso = null; }
       return;
     }
-    if(e.target.closest('#wzLater')){ closeFichaWizard(); return; }
-    if(e.target.closest('#wzBack')){ if(wz.paso>0){ wz.paso--; renderWizard(); } return; }
+    const mv = e.target.closest('[data-mv]');
+    if(mv){
+      const lista = getPath(wz.draft, mv.dataset.list), i = +mv.dataset.i, j = i + (+mv.dataset.mv);
+      if(lista && j >= 0 && j < lista.length){ [lista[i], lista[j]] = [lista[j], lista[i]]; renderWizard(true); }
+      return;
+    }
+    const act = e.target.closest('[data-act]');
+    if(act){
+      if(act.dataset.act==='banda-add') wz.draft.bandas.push({color: '', kg: ''});
+      if(act.dataset.act==='banda-del') wz.draft.bandas.splice(+act.dataset.i, 1);
+      renderWizard(true);
+      return;
+    }
+    const ir = e.target.closest('[data-ir]');
+    if(ir){ wz.paso = +ir.dataset.ir; renderWizard(); return; }
+    if(e.target.closest('#wzLater')){
+      const crear = wz.modo==='crear';
+      closeFichaWizard(crear ? 'Tu avance quedó guardado. Puedes seguir cuando quieras en Ajustes → Mi ficha.' : null);
+      return;
+    }
+    if(e.target.closest('#wzBack')){
+      if(wz.modo==='editar') wz.paso = -1;
+      else if(wz.paso > 0) wz.paso--;
+      renderWizard();
+      return;
+    }
     if(e.target.closest('#wzNext')){
-      const errores = validarPaso(wz.paso);
+      const pasos = pasosActivos(wz.draft);
+      if(wz.paso < 0){
+        // Índice al editar: guarda solo si todo lo obligatorio está completo.
+        const i = pasos.findIndex(p=>Object.keys(erroresPaso(p, wz.draft)).length);
+        if(i < 0) guardarFicha();
+        else { wz.paso = i; renderWizard(); mostrarErrores(erroresPaso(pasos[i], wz.draft)); }
+        return;
+      }
+      const errores = erroresPaso(pasos[wz.paso], wz.draft);
       if(Object.keys(errores).length){ mostrarErrores(errores); return; }
-      if(wz.paso < PASOS.length-1){ wz.paso++; renderWizard(); }
+      if(wz.modo==='editar'){ wz.paso = -1; renderWizard(); }
+      else if(wz.paso < pasos.length-1){ wz.paso++; renderWizard(); }
       else guardarFicha();
     }
   });
+
+  // Resumen legible de la ficha: lo usan Ajustes → Mi ficha y las instrucciones para la IA.
+  function resumenFicha(f){
+    const L = [], add = (k, v) => { if(v!=null && String(v).trim()!=='') L.push([k, String(v)]); };
+    const et = etiquetaOpc, lista = (k, vals) => arr(vals).map(v=>et(k, v)).join(', ');
+    const min = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+    const fecha = v => v && isValidIsoDate(v) ? fmtDate(parseDate(v)) : '';
+    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad, sa = f.salud, r = f.recuperacion, pr = f.preferencias, sg = f.seguimiento;
+    add('Datos', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm${d.sexo && d.sexo!=='no-dice' ? ' · ' + min(et('sexo', d.sexo)) : ''}`);
+    add('Objetivo principal', o.principal ? et('tipos', o.principal) : 'Sin definir');
+    add('También', lista('tipos', o.tipos.filter(t=>t!==o.principal)));
+    add(o.tipos.some(t=>t.startsWith('competencia')) ? 'Fecha de la competencia' : 'Fecha límite',
+      fecha(o.fechaLimite) + (o.competenciaReps && o.competenciaReps.fechaFin ? ' al ' + fecha(o.competenciaReps.fechaFin) : ''));
+    const cr = o.competenciaReps;
+    if(cr){
+      const fmt = cr.formato==='tiempo' ? `tiempo límite de ${cr.tiempoLimiteSeg} s` : cr.formato==='metronomo' ? `con metrónomo (${cr.metronomo})` : min(et('repsFormato', cr.formato));
+      add('Competencia de repeticiones', [arr(cr.ejercicios).map(e=>e==='otro' ? (cr.otro || 'otro') : et('repsEj', e)).join(' → '), fmt,
+        'estándar ' + min(et('estandar', cr.estandar)), cr.pausas ? 'pausas: ' + min(et('sinoNs', cr.pausas)) : '',
+        cr.descansoCategorias ? 'descanso entre categorías: ' + min(et('descanso', cr.descansoCategorias)) : ''].filter(Boolean).join(' · '));
+      add('Reglamento', cr.reglamento);
+    }
+    const fs = o.freestyle;
+    if(fs){
+      add('Freestyle', [et('fsCategoria', fs.categoria), lista('fsEstilos', fs.estilos)].filter(Boolean).join(' · '));
+      add('Dinámicos', arr(fs.dinamicos).map(z=>`${dinTxt(z.id)} (${min(et('dinEstado', z.estado))})`).join(', '));
+      add('Experiencia acrobática', fs.experienciaAcrobatica ? et('acro', fs.experienciaAcrobatica) : '');
+      add('Rutina y trucos', fs.rutinaYTrucos);
+      add('Duración de la rutina', fs.duracionRutinaSeg ? fs.duracionRutinaSeg + ' s' : '');
+    }
+    const cl = o.competenciaLastre;
+    if(cl){
+      add('Competencia con lastre', [arr(cl.ejercicios).map(e=>e==='otro' ? (cl.otro || 'otro') : et('lastreEj', e)).join(', '),
+        cl.formato==='reps-peso-fijo' ? `repeticiones con ${String(cl.pesoFijoKg).replace('.', ',')} kg` : min(et('lastreFormato', cl.formato))].filter(Boolean).join(' · '));
+      add('Máximos con lastre', arr(cl.maximos).map(m=>`${m.ejercicio==='otro' ? (cl.otro || 'otro') : et('lastreEj', m.ejercicio)} +${m.kg ?? '?'} kg × ${m.reps ?? '?'}`).join(', '));
+      add('Categoría de peso', cl.categoriaPeso);
+    }
+    add('Skills que ya domina', arr(x.skillsActuales).map(s=>`${(catSkill(s.id) || {t: s.id}).t} (${min(nivelSkillTxt(s.id, s.nivel))})`).join(', '));
+    add('Skills a lograr o perfeccionar', o.skills.map(s=>`${s.prioridad}. ${(catSkill(s.id) || {t: s.id}).t} (${min(nivelSkillTxt(s.id, s.nivel))})`).join('; '));
+    add('Otras skills', o.skillsOtras);
+    add('Lo que más le importa', o.objetivoFisico ? et('fisico', o.objetivoFisico) : '');
+    add('Experiencia', (x.tiempoEntrenando ? et('tiempo', x.tiempoEntrenando) + ' entrenando calistenia' : '')
+      + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : ''}` : ''));
+    add('RIR o plan estructurado', sg.experienciaRIR ? et('rir', sg.experienciaRIR) : '');
+    add('Viene de', x.deporteAnterior);
+    add('Cómo entrena hoy', x.historial);
+    add('Entrena pierna y core', x.entrenaPiernaCore ? et('piernaCore', x.entrenaPiernaCore) : '');
+    add('Incluir pierna', x.incluirPierna ? et('incluirPierna', x.incluirPierna) : '');
+    add('Molestias al entrenar', sa.molestias==null ? 'Sin responder' : !sa.molestias.length ? 'Ninguna' : sa.molestias.map(m=>{
+      const det = [m.lado ? min(et('lado', m.lado)) : '', m.ejercicio ? 'en ' + m.ejercicio : '', m.desde ? min(et('desde', m.desde)) : '',
+        m.persiste===true ? 'sigue al día siguiente' : m.persiste===false ? 'no sigue al día siguiente' : '', m.causaPercibida ? 'causa: ' + m.causaPercibida : ''].filter(Boolean).join(', ');
+      return (m.zona==='otra' ? (m.cual || 'otra zona') : et('zonas', m.zona)) + (det ? ` (${det})` : '');
+    }).join('; '));
+    add('Lesiones anteriores', sa.lesionesPrevias);
+    add('Condiciones de salud', arr(sa.condiciones).map(c=>c==='otra' ? (sa.condicionOtra || 'otra') : et('condiciones', c)).join(', '));
+    add('Días', arr(di.dias).length ? di.dias.map(z=>`${diaTxt(z.dia)} (${min(et('lugar', z.lugar))})`).join(', ') : (di.diasPorSemana ? `${di.diasPorSemana} por semana` : ''));
+    add('Minutos por sesión', di.minutosPorSesion ? di.minutosPorSesion + ' min' + (di.incluyeCalentamiento===true ? ', con calentamiento incluido' : di.incluyeCalentamiento===false ? ', sin contar el calentamiento' : '') : '');
+    add('Horario', di.horario ? et('horario', di.horario) : '');
+    add('Sesiones cortas en casa', di.sesionesCortasCasa ? (di.sesionesCortasCasa.puede ? `Sí${di.sesionesCortasCasa.porSemana ? ', ' + di.sesionesCortasCasa.porSemana + ' por semana' : ''}` : 'No') : '');
+    LUGARES.filter(l=>di.equipamientoPorLugar && di.equipamientoPorLugar[l]).forEach(l=>add('Equipamiento ' + EN_LUGAR[l], lista('equipo', di.equipamientoPorLugar[l])));
+    add('Zona de caída blanda', di.zonaCaidaBlanda===true ? 'Sí' : di.zonaCaidaBlanda===false ? 'No' : '');
+    add('Bandas', arr(di.bandas).map(b=>[b.color, b.resistenciaKg!=null ? String(b.resistenciaKg).replace('.', ',') + ' kg' : ''].filter(Boolean).join(' ')).join(', '));
+    add('Lastre', di.lastre ? [di.lastre.kg!=null ? String(di.lastre.kg).replace('.', ',') + ' kg' : '', di.lastre.tipo ? min(et('lastreTipo', di.lastre.tipo)) : ''].filter(Boolean).join(', ') : '');
+    add('Sueño', r.suenoHoras ? et('sueno', r.suenoHoras) + ' por noche' : '');
+    add('Además en la semana', lista('actividad', r.cargaExterna));
+    add('Estrés (1-5)', r.estres);
+    add('Época pesada', r.epocaPesada);
+    add('Faltaría a un entreno', r.frecuenciaFaltas ? et('faltas', r.frecuenciaFaltas) : '');
+    add('Disfruta', pr.disfruta);
+    add('No quiere hacer', pr.evita);
+    add('Formato que lo motiva', pr.formato ? et('formato', pr.formato) : '');
+    add('Puede enviar videos', sg.puedeEnviarVideos===true ? 'Sí' : sg.puedeEnviarVideos===false ? 'No' : '');
+    return L;
+  }
+
+  // ---- Exportar la ficha para trabajarla con una IA ----
+  function testsFichaTexto(f){
+    return arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).map(t=>{
+      const p = [];
+      TESTS_CAMPOS.forEach(([k, lbl])=>{ if(typeof t[k]==='number') p.push(`${lbl.toLowerCase()} ${t[k]}`); });
+      if(typeof t.planchaSeg==='number') p.push(`plancha ${t.planchaSeg} s`);
+      SKILLS.forEach(s=>{ const v = t.skills && t.skills[s.k]; if(v) p.push(`${s.t} ${skillNivel(s.k, v.nivel).t} ${v.seg} s`); });
+      return `- ${t.fecha}${t.etiqueta ? ' (' + t.etiqueta + ')' : ''}: ${p.join(', ') || 'sin datos'}`;
+    });
+  }
+  // Tests guardados por los planes: {id: {etiqueta: {fecha: {valor, unidad, nombre}}}}
+  function testsPlanTexto(){
+    const out = [], all = allTests();
+    Object.keys(all).forEach(id=>Object.keys(all[id] || {}).forEach(et=>Object.keys(all[id][et] || {}).sort().forEach(fe=>{
+      const v = all[id][et][fe] || {};
+      out.push(`- ${v.nombre || id} (${et}, ${fe}): ${v.valor} ${v.unidad || ''}`.trim());
+    })));
+    return out;
+  }
+  function textoFichaIA(f){
+    const tf = testsFichaTexto(f), tp = testsPlanTexto();
+    return `FICHA DE ATLETA — ${f.datos.nombre}
+Exportada desde la app Mi Rutina el ${fmtDate(new Date())}${routine ? ` · plan actual: ${routineName(routine)}` : ''}.
+
+${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}
+
+TESTS DE LA FICHA:
+${tf.length ? tf.join('\n') : '- Aún no hay tests registrados.'}
+
+TESTS REGISTRADOS EN LOS PLANES:
+${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
+  }
+  // Escribe un archivo y abre Compartir (Android) o lo descarga (navegador). Lanza el error si falla.
+  async function compartirArchivo(nombre, texto, titulo, dialogo){
+    const FS = isNative ? window.Capacitor.Plugins.Filesystem : null;
+    const SH = isNative ? window.Capacitor.Plugins.Share : null;
+    if(FS && SH){
+      // El WebView de Android no descarga archivos: se escribe en caché y se abre el menú Compartir.
+      const res = await FS.writeFile({path: nombre, data: texto, directory: 'CACHE', encoding: 'utf8'});
+      await SH.share({title: titulo, files: [res.uri], dialogTitle: dialogo});
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([texto], {type: 'application/json'}));
+      a.download = nombre; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    }
+  }
+  async function exportarFicha(){
+    const f = getFicha(); if(!f) return;
+    const datos = {
+      tipo: 'ficha-atleta-mi-rutina', exportada: new Date().toISOString(),
+      nota: 'Ficha de atleta exportada desde la app Mi Rutina. "resumen" es la versión legible; "ficha" trae todos los datos (formato de FICHA_ATLETA.md, versión 2); "testsDelPlan" son los tests registrados en los planes, por id, etiqueta y fecha.',
+      resumen: textoFichaIA(f).split('\n'),
+      ficha: f,
+      testsDelPlan: allTests(),
+      planActual: routine ? {nombre: routineName(routine), fechaInicio: localStorage.getItem('calistenia_fechaInicio') || null} : null
+    };
+    const quien = (f.datos.nombre || 'atleta').split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '') || 'atleta';
+    try{
+      await compartirArchivo(`ficha-${quien}-${isoDate(new Date())}.json`, JSON.stringify(datos, null, 2), 'Ficha de atleta', 'Guardar ficha en…');
+      setStatus('fichaStatus', 'Ficha lista ✓ Súbela a tu IA junto con FORMATO_RUTINA.md.');
+    }catch(e){
+      if(/cancel/i.test(String(e && e.message))) setStatus('fichaStatus', 'Exportación cancelada.', false);
+      else setStatus('fichaStatus', 'No se pudo exportar la ficha (' + (e && e.message || e) + ').', false);
+    }
+  }
 
   // ---- Ajustes → Mi ficha ----
   function testsHistorialHtml(tests){
@@ -3181,26 +3905,36 @@ Cuando tengas todo, responde SOLO con el JSON`;
   function renderFichaBox(){
     const box = el('fichaBox'), f = getFicha();
     if(!f){
-      box.innerHTML = `<p class="set-tip" style="margin:0 0 10px;">Aún no completas tu ficha. Son 4 pasos cortos y sirven para analizar tu progreso y ajustar tu plan.</p>
-        <button class="file-btn" id="fbCrear">🧍 Completar mi ficha</button>`;
+      const borrador = leerJSON(LS_FICHA_BORRADOR, null);
+      box.innerHTML = borrador
+        ? `<p class="set-tip" style="margin:0 0 10px;">Dejaste tu ficha a medias: vas en el paso ${(+borrador.paso || 0) + 1}. Sigue donde quedaste.</p>
+          <button class="file-btn" id="fbCrear">🧍 Seguir con mi ficha</button>`
+        : `<p class="set-tip" style="margin:0 0 10px;">Aún no completas tu ficha. Son entre 8 y 12 pantallas cortas (7 a 10 minutos) y sirven para armar y ajustar tu plan.</p>
+          <button class="file-btn" id="fbCrear">🧍 Completar mi ficha</button>`;
       el('fbCrear').addEventListener('click', ()=>openFichaWizard('crear'));
       el('fichaInfo').textContent = 'Pendiente';
       return;
     }
-    const d = f.datos || {}, x = f.experiencia || {}, di = f.disponibilidad || {}, tests = arr(f.tests);
-    el('fichaInfo').innerHTML = `<b>${escapeHtml(txt(d.nombre))}</b> · ${escapeHtml(etiquetaOpc('nivel', x.nivel))}`;
-    const fila = (k, v) => v ? `<div class="ficha-row"><span>${k}</span><b>${v}</b></div>` : '';
+    const tests = arr(f.tests);
+    el('fichaInfo').innerHTML = `<b>${escapeHtml(txt(f.datos.nombre))}</b>${f.experiencia.nivel ? ' · ' + escapeHtml(etiquetaOpc('nivel', f.experiencia.nivel)) : ''}`;
+    const faltan = faltanEnFicha(f);
     box.innerHTML = `
-      ${fila('Edad · peso · estatura', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm`)}
-      ${fila('Experiencia', escapeHtml(etiquetaOpc('tiempo', x.tiempoEntrenando)))}
-      ${fila('Objetivos', arr(x.objetivos).map(o=>escapeHtml(etiquetaOpc('objetivos', o))).join(', '))}
-      ${fila('Disponibilidad', `${di.diasPorSemana} días · ${di.minutosPorSesion} min · ${arr(di.lugares).map(o=>escapeHtml(etiquetaOpc('lugar', o))).join(', ')}`)}
-      ${fila('Equipamiento', arr(di.equipamiento).map(o=>escapeHtml(etiquetaOpc('equipamiento', o))).join(', ') || 'Ninguno')}
-      ${fila('Lesiones o molestias', f.salud && f.salud.lesiones ? escapeHtml(f.salud.lesiones) : 'Ninguna')}
+      ${faltan.length ? `<div class="pv-box warn">A tu ficha le faltan datos en: <b>${faltan.join(', ')}</b>. Toca <b>Editar ficha</b> para completarlos.</div>` : ''}
+      ${resumenFicha(f).map(([k, v])=>`<div class="ficha-row"><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join('')}
       <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
       <button class="file-btn" id="fbTests" style="margin-top:12px;">📏 Registrar nuevos tests</button>
-      <button class="file-btn" id="fbEditar">✏️ Editar ficha</button>`;
+      <button class="file-btn" id="fbEditar">✏️ Editar ficha</button>
+      <div class="wz-sec" style="margin-top:16px;">Trabajar tu ficha con una IA</div>
+      <p class="set-tip" style="margin:0 0 10px;">Incluye todo lo que respondiste y tus tests (los de la ficha y los de tus planes).</p>
+      <button class="file-btn" id="fbExportar">📤 Exportar ficha (archivo)</button>
+      <button class="file-btn" id="fbCopiar">📋 Copiar ficha como texto</button>
+      <div class="set-status" id="fichaStatus"></div>`;
     el('fbEditar').addEventListener('click', ()=>openFichaWizard('editar'));
+    el('fbExportar').addEventListener('click', exportarFicha);
+    el('fbCopiar').addEventListener('click', async ()=>{
+      try{ await copiarTexto(textoFichaIA(getFicha())); setStatus('fichaStatus', 'Ficha copiada ✓ Pégala en tu IA.'); }
+      catch(e){ setStatus('fichaStatus', 'No se pudo copiar (' + (e && e.message || e) + ').', false); }
+    });
     el('fbTests').addEventListener('click', openNuevosTests);
   }
   function openNuevosTests(){
@@ -3472,19 +4206,8 @@ Cuando tengas todo, responde SOLO con el JSON`;
   async function exportarRespaldo(){
     const texto = JSON.stringify(armarRespaldo());
     const nombre = 'mi-rutina-respaldo-' + isoDate(new Date()) + '.json';
-    const FS = isNative ? window.Capacitor.Plugins.Filesystem : null;
-    const SH = isNative ? window.Capacitor.Plugins.Share : null;
     try{
-      if(FS && SH){
-        // El WebView de Android no descarga archivos: se escribe en caché y se abre el menú Compartir.
-        const res = await FS.writeFile({path: nombre, data: texto, directory: 'CACHE', encoding: 'utf8'});
-        await SH.share({title: 'Respaldo de Mi Rutina', files: [res.uri], dialogTitle: 'Guardar respaldo en…'});
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([texto], {type: 'application/json'}));
-        a.download = nombre; a.click();
-        setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
-      }
+      await compartirArchivo(nombre, texto, 'Respaldo de Mi Rutina', 'Guardar respaldo en…');
       setStatus('backupStatus', 'Respaldo listo ✓ Guárdalo en Drive o en Archivos.');
     }catch(e){
       if(/cancel/i.test(String(e && e.message))) setStatus('backupStatus', 'Exportación cancelada.', false);
