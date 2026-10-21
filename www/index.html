@@ -484,9 +484,10 @@
 
   /* Selector Simple | Detallado */
   .mode-switch{ display:flex; gap:4px; padding:4px; margin-bottom:12px; background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:999px; }
-  .mode-opt{ flex:1; min-height:42px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .25s ease, color .2s ease; }
-  .mode-opt.on{ background:var(--grad); color:#fff; box-shadow:0 4px 14px rgba(var(--accent-rgb),.35); }
+  .mode-opt, .reg-opt{ flex:1; min-height:42px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .25s ease, color .2s ease; }
+  .mode-opt.on, .reg-opt.on{ background:var(--grad); color:#fff; box-shadow:0 4px 14px rgba(var(--accent-rgb),.35); }
   .set-sec .mode-switch{ margin:0; background:var(--surface-2); }
+  .set-sec .mode-switch + .set-tip{ margin-top:12px; }
 
   /* Modo Simple: se ocultan los extras; las tarjetas y el registro son los mismos */
   body.modo-simple #btnAutoreg, body.modo-simple #btnCoach, body.modo-simple #dayBody .cat-legend,
@@ -931,6 +932,17 @@
     </section>
 
     <section class="set-sec">
+      <div class="set-head"><span class="ico">📝</span><div><div class="t">Registro</div><div class="s">Anotar cómo te fue o solo ver tu entrenamiento.</div></div></div>
+      <div class="mode-switch" role="radiogroup" aria-label="Registro">
+        <button type="button" class="reg-opt" data-reg="registrar" role="radio">Registrar</button>
+        <button type="button" class="reg-opt" data-reg="ver" role="radio">Solo ver</button>
+      </div>
+      <p class="set-tip"><b>Registrar:</b> anotas reps, RIR y notas de cada serie; se guarda y se envía a tu Google Sheet.<br>
+        <b>Solo ver:</b> ves tu entrenamiento con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Lo que ya registraste no se borra, y la vista Simple o Detallado sigue igual.</p>
+      <p class="set-tip">Con <b>Solo ver</b> los tests del plan no guardan resultados; para medir tus máximos usa la sesión de entrada (Mi ficha).</p>
+    </section>
+
+    <section class="set-sec">
       <div class="set-head"><span class="ico">🧍</span><div><div class="t">Mi ficha</div><div class="s" id="fichaInfo"></div></div></div>
       <div id="fichaBox"></div>
     </section>
@@ -980,6 +992,7 @@
           <li>En <b>Registro</b> anotas el entrenamiento del día elegido: toca un ejercicio para abrirlo.</li>
           <li>Anota <b>reps y RIR</b> de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado.</li>
           <li>Al terminar, toca <b>Guardar entrenamiento</b> (se envía a tu Google Sheet si la conectaste).</li>
+          <li>¿Solo quieres ver tu plan, sin anotar? En Ajustes → <b>Registro</b> elige <b>Solo ver</b>.</li>
         </ol>
       </details>
       <button class="file-btn" id="btnVerTutorial" style="margin-top:12px;">🧭 Ver tutorial del modo actual</button>
@@ -1164,7 +1177,7 @@
   // Si el entrenamiento de hoy ya se guardó, el Inicio avanza solo al próximo entrenamiento.
   function computeFocusIndex(){
     const t = computeTodayIndex();
-    if(esEntreno(t) && diaGuardado(t)){ const n = siguienteEntreno(t); if(n>=0) return n; }
+    if(!soloVer && esEntreno(t) && diaGuardado(t)){ const n = siguienteEntreno(t); if(n>=0) return n; }
     return t;
   }
   const fechaDe = i => { const d = new Date(startDate); d.setDate(d.getDate()+i); return d; };
@@ -1188,7 +1201,7 @@
   // "Guardar entrenamiento": fijo abajo y siempre visible en los días de entrenamiento.
   function updateSaveBar(){
     const d = flatDays[viewIndex];
-    if(!d || d.descanso || !d.ejercicios.length){ el('saveBar').style.display = 'none'; return; }
+    if(!d || d.descanso || !d.ejercicios.length || soloVer){ el('saveBar').style.display = 'none'; return; }
     el('saveBar').style.display = 'block';
   }
 
@@ -1376,6 +1389,47 @@
   }
   document.addEventListener('click', e=>{ const b = e.target.closest('.mode-opt'); if(b) setModo(b.dataset.modo); });
   applyModo();
+
+  // ---------- Registrar o "Solo ver" ----------
+  // Independiente de Simple/Detallado. Con "Solo ver" no se piden datos, no se escribe en el registro ni se
+  // envía nada a la Google Sheet; lo ya registrado se conserva intacto para cuando se vuelva a registrar.
+  const LS_REGISTRO = 'calistenia_registro';
+  let soloVer = localStorage.getItem(LS_REGISTRO)==='ver';
+  function applyRegistro(){
+    document.body.classList.toggle('solo-ver', soloVer);
+    document.querySelectorAll('.reg-opt').forEach(b=>{ const on = (b.dataset.reg==='ver')===soloVer; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    const lbl = soloVer ? 'Entreno' : 'Registro';
+    el('tabDia').setAttribute('aria-label', lbl);
+    el('tabDia').querySelector('span').textContent = lbl;
+  }
+  function setRegistro(ver){
+    if(!!ver===soloVer) return;
+    soloVer = !!ver;
+    localStorage.setItem(LS_REGISTRO, soloVer ? 'ver' : 'registrar');
+    applyRegistro();
+    if(routine && flatDays.length){ renderDay(); if(tabActual==='dashboard') renderDashboard(); }
+  }
+  document.addEventListener('click', e=>{ const b = e.target.closest('.reg-opt'); if(b) setRegistro(b.dataset.reg==='ver'); });
+  applyRegistro();
+  // Los ✓ de "Solo ver" solo guían la sesión: se guardan aparte del registro y se olvidan al día siguiente.
+  const LS_HECHOS_VER = 'calistenia_soloVerHechos';
+  function hechosVer(){
+    const v = leerJSON(LS_HECHOS_VER, {});
+    return isObj(v) && v.fecha===isoDate(new Date()) && isObj(v.dias) ? v.dias : {};
+  }
+  function estadoDia(idx){
+    if(!soloVer) return loadDayState(idx);
+    const marcados = hechosVer()[idx] || {}, st = {};
+    Object.keys(marcados).forEach(i=>{ st[i] = {completado: true}; });
+    return st;
+  }
+  function guardarEstadoDia(idx, st){
+    if(!soloVer){ saveDayState(idx, st); return; }
+    const dias = hechosVer();
+    dias[idx] = {};
+    Object.keys(st).forEach(i=>{ if(isObj(st[i]) && st[i].completado) dias[idx][i] = true; });
+    localStorage.setItem(LS_HECHOS_VER, JSON.stringify({fecha: isoDate(new Date()), dias}));
+  }
 
   // ---------- Manual del plan ----------
   // El plan puede cargarse con advertencias, así que todo se lee defensivamente.
@@ -1688,8 +1742,8 @@
       .filter(et=>et!==t.etiqueta).map(et=>({et, best: testBest(t.id, et)})).filter(x=>x.best);
     const comp = otras.map(x=>`<div>${escapeHtml(txt(x.et))}: <b>${fmtTestVal(x.best.valor, unidad)}</b>${actual ? ' '+deltaHtml(x.best.valor, actual.valor, unidad) : ''}</div>`).join('');
     return `<div class="lbl">📏 Test ${escapeHtml(txt(t.etiqueta))}</div>
-      <div class="test-now">${actual ? `Máximo ${escapeHtml(txt(t.etiqueta))} guardado: <b>${fmtTestVal(actual.valor, unidad)}</b>` : 'Anota el resultado en las series.'}</div>
-      <div class="sub">${regla} como referencia.</div>
+      <div class="test-now">${actual ? `Máximo ${escapeHtml(txt(t.etiqueta))} guardado: <b>${fmtTestVal(actual.valor, unidad)}</b>` : soloVer ? 'Día de test: haz tu serie máxima.' : 'Anota el resultado en las series.'}</div>
+      <div class="sub">${soloVer ? 'En Solo ver el resultado no se guarda; si quieres guardarlo, cambia a Registrar en Ajustes → Registro.' : regla + ' como referencia.'}</div>
       ${comp ? `<div class="test-cmp">${comp}</div>` : ''}`;
   }
 
@@ -1781,7 +1835,7 @@
         <div class="ses-next"><b>${escapeHtml(flatDays[sig].nombre)}</b><span>${fmtDate(fecha)} · Semana ${flatDays[sig].semana}</span></div></div>` + notaDescanso
         + (modo==='detallado' ? proximoEventoHtml() : '');
     }
-    const st = loadDayState(viewIndex);
+    const st = estadoDia(viewIndex);
     let filas = '', bloqueAnt = null;
     d.ejercicios.forEach((ex, i)=>{
       const b = isObj(ex.bloque) && ex.bloque.id!=null ? ex.bloque : null;
@@ -1881,7 +1935,7 @@
     else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
 
     // Imagen a pantalla completa que se funde con el fondo (estilo póster) + recuadros de datos.
-    const st = loadDayState(viewIndex);
+    const st = estadoDia(viewIndex);
     const hechos = today.ejercicios.filter((ex,i)=>st[i] && st[i].completado).length;
     const stats = esDiaDescanso ? "" : `<div class="hero-stats">
         <div class="stat"><div class="k">Ejercicios</div><div class="v">${today.ejercicios.length}</div></div>
@@ -1906,7 +1960,7 @@
   function dayNavHtml(){
     const prev = anteriorEntreno(viewIndex), next = siguienteEntreno(viewIndex);
     const d = flatDays[viewIndex], t = computeTodayIndex();
-    const avanzado = viewIndex>t && esEntreno(t) && diaGuardado(t);
+    const avanzado = !soloVer && viewIndex>t && esEntreno(t) && diaGuardado(t);
     return `<div class="day-nav">
       <button type="button" class="dn-btn" data-nav="prev" ${prev<0 ? 'disabled' : ''} aria-label="Entrenamiento anterior">‹</button>
       <div class="dn-center">
@@ -1953,10 +2007,10 @@
 
     el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Semana ${d.semana} · Día ${d.diaSemana}</span><span class="rh-rel">${relativoDia(viewIndex)}</span></div>
       <div class="rh-name">${escapeHtml(d.nombre)}</div>
-      <div class="rh-date">${fmtDate(viewDate)}${diaGuardado(viewIndex) ? ' · <span class="rh-ok">✓ guardado</span>' : ''} · <span class="rh-hint">el día se elige en Inicio</span></div>`;
+      <div class="rh-date">${fmtDate(viewDate)}${!soloVer && diaGuardado(viewIndex) ? ' · <span class="rh-ok">✓ guardado</span>' : ''} · <span class="rh-hint">${soloVer ? 'solo ver: no se registra nada' : 'el día se elige en Inicio'}</span></div>`;
 
 
-    dayState = loadDayState(viewIndex);
+    dayState = estadoDia(viewIndex);
     const body = el('dayBody');
     body.innerHTML='';
 
@@ -1973,7 +2027,7 @@
     el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'block' : 'none';
 
 
-    if(d.sinRegistro){
+    if(d.sinRegistro && !soloVer){
       body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
     }
 
@@ -2044,6 +2098,14 @@
         </div>`;
       }
       const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
+      if(soloVer) return `
+        ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
+        ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
+        ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">✂️ Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
+        ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
+        ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
+        ${restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : ''}
+        ${enBloque ? '' : `<button class="done-btn" data-i="${i}">${st.completado ? '&#10003; Hecho' : 'Marcar como hecho'}</button>`}`; // Solo ver: sin campos de registro
       return `
         ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
         ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
@@ -2114,12 +2176,12 @@
           ${filas}
         </div>
         <div class="ex-side"><span class="ex-status" aria-label="${todos?'Completado':'Pendiente'}">&#10003;</span>${CHEVRON}</div>`,
-        secciones + `<button class="done-btn blk-done" data-block="${g.idx.join(',')}">${todos ? '&#10003; Bloque completado' : 'Completar bloque'}</button>`);
+        secciones + `<button class="done-btn blk-done" data-block="${g.idx.join(',')}">${todos ? (soloVer ? '&#10003; Bloque hecho' : '&#10003; Bloque completado') : (soloVer ? 'Marcar bloque como hecho' : 'Completar bloque')}</button>`);
       card.dataset.i = g.idx[0];
       body.appendChild(card);
     });
 
-    if(rpeActivo()){
+    if(rpeActivo() && !soloVer){
       const rpe = document.createElement('div');
       rpe.className = 'rpe-card';
       rpe.innerHTML = rpeCardInner(dayState.rpeSesion);
@@ -2151,7 +2213,7 @@
         const idx = btn.dataset.block.split(',').map(Number);
         const todos = idx.every(i=>dayState[i] && dayState[i].completado);
         idx.forEach(i=>{ dayState[i] = dayState[i] || defaultExState(d.ejercicios[i]); dayState[i].completado = !todos; });
-        saveDayState(viewIndex, dayState);
+        guardarEstadoDia(viewIndex, dayState);
         renderDay(); // la tarjeta sigue abierta (openEx usa la clave del bloque)
       });
     });
@@ -2161,19 +2223,19 @@
         const ex = d.ejercicios[i];
         dayState[i] = dayState[i] || defaultExState(ex);
         dayState[i].completado = !dayState[i].completado;
-        saveDayState(viewIndex, dayState);
+        guardarEstadoDia(viewIndex, dayState);
         const done = dayState[i].completado;
         const card = btn.closest('.exercise');
         const unidad = btn.closest('.blk-ex') || card; // dentro de un bloque, la sección del ejercicio
         unidad.classList.toggle('done', done);
         unidad.querySelector('.ex-status').setAttribute('aria-label', done ? 'Completado' : 'Pendiente');
-        btn.innerHTML = done ? '&#10003; Completado' : 'Marcar como completado';
+        btn.innerHTML = soloVer ? (done ? '&#10003; Hecho' : 'Marcar como hecho') : (done ? '&#10003; Completado' : 'Marcar como completado');
         if(card.classList.contains('block-card')){
           const secs = [...card.querySelectorAll('.blk-ex')], n = secs.filter(s=>s.classList.contains('done')).length;
           card.classList.toggle('done', n===secs.length);
           card.querySelector('.blk-count').textContent = n+'/'+secs.length;
           card.querySelectorAll('.blk-row').forEach((r,k)=>r.classList.toggle('done', secs[k].classList.contains('done')));
-          card.querySelector('.blk-done').innerHTML = n===secs.length ? '&#10003; Bloque completado' : 'Completar bloque';
+          card.querySelector('.blk-done').innerHTML = n===secs.length ? (soloVer ? '&#10003; Bloque hecho' : '&#10003; Bloque completado') : (soloVer ? 'Marcar bloque como hecho' : 'Completar bloque');
         }
         const bandBox = unidad.querySelector('.band-box');
         if(bandBox) bandBox.innerHTML = bandBoxInner(ex, dayState[i]);
@@ -4472,7 +4534,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     c.innerHTML = `
       ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
       <h2 class="wz-title" style="margin-top:6px;">¿Cómo quieres ver tu entrenamiento?</h2>
-      <p class="wz-sub">Ambos modos usan el mismo plan y el mismo registro; solo cambia cuánta información ves. Puedes cambiarlo cuando quieras arriba en la pestaña <b>Registro</b>.</p>
+      <p class="wz-sub">Ambos modos usan el mismo plan; solo cambia cuánta información ves. Puedes cambiarlo cuando quieras arriba en la pestaña <b>${soloVer ? 'Entreno' : 'Registro'}</b>.</p>
       ${['simple','detallado'].map(m=>`
         <div class="mc-card mc-${m}">
           ${previewModoHtml(m)}
@@ -4487,10 +4549,33 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   el('modoChooser').addEventListener('click', e=>{
     const b = e.target.closest('[data-elegir]'); if(!b) return;
     const m = b.dataset.elegir;
-    setOnboarding({modoElegido: m});
+    setModo(m, {sinOferta: true});
+    preguntarRegistro(m);
+  });
+  const REG_FRASE = {
+    registrar: 'Anotas reps, RIR y cómo te fue en cada ejercicio; se guarda y se envía a tu Google Sheet. Ideal para seguir tu progreso.',
+    ver: 'Ves tu plan día a día con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Ideal si solo quieres saber qué te toca.'
+  };
+  function preguntarRegistro(m){
+    const c = el('modoChooser');
+    c.innerHTML = `
+      <h2 class="wz-title" style="margin-top:6px;">¿Vas a registrar tus entrenamientos?</h2>
+      <p class="wz-sub">Puedes cambiarlo cuando quieras en Ajustes → Registro.</p>
+      ${['registrar','ver'].map(r=>`
+        <div class="mc-card mc-${m}">
+          <div class="mc-name">${r==='registrar' ? '📝 Registrar' : '👀 Solo ver'}</div>
+          <p class="mc-txt">${REG_FRASE[r]}</p>
+          <button type="button" class="mc-btn" data-elegir-reg="${r}" data-modo-elegido="${m}">${r==='registrar' ? 'Quiero registrar' : 'Solo quiero ver'}</button>
+        </div>`).join('')}`;
+    c.scrollTop = 0;
+  }
+  el('modoChooser').addEventListener('click', e=>{
+    const b = e.target.closest('[data-elegir-reg]'); if(!b) return;
+    const m = b.dataset.modoElegido;
+    setOnboarding({modoElegido: m, registroElegido: b.dataset.elegirReg});
+    setRegistro(b.dataset.elegirReg==='ver');
     el('modoChooser').classList.remove('show');
     document.body.classList.remove('wz-open');
-    setModo(m, {sinOferta: true});
     showTab('dashboard');
     if(routine && flatDays.length) setTimeout(()=>startTour(m), 250);
   });
@@ -4514,20 +4599,22 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   const tarjetaSimple = () => tarjetas().find(c=>c.querySelector('.rir-info')) || tarjetas()[0];
   const tarjetaConExtra = () => tarjetas().find(c=>c.querySelector('.ex-extra:not(.test-box)')) || tarjetas()[0];
   const PASO_DIA = {prep: ()=>{ showTab('dashboard'); }, target: ()=>document.querySelector('#dashboardView .day-nav'),
-    titulo: 'Elige el día', texto: 'Con ‹ › pasas entre tus entrenamientos y todo el Inicio cambia: imagen, objetivos y ejercicios. «Volver a hoy» te trae de regreso. Lo que registres va al día que elijas aquí.'};
+    titulo: 'Elige el día', texto: ()=>'Con ‹ › pasas entre tus entrenamientos y todo el Inicio cambia: imagen, objetivos y ejercicios. «Volver a hoy» te trae de regreso.' + (soloVer ? '' : ' Lo que registres va al día que elijas aquí.')};
   const PASO_PLAN_NUEVO = {prep: ()=>{}, target: ()=>el('btnSettings'),
     titulo: 'Cargar un plan nuevo', texto: 'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan». También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina. Siempre verás una vista previa antes de cargarlo.'};
   const TOURS = {
     simple: [
       PASO_DIA,
       {prep: irADiaConEjercicios, target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.ex-summary'); },
-        titulo: 'Registro: toca un ejercicio', texto: 'En la pestaña Registro anotas el día elegido. Cada tarjeta muestra series, repeticiones, descanso y RIR; tócala para abrirla (al abrir otra, la anterior se cierra).'},
+        titulo: ()=>soloVer ? 'Entreno: toca un ejercicio' : 'Registro: toca un ejercicio',
+        texto: ()=>(soloVer ? 'En la pestaña Entreno ves el día elegido.' : 'En la pestaña Registro anotas el día elegido.') + ' Cada tarjeta muestra series, repeticiones, descanso y RIR; tócala para abrirla (al abrir otra, la anterior se cierra).'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
         target: ()=>{ const c = tarjetaSimple(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
         titulo: 'Registra reps y RIR', texto: 'Anota lo que hiciste en cada serie. El RIR son las repeticiones que te quedaron en reserva: si tienes dudas, toca la ⓘ junto al RIR, arriba en la tarjeta. Con ⏱ inicias el descanso.'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
         target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.done-btn'); },
-        titulo: 'Completa el ejercicio', texto: 'Cuando termines, márcalo como completado. Al final toca «Guardar entrenamiento»: verás un resumen y el Inicio pasará solo a tu próximo entrenamiento.'},
+        titulo: ()=>soloVer ? 'Marca lo que vas haciendo' : 'Completa el ejercicio',
+        texto: ()=>soloVer ? 'Con ⏱ inicias el descanso. Cuando termines un ejercicio, márcalo como hecho para no perderte: en Solo ver no se anota ni se envía nada.' : 'Cuando termines, márcalo como completado. Al final toca «Guardar entrenamiento»: verás un resumen y el Inicio pasará solo a tu próximo entrenamiento.'},
       PASO_PLAN_NUEVO
     ],
     detallado: [
@@ -4583,7 +4670,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     Object.assign(hole.style, {left:(r.left-pad)+'px', top:(r.top-pad)+'px', width:(r.width+pad*2)+'px', height:(r.height+pad*2)+'px'});
     const total = tour.pasos.length, ultimo = tour.i===total-1;
     pop.innerHTML = `<div class="tp-count">${tour.i+1}/${total}</div>
-      <div class="tp-title">${p.titulo}</div><div class="tp-text">${p.texto}</div>
+      <div class="tp-title">${typeof p.titulo==='function' ? p.titulo() : p.titulo}</div><div class="tp-text">${typeof p.texto==='function' ? p.texto() : p.texto}</div>
       <div class="tp-btns"><button type="button" class="tp-skip" id="tourSkip">Saltar</button><button type="button" class="tp-next" id="tourNext">${ultimo ? 'Listo' : 'Siguiente'}</button></div>`;
     // Globo debajo del elemento si cabe; si no, arriba.
     const vw = window.innerWidth, vh = window.innerHeight, ancho = Math.min(340, vw-24);
