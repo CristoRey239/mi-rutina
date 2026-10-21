@@ -268,7 +268,7 @@
   }
   .sheet .primary{ background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
   .sheet .ghost{ background:transparent; color:var(--text-muted); }
-  .sheet .file-btn{
+  .sheet .file-btn, .wizard .file-btn{
     display:block; width:100%; text-align:center; background:var(--surface-2); border:1px dashed var(--border);
     border-radius:10px; padding:14px; color:var(--text-muted); font-size:13.5px; cursor:pointer; margin-top:6px;
   }
@@ -454,7 +454,7 @@
   .set-head .t{ font-size:15.5px; font-weight:700; }
   .set-head .s{ font-size:12.5px; color:var(--text-muted); margin-top:2px; line-height:1.4; }
   .set-head .s b{ color:var(--text); }
-  .settings-view .file-btn{ min-height:48px; border-style:solid; color:var(--text); font-weight:700; }
+  .settings-view .file-btn, .wizard .file-btn{ min-height:48px; border-style:solid; color:var(--text); font-weight:700; }
   .settings-view details{ margin-top:12px; border-top:1px solid rgba(255,255,255,0.06); }
   .set-tip{ font-size:12px; color:var(--text-faint); line-height:1.5; margin:10px 0 0; }
   .set-tip b{ color:var(--text-muted); }
@@ -577,6 +577,11 @@
   .sk-mv button{ width:40px; height:40px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-size:17px; cursor:pointer; }
   .sk-mv button:disabled{ opacity:.3; cursor:default; }
   .sk-sel .wz-help{ margin:8px 0 0; }
+  .mov-ico{ font-size:22px; line-height:1; }
+  .sk-tag{ font-size:11.5px; font-weight:700; color:var(--accent-soft); flex-shrink:0; }
+  .entrada-card{ margin:14px 0 0; }
+  /* El cronómetro de descanso se ve sobre la sesión de entrada, justo encima de sus botones */
+  body.wz-open .rest-timer-bar{ z-index:90; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); }
   .sk-sel .sk-head + .sk-head{ margin-top:4px; }
   .sk-sel .wz-field{ margin:10px 0 0; }
   .sk-sel .pv-box{ margin:12px 0 0; }
@@ -869,6 +874,7 @@
       <span class="w-txt"><b>Aún no tengo plan</b><small>Créalo con una IA (ChatGPT, Claude, Gemini…) en pocos minutos.</small></span>
       <span class="w-arrow">›</span>
     </button>
+    <div id="entradaEmpty"></div>
   </div>
 
   <div id="appContent" style="display:none;">
@@ -1042,6 +1048,7 @@
 
 <!-- Ficha de atleta: formulario por pasos a pantalla completa -->
 <div class="wizard" id="fichaWizard" role="dialog" aria-modal="true" aria-labelledby="wzTitle"></div>
+<div class="wizard" id="entradaWizard" role="dialog" aria-modal="true" aria-labelledby="seTitle"></div>
 
 <!-- Elección de modo (después de la ficha) -->
 <div class="wizard" id="modoChooser" role="dialog" aria-modal="true" aria-label="Elige cómo ver tu entrenamiento"></div>
@@ -1295,6 +1302,7 @@
     el('ajustesView').style.display = enAjustes ? 'block' : 'none';
     el('appContent').style.display = !enAjustes && conPlan ? 'block' : 'none';
     el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
+    if(!enAjustes && !conPlan) el('entradaEmpty').innerHTML = entradaCardHtml();
     el('dashboardView').style.display = tabActual==='dashboard' ? 'block' : 'none';
     el('diaView').style.display = tabActual==='dia' ? 'block' : 'none';
     el('planView').style.display = tabActual==='plan' ? 'block' : 'none';
@@ -1888,7 +1896,7 @@
           ${intensidadChip && !esDiaDescanso ? `<div class="chips">${intensidadChip}</div>` : ""}
           <div class="desc">${esDiaDescanso ? "Sin entrenamiento este día. Aprovecha para recuperar." : moodDesc}</div>
         </div>
-      </div>${dayNavHtml()}${stats}`;
+      </div>${dayNavHtml()}${stats}${entradaCardHtml()}`;
 
     el("dashboardView").innerHTML = heroHtml + sesionHtml(today);
     updateParallax();
@@ -2868,14 +2876,8 @@ REGLAS:
   function promptIA(){
     const f = getFicha();
     if(!f) return PROMPT_IA;
-    const t =arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).pop();
-    let tests = '';
-    if(t){
-      tests = `- Últimos tests (${t.fecha}): dominadas ${t.dominadas ?? '—'}, flexiones ${t.flexiones ?? '—'}, fondos ${t.fondos ?? '—'}`;
-      const sk = SKILLS.filter(s=>t.skills && t.skills[s.k]).map(s=>`${s.t} ${skillNivel(s.k, t.skills[s.k].nivel).t} ${t.skills[s.k].seg} s`);
-      tests += sk.length ? '; ' + sk.join('; ') : '; sin skills (planche, front lever y handstand aún no los tengo)';
-      tests += '\n';
-    }
+    const lt = testsFichaTexto(f);
+    const tests = lt.length ? 'MIS TESTS:\n' + lt.join('\n') + '\n' : '';
     const datos = `MIS DATOS (${f.datos.nombre}):
 ${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}
 ${tests}
@@ -2922,7 +2924,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
   const CONSENT_TXT = 'Acepto que mis datos de la ficha y de mis entrenamientos se usen para analizar mi progreso y ajustar mi plan.';
   const OPC = {
     tiempo: [['<6m','Menos de 6 meses'],['6-12m','6 a 12 meses'],['1-2a','1 a 2 años'],['2-4a','2 a 4 años'],['4+a','Más de 4 años']],
-    nivel: [['principiante','Principiante'],['intermedio','Intermedio'],['avanzado','Avanzado']],
+    nivel: [['principiante','Principiante'],['intermedio','Intermedio'],['intermedio-resistencia','Intermedio en resistencia'],['avanzado','Avanzado']],
     objetivos: [['fuerza','Fuerza'],['hipertrofia','Hipertrofia'],['muscle-up','Muscle-up'],['front-lever','Front lever'],['handstand','Handstand'],['planche','Planche'],['resistencia','Resistencia'],['salud','Salud general']],
     lugar: [['parque','Parque'],['casa','Casa'],['gimnasio','Gimnasio']],
     sexo: [['mujer','Mujer'],['hombre','Hombre'],['no-dice','Prefiero no decir']],
@@ -2958,7 +2960,10 @@ Cuando tengas todo, responde SOLO con el JSON`;
     actividad: [['oficina','Trabajo de oficina'],['fisico','Trabajo físico'],['estudio','Estudio'],['turnos','Turnos'],['deporte','Otro deporte'],['ninguna','Ninguna de esas']],
     estres: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5']],
     faltas: [['casi-nunca','Casi nunca'],['a-veces','A veces'],['seguido','Seguido']],
-    formato: [['series','Series tradicionales'],['circuitos','Circuitos o EMOM'],['igual','Me da igual']]
+    formato: [['series','Series tradicionales'],['circuitos','Circuitos o EMOM'],['igual','Me da igual']],
+    movilidad: [['si','Sí'],['a-medias','A medias'],['no','No']],
+    lsitVar: [['tuck','Tuck'],['una-pierna','Una pierna'],['completo','Completo'],['ninguna','Aún no lo sostengo']],
+    videoQue: [['serie-maxima','Una serie máxima'],['skill','El intento de mi skill principal']]
   };
   const TESTS_CAMPOS = [['dominadas','Dominadas','reps'],['flexiones','Flexiones','reps'],['fondos','Fondos','reps']];
   // Skills por nivel: la mejor progresión que se logra y cuántos segundos se sostiene. Si no se tiene, se omite.
@@ -3745,6 +3750,8 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const min = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
     const fecha = v => v && isValidIsoDate(v) ? fmtDate(parseDate(v)) : '';
     const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad, sa = f.salud, r = f.recuperacion, pr = f.preferencias, sg = f.seguimiento;
+    add('Sesión de entrada', f.estado.sesionEntrada ? fecha(f.estado.sesionEntrada.slice(0, 10)) : 'No realizada: el plan debe partir con una semana de test');
+    if(isObj(f.movilidad)) add('Movilidad', MOVILIDAD.filter(m=>f.movilidad[m.k]).map(m=>`${m.t.toLowerCase()} ${et('movilidad', f.movilidad[m.k]).toLowerCase()}`).join(', '));
     add('Datos', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm${d.sexo && d.sexo!=='no-dice' ? ' · ' + min(et('sexo', d.sexo)) : ''}`);
     add('Objetivo principal', o.principal ? et('tipos', o.principal) : 'Sin definir');
     add('También', lista('tipos', o.tipos.filter(t=>t!==o.principal)));
@@ -3778,7 +3785,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     add('Otras skills', o.skillsOtras);
     add('Lo que más le importa', o.objetivoFisico ? et('fisico', o.objetivoFisico) : '');
     add('Experiencia', (x.tiempoEntrenando ? et('tiempo', x.tiempoEntrenando) + ' entrenando calistenia' : '')
-      + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : ''}` : ''));
+      + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : x.nivelFuente==='sesion-entrada' ? ' (calculado en la sesión de entrada)' : ''}` : ''));
     add('RIR o plan estructurado', sg.experienciaRIR ? et('rir', sg.experienciaRIR) : '');
     add('Viene de', x.deporteAnterior);
     add('Cómo entrena hoy', x.historial);
@@ -3814,6 +3821,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
   // ---- Exportar la ficha para trabajarla con una IA ----
   function testsFichaTexto(f){
     return arr(f.tests).slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1).map(t=>{
+      if(t.etiqueta==='entrada') return `- ${t.fecha} (sesión de entrada): ${lineasTestEntrada(t).join('; ')}`;
       const p = [];
       TESTS_CAMPOS.forEach(([k, lbl])=>{ if(typeof t[k]==='number') p.push(`${lbl.toLowerCase()} ${t[k]}`); });
       if(typeof t.planchaSeg==='number') p.push(`plancha ${t.planchaSeg} s`);
@@ -3878,10 +3886,420 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     }
   }
 
+  // ---------- Sesión de entrada (FICHA_ATLETA.md, fase 3) ----------
+  // Guiada, en el parque. Guarda los resultados en ficha.tests (etiqueta "entrada"), la movilidad en
+  // ficha.movilidad, el nivel calculado en ficha.experiencia.nivel y los máximos en el almacén de tests
+  // de los planes (LS_TESTS) con la etiqueta "entrada", para que un plan use "etiquetaRef": "entrada".
+  const LS_ENTRADA_BORRADOR = 'calistenia_entrada_borrador';
+  const MOVILIDAD = [
+    {k: 'hombros', ico: '🙆', t: 'Hombros', d: 'De espalda contra la pared, lleva los brazos estirados sobre la cabeza hasta tocar la pared sin despegar la zona lumbar.'},
+    {k: 'compresion', ico: '🧘', t: 'Compresión', d: 'Sentado con las piernas estiradas, toca tus pies sin doblar las rodillas.'},
+    {k: 'munecas', ico: '✋', t: 'Muñecas', d: 'En cuadrupedia, lleva los hombros por delante de las manos sin sentir dolor.'}
+  ];
+  const usaPierna = f => f.experiencia.incluirPierna==='si' || f.objetivo.skills.some(s=>s.id==='pistol') || arr(f.experiencia.skillsActuales).some(s=>s.id==='pistol');
+  const TESTS_BASE = [
+    {k: 'dominadas', t: 'Dominadas', tipo: 'reps', campo: 'dominadas', testId: 'dominadas-max', unidad: 'reps',
+      como: 'Agarre prono a lo ancho de los hombros. Desde brazos estirados hasta pasar la barbilla sobre la barra, sin balanceo.',
+      alt: [['australianas', 'Australianas', 'reps'], ['dominadaNegativaSeg', 'Dominada negativa', 's de bajada'], ['colgadoSeg', 'Colgado pasivo', 's']]},
+    {k: 'fondos', t: 'Fondos en paralelas', tipo: 'reps', campo: 'fondos', testId: 'fondos-max', unidad: 'reps',
+      como: 'Baja hasta que el hombro quede a la altura del codo y sube hasta estirar los brazos.',
+      alt: [['fondosBanco', 'Fondos en banco con piernas estiradas', 'reps'], ['fondoNegativoSeg', 'Fondo negativo', 's de bajada']]},
+    {k: 'flexiones', t: 'Flexiones', tipo: 'reps', campo: 'flexiones', testId: 'flexiones-max', unidad: 'reps',
+      como: 'Cuerpo recto de la cabeza a los talones, pecho casi al suelo y brazos estirados arriba.',
+      alt: [['flexionesRodillas', 'Flexiones con rodillas apoyadas o inclinadas', 'reps']]},
+    {k: 'pike', t: 'Flexiones de pica', tipo: 'reps', campo: 'pikePushUps', testId: 'pike-max', unidad: 'reps',
+      como: 'Cadera alta, en forma de V invertida. Baja la cabeza hacia el suelo entre las manos y empuja hasta estirar los brazos.'},
+    {k: 'mu', t: 'Muscle up', tipo: 'reps', campo: 'muscleUp', testId: 'mu-max', unidad: 'reps', noTengo: true,
+      como: 'Desde colgado, sube y pasa por encima de la barra hasta estirar los brazos. Cuenta solo las reps con el estándar que entrenas.'},
+    {k: 'hollow', t: 'Hollow body hold', tipo: 'seg', campo: 'hollowSeg', testId: 'hollow-max', unidad: 's',
+      como: 'Boca arriba, zona lumbar pegada al suelo, brazos y piernas estirados y despegados. Para el cronómetro cuando la lumbar se despegue.'},
+    {k: 'lsit', t: 'L-sit', tipo: 'lsit', campo: 'lsit', testId: 'lsit-max', unidad: 's',
+      como: 'En paralelas o en el suelo, piernas al frente sin tocar el suelo. Elige la variante que puedes sostener y mide los segundos.'},
+    {k: 'sentadillas', t: 'Sentadillas', tipo: 'reps', campo: 'sentadillas', testId: 'sentadillas-max', unidad: 'reps', si: usaPierna,
+      como: 'Baja hasta que la cadera quede bajo la rodilla, con los talones apoyados, y sube hasta estirar las piernas.'}
+  ];
+  const ALT_TXT = TESTS_BASE.flatMap(b=>b.alt || []);
+  const COMP_A_BASE = {dominadas: 'dominadas', fondos: 'fondos', 'muscle-up': 'mu', flexiones: 'flexiones', sentadillas: 'sentadillas'};
+  const SK_ESTATICAS = ['handstand','front-lever','back-lever','planche','victorian','lsit','human-flag'];
+  const SK_AVANZADAS = ['planche','front-lever','back-lever','victorian','human-flag','dragon-flag','press-handstand','dominada-una-mano','flexion-un-brazo','hspu'];
+  // Niveles de skill que por sí solos ubican al atleta como avanzado (FICHA_ATLETA.md, sección 6).
+  const NIVEL_AVANZADO = {planche: ['straddle','full'], 'front-lever': ['straddle','full'], victorian: ['una-pierna','straddle','full'], 'human-flag': ['full'],
+    hspu: ['libre','90'], handstand: ['una-mano'], 'press-handstand': ['libre-juntas'], 'dominada-una-mano': ['completa'], 'flexion-un-brazo': ['completa']};
+  const unidadSkill = (id, nivel) => !nivel || nivel==='no-tengo' ? null : /negativ/.test(nivel) ? 'bajada' : SK_ESTATICAS.includes(id) ? 's' : 'reps';
+  const nombreComp = (f, e) => e==='otro' ? ((f.objetivo.competenciaReps || {}).otro || 'Otro ejercicio') : etiquetaOpc('repsEj', e);
+  const compDe = f => arr((f.objetivo.competenciaReps || {}).ejercicios);
+
+  // Skills a medir: las metas (por prioridad) y después las que ya domina.
+  function skillsSesion(f){
+    const out = [];
+    arr(f.objetivo.skills).slice().sort((a,b)=>(a.prioridad||0)-(b.prioridad||0)).forEach(s=>out.push({id: s.id, nivel: s.nivel, meta: true}));
+    arr(f.experiencia.skillsActuales).forEach(s=>{ if(!out.some(x=>x.id===s.id)) out.push({id: s.id, nivel: s.nivel, meta: false}); });
+    return out.filter(s=>catSkill(s.id));
+  }
+  function entradaVacia(f){
+    const d = {mov: {}, t: {}, alt: {}, comp: {}, sk: {}, video: {link: '', que: ''}};
+    TESTS_BASE.forEach(b=>{ d.t[b.k] = {reps: '', quiebre: '', seg: '', variante: '', noTengo: ''}; });
+    compDe(f).forEach(e=>{ d.comp[e] = {reps: '', quiebre: ''}; });
+    skillsSesion(f).forEach(s=>{ d.sk[s.id] = {nivel: s.nivel && s.nivel!=='no-se' ? s.nivel : '', valor: ''}; });
+    return d;
+  }
+  function pasosEntrada(f){
+    const comp = compDe(f), reemplazados = comp.map(e=>COMP_A_BASE[e]).filter(Boolean);
+    const p = [{id: 'intro'}, {id: 'movilidad'}];
+    TESTS_BASE.filter(b=>(!b.si || b.si(f)) && !reemplazados.includes(b.k)).forEach(b=>p.push({id: 't:'+b.k, b}));
+    comp.forEach((e, i)=>p.push({id: 'c:'+e, e, i, n: comp.length}));
+    if(skillsSesion(f).length) p.push({id: 'skills'});
+    p.push({id: 'video'}, {id: 'resumen'});
+    return p;
+  }
+
+  // Convierte el borrador al test que se guarda en ficha.tests.
+  function construirTest(f, d){
+    const num = v => String(v==null ? '' : v).trim()==='' ? null : +v;
+    const comp = compDe(f);
+    const fuente = k => { const e = comp.find(x=>COMP_A_BASE[x]===k); return e ? d.comp[e] : d.t[k]; };
+    const aplica = b => comp.some(x=>COMP_A_BASE[x]===b.k) || !b.si || b.si(f);
+    const t = {fecha: isoDate(new Date()), etiqueta: 'entrada'}, quiebre = {};
+    TESTS_BASE.forEach(b=>{
+      const s = fuente(b.k) || {};
+      if(!aplica(b)) t[b.campo] = null;
+      else if(b.tipo==='reps'){
+        if(b.noTengo && s.noTengo==='si'){ t[b.campo] = 0; quiebre[b.campo] = null; }
+        else { t[b.campo] = num(s.reps); quiebre[b.campo] = num(s.quiebre); }
+      }
+      else if(b.tipo==='seg') t[b.campo] = num(s.seg);
+      else t[b.campo] = s.variante ? {variante: s.variante, seg: s.variante==='ninguna' ? null : num(s.seg)} : null;
+    });
+    t.quiebre = quiebre;
+    const alt = {};
+    TESTS_BASE.filter(b=>b.alt && t[b.campo]===0).forEach(b=>b.alt.forEach(([k])=>{ if(num(d.alt[k])!=null) alt[k] = num(d.alt[k]); }));
+    t.alternativas = Object.keys(alt).length ? alt : null;
+    t.competencia = comp.length ? comp.map(e=>({ejercicio: e==='otro' ? nombreComp(f, e) : e, reps: num(d.comp[e].reps), quiebre: num(d.comp[e].quiebre)})) : null;
+    const sk = {};
+    skillsSesion(f).forEach(s=>{
+      const m = d.sk[s.id]; if(!m || !m.nivel) return;
+      const u = unidadSkill(s.id, m.nivel);
+      sk[s.id] = u==='reps' ? {nivel: m.nivel, reps: num(m.valor)} : u ? {nivel: m.nivel, seg: num(m.valor), unidad: u==='bajada' ? 's de bajada' : 's'} : {nivel: m.nivel};
+    });
+    t.skills = sk;
+    t.video = d.video.link.trim() ? {link: d.video.link.trim(), que: d.video.que || null} : null;
+    return t;
+  }
+  function nivelCalculado(t, f){
+    const n = k => t[k] || 0;
+    const niveles = {};
+    arr(f.experiencia.skillsActuales).forEach(s=>{ niveles[s.id] = s.nivel; });
+    Object.entries(t.skills || {}).forEach(([id, s])=>{ niveles[id] = s.nivel; });
+    const avanzadoPor = Object.entries(niveles).filter(([id, nv])=>(NIVEL_AVANZADO[id] || []).includes(nv)).map(([id, nv])=>`${catSkill(id).t} ${nivelSkillTxt(id, nv).toLowerCase()}`);
+    const crit = [['10 dominadas', n('dominadas')>=10], ['15 fondos', n('fondos')>=15], ['30 flexiones', n('flexiones')>=30], ['20 flexiones de pica', n('pikePushUps')>=20]];
+    const inter = crit.every(c=>c[1]);
+    const resist = inter && n('dominadas')>=15 && n('fondos')>=25 && n('flexiones')>=40;
+    return {nivel: avanzadoPor.length ? 'avanzado' : resist ? 'intermedio-resistencia' : inter ? 'intermedio' : 'principiante', crit, avanzadoPor};
+  }
+  function avisosEntrada(t, f, nv){
+    const a = [], n = k => t[k] || 0, base = ' Tu plan partirá construyendo la base para esta skill.';
+    const metas = skillsSesion(f).filter(s=>s.meta).map(s=>s.id);
+    if(metas.includes('muscle-up') && !(n('dominadas')>=10 && n('fondos')>=15)) a.push('Muscle up: el estricto pide 10 dominadas y 15 fondos.' + base);
+    ['planche','hspu'].forEach(id=>{ if(metas.includes(id) && n('pikePushUps')<15) a.push(`${catSkill(id).t}: pide 15 flexiones de pica.` + base); });
+    if(metas.includes('human-flag') && (n('dominadas')<10 || !arr(f.disponibilidad.equipamiento).includes('barra-vertical'))) a.push('Human flag: pide 10 dominadas y una barra vertical o espaldera.' + base);
+    if(metas.includes('press-handstand')){
+      const hs = (t.skills || {}).handstand, hsOk = hs && ['libre-10-30','libre-30','una-mano'].includes(hs.nivel), lsOk = t.lsit && t.lsit.variante==='completo';
+      if(!hsOk || !lsOk) a.push('Press a handstand: pide handstand libre de 10 s y L-sit completo.' + base);
+    }
+    if(nv.nivel==='principiante' && metas.some(id=>SK_AVANZADAS.includes(id))) a.push('Primero se consolidan los básicos; las progresiones de skill entran en paralelo, en dosis pequeñas.');
+    return a;
+  }
+  // Líneas legibles de un test de entrada (historial, exportación e instrucciones para la IA).
+  function lineasTestEntrada(t){
+    const L = [], q = t.quiebre || {};
+    // Los ejercicios medidos como competencia se muestran solo una vez (en la lista de competencia).
+    const enComp = arr(t.competencia).map(c=>({dominadas: 'Dominadas', fondos: 'Fondos', flexiones: 'Flexiones', 'muscle-up': 'Muscle up', sentadillas: 'Sentadillas'})[c.ejercicio]).filter(Boolean);
+    const reps = (lbl, v, qq) => v==null || enComp.includes(lbl) ? null : `${lbl} ${v}${qq!=null ? ` (técnica hasta la rep ${qq})` : ''}`;
+    L.push(reps('Dominadas', t.dominadas, q.dominadas), reps('Fondos', t.fondos, q.fondos), reps('Flexiones', t.flexiones, q.flexiones), reps('Flexiones de pica', t.pikePushUps, q.pikePushUps));
+    if(t.muscleUp!=null) L.push(t.muscleUp===0 ? 'Muscle up: no tiene' : reps('Muscle up', t.muscleUp, q.muscleUp));
+    if(t.hollowSeg!=null) L.push(`Hollow body ${t.hollowSeg} s`);
+    if(t.lsit) L.push(t.lsit.variante==='ninguna' ? 'L-sit: aún no lo sostiene' : `L-sit ${etiquetaOpc('lsitVar', t.lsit.variante).toLowerCase()} ${t.lsit.seg} s`);
+    if(t.sentadillas!=null) L.push(reps('Sentadillas', t.sentadillas, q.sentadillas));
+    const al = t.alternativas || {};
+    ALT_TXT.forEach(([k, lbl, u])=>{ if(al[k]!=null) L.push(`${lbl} ${al[k]} ${u}`); });
+    arr(t.competencia).forEach((c, i)=>L.push(`Competencia ${i+1}. ${etiquetaOpc('repsEj', c.ejercicio)} ${c.reps ?? '—'}${c.quiebre!=null ? ` (técnica hasta la rep ${c.quiebre})` : ''}`));
+    Object.entries(t.skills || {}).forEach(([id, s])=>{
+      const c = catSkill(id); if(!c) return;
+      L.push(`${c.t} ${nivelSkillTxt(id, s.nivel).toLowerCase()}${s.seg!=null ? ` · ${s.seg} ${s.unidad || 's'}` : s.reps!=null ? ` · ${s.reps} reps` : ''}`);
+    });
+    if(t.video) L.push(`Video: ${t.video.link}${t.video.que ? ' (' + etiquetaOpc('videoQue', t.video.que).toLowerCase() + ')' : ''}`);
+    return L.filter(Boolean);
+  }
+
+  // ---- Pantallas ----
+  let se = null; // {paso, draft}
+  function seInput(k, label, o = {}){
+    const v = getPath(se.draft, k), im = o.inputmode || 'numeric';
+    return `<div class="wz-field" data-f="${k}"><label for="se_${k}">${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
+      <div class="wz-input"><input id="se_${k}" data-k="${k}" type="${o.tipo || 'text'}" inputmode="${im}" ${im==='numeric' ? 'pattern="[0-9]*"' : ''} autocomplete="off" placeholder="${o.placeholder || ''}" value="${escapeHtml(v==null ? '' : v)}">${o.sufijo ? `<span class="suf">${o.sufijo}</span>` : ''}</div>
+      <div class="wz-err" id="seerr_${k}"></div></div>`;
+  }
+  function seChips(k, label, opciones, o = {}){
+    return `<div class="wz-field" data-f="${k}"><label>${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
+      ${chipsGrupo(k, opciones, getPath(se.draft, k), false, o.cls, o.opcional)}<div class="wz-err" id="seerr_${k}"></div></div>`;
+  }
+  const btnDescanso = `<button type="button" class="file-btn" data-descanso="180" style="margin-top:4px;">⏱ Descanso de 3 min antes del siguiente</button>`;
+  const camposReps = (p, b) => `<div class="wz-row">${seInput(p+'.reps', 'Reps totales', {sufijo: 'reps'})}${seInput(p+'.quiebre', 'Rep donde se rompió la técnica', {sufijo: 'rep', opcional: true})}</div>
+      <p class="wz-help" style="margin-top:-8px;">Si la técnica no se rompió hasta el final, deja vacía la segunda.</p>`;
+  function htmlPasoEntrada(p, f){
+    const d = se.draft;
+    if(p.id==='intro'){
+      const pasos = pasosEntrada(f), nTests = pasos.filter(x=>x.id.startsWith('t:')).length, nComp = compDe(f).length;
+      return `<div class="pv-box info"><h3>Qué vas a hacer</h3><ul>
+          <li>Movilidad: 3 pruebas rápidas (2 min).</li>
+          <li>${nTests} tests máximos, con 3 a 5 min de descanso entre cada uno.</li>
+          ${nComp ? `<li>${nComp} ${nComp===1 ? 'test' : 'tests'} de tu competencia, en su orden y con su estándar.</li>` : ''}
+          ${skillsSesion(f).length ? '<li>Tus skills: confirmar el nivel y medirlo.</li>' : ''}
+          <li>Un video (opcional).</li></ul></div>
+        <div class="pv-box info"><h3>Cómo contar</h3>Haz <b>una sola serie máxima</b> de cada test, con buena técnica. Anota las reps totales y en qué rep la técnica empezó a romperse: esa diferencia dice si te falta resistencia o técnica.</div>
+        <p class="wz-help">Necesitas barra, paralelas y un cronómetro (tu celular). Si tienes que irte, toca <b>Seguir más tarde</b>: lo que anotaste queda guardado.</p>`;
+    }
+    if(p.id==='movilidad') return MOVILIDAD.map(m=>`<div class="wz-field sk-sel" data-f="mov.${m.k}">
+        <div class="sk-head"><span class="mov-ico" aria-hidden="true">${m.ico}</span><b>${m.t}</b></div>
+        <div class="wz-help" style="margin:0 0 10px;">${m.d}</div>
+        ${chipsGrupo('mov.'+m.k, OPC.movilidad, d.mov[m.k] || '', false, 'sm')}
+        <div class="wz-err" id="seerr_mov.${m.k}"></div></div>`).join('')
+      + porQue('El handstand y el press dependen del hombro; el L-sit, la manna y el press, de la compresión; la planche y el handstand, de la muñeca.');
+    if(p.id.startsWith('t:')){
+      const b = p.b, s = d.t[b.k], pre = 't.'+b.k;
+      let h = '';
+      if(b.tipo==='reps'){
+        if(b.noTengo) h += seChips(pre+'.noTengo', '¿Tienes muscle up?', [['si', 'No tengo muscle up']], {opcional: true, ayuda: 'Si no te sale ninguno, márcalo y sigue.'});
+        if(!(b.noTengo && s.noTengo==='si')) h += camposReps(pre, b);
+        if(b.alt && String(s.reps).trim()==='0'){
+          h += `<div class="pv-box info"><h3>Como marcaste 0, mide estas alternativas</h3>Un 0 no dice desde dónde partir; la alternativa sí. Mide las que puedas.</div>`;
+          h += b.alt.map(([k, lbl, u])=>seInput('alt.'+k, lbl, {sufijo: u})).join('');
+          h += `<div class="wz-err" id="seerr_alt"></div>`;
+        }
+      } else if(b.tipo==='seg') h += seInput(pre+'.seg', 'Segundos', {sufijo: 's'});
+      else {
+        h += seChips(pre+'.variante', 'Variante', OPC.lsitVar);
+        if(s.variante && s.variante!=='ninguna') h += seInput(pre+'.seg', 'Segundos', {sufijo: 's'});
+      }
+      if(b.k==='dominadas') h += porQue('La diferencia entre las reps totales y la rep donde se rompe la técnica dice si te falta resistencia o técnica.');
+      return h + btnDescanso;
+    }
+    if(p.id.startsWith('c:')){
+      const pre = 'comp.'+p.e;
+      return camposReps(pre) + btnDescanso;
+    }
+    if(p.id==='skills'){
+      return skillsSesion(f).map(s=>{
+        const c = catSkill(s.id), m = d.sk[s.id], u = unidadSkill(s.id, m.nivel);
+        const lbl = u==='s' ? 'Segundos que la sostienes' : u==='bajada' ? 'Segundos de bajada' : 'Reps con buena técnica';
+        return `<div class="wz-field sk-sel" data-f="sk.${s.id}.nivel"><div class="sk-head"><b>${c.t}</b><span class="sk-tag">${s.meta ? 'Meta' : 'Ya la dominas'}</span></div>
+          <div class="wz-help" style="margin:0 0 8px;">Tu nivel hoy</div>
+          ${chipsGrupo(`sk.${s.id}.nivel`, [['no-tengo','No lo tengo']].concat(c.niveles), m.nivel, false, 'sm')}
+          <div class="wz-err" id="seerr_sk.${s.id}.nivel"></div>
+          ${u ? seInput(`sk.${s.id}.valor`, lbl, {sufijo: u==='reps' ? 'reps' : 's'}) : ''}</div>`;
+      }).join('') + btnDescanso;
+    }
+    if(p.id==='video') return seInput('video.link', 'Enlace al video', {opcional: true, inputmode: 'url', tipo: 'url', placeholder: 'https://…',
+        ayuda: 'Súbelo a Drive, YouTube (no listado) o Instagram y pega el enlace aquí.'})
+      + seChips('video.que', '¿Qué muestra?', OPC.videoQue, {opcional: true})
+      + porQue('Ver la técnica permite ajustar el plan mejor que los números solos.');
+    // resumen
+    const t = construirTest(f, d), nv = nivelCalculado(t, f), av = avisosEntrada(t, f, nv);
+    const filas = lineasTestEntrada(t).map(x=>`<div class="ficha-row"><b style="text-align:left;">${escapeHtml(x)}</b></div>`).join('');
+    const mov = MOVILIDAD.map(m=>`${m.t}: ${etiquetaOpc('movilidad', d.mov[m.k]).toLowerCase()}`).join(' · ');
+    return `<div class="pv-box info"><h3>Tu nivel: ${etiquetaOpc('nivel', nv.nivel)}</h3>
+        ${nv.avanzadoPor.length ? `Por tu nivel de skills (${escapeHtml(nv.avanzadoPor.join(', '))}).` : nv.crit.map(([c, ok])=>`${ok ? '✓' : '✗'} ${c}`).join(' · ')}
+        ${nv.nivel==='intermedio-resistencia' ? '<br>Además pasas las 15 dominadas, 25 fondos y 40 flexiones.' : ''}</div>
+      ${av.map(x=>`<div class="pv-box warn">${escapeHtml(x)}</div>`).join('')}
+      <div class="wz-sec">Movilidad</div><p class="wz-help">${escapeHtml(mov)}</p>
+      <div class="wz-sec">Tus resultados</div>${filas}
+      <p class="wz-help" style="margin-top:12px;">Al guardar, tus máximos quedan como punto de partida para tu próximo plan y entran en la exportación de tu ficha.</p>`;
+  }
+  function validarPasoEntrada(p, f){
+    const d = se.draft, e = {};
+    const ent = (k, min, max, msg) => { if(!esEntero(getPath(d, k), min, max)) e[k] = msg; };
+    const repsYQuiebre = pre => {
+      ent(pre+'.reps', 0, 300, 'Escribe las reps (0 si no te sale ninguna).');
+      const q = getPath(d, pre+'.quiebre');
+      if(String(q || '').trim()){
+        if(!esEntero(q, 1, 300)) e[pre+'.quiebre'] = 'Número entero, o déjalo vacío.';
+        else if(esEntero(getPath(d, pre+'.reps'), 0, 300) && +q > +getPath(d, pre+'.reps')) e[pre+'.quiebre'] = 'No puede ser mayor que las reps totales. ¿Error de tipeo?';
+      }
+    };
+    if(p.id==='movilidad') MOVILIDAD.forEach(m=>{ if(!d.mov[m.k]) e['mov.'+m.k] = 'Elige Sí, A medias o No.'; });
+    if(p.id.startsWith('t:')){
+      const b = p.b, s = d.t[b.k], pre = 't.'+b.k;
+      if(b.tipo==='reps' && !(b.noTengo && s.noTengo==='si')){
+        repsYQuiebre(pre);
+        if(b.alt && String(s.reps).trim()==='0'){
+          const llenas = b.alt.filter(([k])=>String(d.alt[k] || '').trim());
+          b.alt.forEach(([k])=>{ if(String(d.alt[k] || '').trim() && !esEntero(d.alt[k], 0, 600)) e['alt.'+k] = 'Número entero.'; });
+          if(!llenas.length) e.alt = 'Mide al menos una de las alternativas.';
+        }
+      }
+      if(b.tipo==='seg') ent(pre+'.seg', 0, 600, 'Escribe los segundos.');
+      if(b.tipo==='lsit'){
+        if(!s.variante) e[pre+'.variante'] = 'Elige la variante (o «Aún no lo sostengo»).';
+        else if(s.variante!=='ninguna') ent(pre+'.seg', 1, 600, 'Escribe los segundos.');
+      }
+    }
+    if(p.id.startsWith('c:')) repsYQuiebre('comp.'+p.e);
+    if(p.id==='skills') skillsSesion(f).forEach(s=>{
+      const m = d.sk[s.id];
+      if(!m.nivel) e[`sk.${s.id}.nivel`] = 'Elige tu nivel (o «No lo tengo»).';
+      else if(unidadSkill(s.id, m.nivel)) ent(`sk.${s.id}.valor`, 1, 600, 'Escribe cuánto (número entero).');
+    });
+    if(p.id==='video' && d.video.link.trim() && !/^https?:\/\/\S+$/i.test(d.video.link.trim())) e['video.link'] = 'Pega un enlace que empiece con https://';
+    return e;
+  }
+  function tituloPasoEntrada(p, f){
+    if(p.id==='intro') return ['Sesión de entrada', 'En el parque, descansado y después de calentar. Son unos 40 minutos.'];
+    if(p.id==='movilidad') return ['Movilidad', 'Tres pruebas rápidas. Responde con honestidad: sirven para elegir tus progresiones.'];
+    if(p.id.startsWith('t:')) return [p.b.t, p.b.como];
+    if(p.id.startsWith('c:')){
+      const cr = f.objetivo.competenciaReps || {};
+      const fmt = cr.formato==='tiempo' ? `con ${cr.tiempoLimiteSeg} s de límite` : cr.formato==='metronomo' ? `con metrónomo (${cr.metronomo})` : cr.formato==='fallo' ? 'al fallo' : '';
+      return [`${nombreComp(f, p.e)} · competencia ${p.i+1} de ${p.n}`, `Hazlo como en tu competencia${cr.estandar && cr.estandar!=='no-se' ? ', con estándar ' + etiquetaOpc('estandar', cr.estandar).toLowerCase() : ''}${fmt ? ' y ' + fmt : ''}. Este resultado reemplaza al test base del mismo ejercicio.`];
+    }
+    if(p.id==='skills') return ['Tus skills', 'Confirma tu nivel de hoy y mídelo: segundos si es un estático, reps si es dinámico.'];
+    if(p.id==='video') return ['Video (opcional)', 'Una serie máxima o el intento de tu skill principal.'];
+    return ['Tu resultado', 'Revisa que todo esté bien antes de guardar.'];
+  }
+  function renderEntrada(mantenerScroll){
+    const f = getFicha(), pasos = pasosEntrada(f);
+    if(se.paso > pasos.length-1) se.paso = pasos.length-1;
+    const p = pasos[se.paso], [titulo, sub] = tituloPasoEntrada(p, f), ultimo = se.paso===pasos.length-1;
+    const caja = el('entradaWizard'), scroll = caja.scrollTop;
+    caja.innerHTML = `
+      <div class="wz-top"><div class="wz-step">Sesión de entrada · Paso ${se.paso+1} de ${pasos.length}</div>
+        <button type="button" class="wz-later" id="seLater">Seguir más tarde</button></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((se.paso+1)/pasos.length*100)}%"></div></div>
+      <h2 class="wz-title" id="seTitle">${escapeHtml(titulo)}</h2>
+      <p class="wz-sub">${escapeHtml(sub)}</p>
+      <div class="wz-body">${htmlPasoEntrada(p, f)}</div>
+      <div class="wz-foot">
+        <button type="button" class="wz-btn ghost" id="seBack" ${se.paso===0 ? 'style="visibility:hidden"' : ''}>Atrás</button>
+        <button type="button" class="wz-btn primary" id="seNext">${se.paso===0 ? 'Empezar' : ultimo ? 'Guardar sesión' : 'Siguiente'}</button>
+      </div>`;
+    caja.scrollTop = mantenerScroll ? scroll : 0;
+    localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify({paso: se.paso, draft: se.draft}));
+  }
+  function erroresEntrada(e){
+    const caja = el('entradaWizard');
+    caja.querySelectorAll('.wz-err').forEach(x=>{ x.textContent = ''; });
+    caja.querySelectorAll('.wz-field').forEach(x=>x.classList.remove('bad'));
+    Object.entries(e).forEach(([k, msg])=>{
+      const er = el('seerr_'+k); if(er) er.textContent = msg;
+      const fld = caja.querySelector(`.wz-field[data-f="${k}"]`); if(fld) fld.classList.add('bad');
+    });
+    const primero = Object.keys(e)[0], obj = primero && (el('se_'+primero) || el('seerr_'+primero));
+    if(obj){ obj.scrollIntoView({block: 'center', behavior: 'smooth'}); if(obj.tagName==='INPUT') obj.focus({preventScroll: true}); }
+  }
+  function abrirEntrada(){
+    const f = getFicha();
+    if(!f){ alert('Primero completa tu ficha en Ajustes → Mi ficha.'); return; }
+    const b = leerJSON(LS_ENTRADA_BORRADOR, null), vacia = entradaVacia(f);
+    se = {paso: 0, draft: vacia};
+    if(b && isObj(b.draft)){
+      // Se mezcla con uno vacío por si la ficha cambió (skills o ejercicios de competencia nuevos).
+      const d = b.draft;
+      ['mov','alt','video'].forEach(k=>{ if(isObj(d[k])) Object.assign(vacia[k], d[k]); });
+      ['t','comp','sk'].forEach(k=>{ if(isObj(d[k])) Object.keys(vacia[k]).forEach(x=>{ if(isObj(d[k][x])) Object.assign(vacia[k][x], d[k][x]); }); });
+      se.paso = +b.paso || 0;
+    }
+    renderEntrada();
+    el('entradaWizard').classList.add('show');
+    document.body.classList.add('wz-open');
+  }
+  function cerrarEntrada(){
+    el('entradaWizard').classList.remove('show');
+    document.body.classList.remove('wz-open');
+    se = null;
+    if(tabActual==='ajustes') fillSettings();
+    if(tabActual==='dashboard' && routine && flatDays.length) renderDashboard();
+    applyTabVisibility();
+  }
+  function guardarEntrada(){
+    const f = getFicha(), t = construirTest(f, se.draft), nv = nivelCalculado(t, f), ahora = new Date().toISOString();
+    f.tests = arr(f.tests).filter(x=>!(x.fecha===t.fecha && x.etiqueta==='entrada')).concat(t).sort((a,b)=> a.fecha<b.fecha ? -1 : 1);
+    f.movilidad = Object.assign({}, se.draft.mov);
+    f.experiencia.nivel = nv.nivel;
+    f.experiencia.nivelFuente = 'sesion-entrada';
+    // Los niveles confirmados actualizan las metas y las skills que ya domina.
+    const actuales = arr(f.experiencia.skillsActuales).slice();
+    Object.entries(t.skills).forEach(([id, s])=>{
+      const meta = f.objetivo.skills.find(x=>x.id===id); if(meta) meta.nivel = s.nivel;
+      const i = actuales.findIndex(x=>x.id===id);
+      if(s.nivel==='no-tengo'){ if(i >= 0) actuales.splice(i, 1); }
+      else if(i >= 0) actuales[i].nivel = s.nivel;
+      else actuales.push({id, nivel: s.nivel});
+    });
+    f.experiencia.skillsActuales = actuales;
+    f.estado.sesionEntrada = ahora;
+    f.actualizada = ahora;
+    localStorage.setItem(LS_FICHA, JSON.stringify(f));
+    // Máximos al almacén de tests de los planes, con la etiqueta "entrada".
+    const all = allTests();
+    const guardar = (id, valor, unidad, nombre) => {
+      if(!(valor > 0)) return;
+      all[id] = all[id] || {}; all[id].entrada = all[id].entrada || {};
+      all[id].entrada[t.fecha] = {valor, unidad, nombre};
+    };
+    TESTS_BASE.forEach(b=>{
+      if(b.tipo==='lsit'){ if(t.lsit && t.lsit.seg) guardar(b.testId, t.lsit.seg, 's', `L-sit ${etiquetaOpc('lsitVar', t.lsit.variante).toLowerCase()}`); }
+      else guardar(b.testId, t[b.campo], b.unidad, b.t);
+    });
+    localStorage.setItem(LS_TESTS, JSON.stringify(all));
+    localStorage.removeItem(LS_ENTRADA_BORRADOR);
+    cerrarEntrada();
+    alert(`¡Sesión de entrada guardada! Tu nivel: ${etiquetaOpc('nivel', nv.nivel)}. Tus resultados quedaron en Ajustes → Mi ficha y entran en la exportación de tu ficha.`);
+  }
+  el('entradaWizard').addEventListener('input', e=>{
+    const k = e.target.dataset && e.target.dataset.k; if(!k || !se) return;
+    const antes = String(getPath(se.draft, k) || '').trim()==='0';
+    setPath(se.draft, k, e.target.value);
+    // Al escribir o borrar un 0 en reps, aparecen o se ocultan las alternativas.
+    if(/^t\.\w+\.reps$/.test(k) && antes !== (e.target.value.trim()==='0')){
+      renderEntrada(true);
+      const i = el('se_'+k); if(i){ i.focus({preventScroll: true}); i.setSelectionRange(i.value.length, i.value.length); }
+    } else localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify({paso: se.paso, draft: se.draft}));
+  });
+  el('entradaWizard').addEventListener('click', e=>{
+    if(!se) return;
+    const chip = e.target.closest('.chip-opt');
+    if(chip){
+      const g = chip.closest('.chip-opts'), k = g.dataset.k, v = chip.dataset.v;
+      setPath(se.draft, k, getPath(se.draft, k)===v && g.dataset.opcional==='1' ? '' : v);
+      renderEntrada(true);
+      return;
+    }
+    const ds = e.target.closest('[data-descanso]');
+    if(ds){ startRestTimer(+ds.dataset.descanso, 'siguiente test'); return; }
+    if(e.target.closest('#seLater')){ cerrarEntrada(); return; }
+    if(e.target.closest('#seBack')){ if(se.paso > 0){ se.paso--; renderEntrada(); } return; }
+    if(e.target.closest('#seNext')){
+      const f = getFicha(), pasos = pasosEntrada(f), err = validarPasoEntrada(pasos[se.paso], f);
+      if(Object.keys(err).length){ erroresEntrada(err); return; }
+      if(se.paso < pasos.length-1){ se.paso++; renderEntrada(); }
+      else guardarEntrada();
+    }
+  });
+  // Tarjeta del Inicio (y de la bienvenida sin plan) mientras no se haga la sesión de entrada.
+  function entradaCardHtml(){
+    const f = getFicha();
+    if(!f || f.estado.sesionEntrada) return '';
+    const b = leerJSON(LS_ENTRADA_BORRADOR, null);
+    return `<button type="button" class="w-opt entrada-card" data-entrada="1"><span class="ico">🏁</span>
+      <span class="w-txt"><b>${b ? 'Sigue tu sesión de entrada' : 'Sesión de entrada'}</b><small>${b ? 'Quedaste a medias: sigue donde ibas.' : 'Mide tus máximos en el parque (~40 min). Sin ella, tu plan parte con una semana de test.'}</small></span>
+      <span class="w-arrow">›</span></button>`;
+  }
+  document.addEventListener('click', e=>{ if(e.target.closest('[data-entrada]')) abrirEntrada(); });
+
   // ---- Ajustes → Mi ficha ----
   function testsHistorialHtml(tests){
     const ord = tests.slice().sort((a,b)=> a.fecha<b.fecha ? -1 : 1);
     return ord.slice().reverse().map((t, i)=>{
+      if(t.etiqueta==='entrada') return `<div class="ficha-test"><div class="ft-date">${isValidIsoDate(t.fecha) ? fmtDate(parseDate(t.fecha)) : escapeHtml(txt(t.fecha))} · sesión de entrada</div><div class="ft-vals">${lineasTestEntrada(t).map(x=>`<span class="ft-skill">${escapeHtml(x)}</span>`).join('')}</div></div>`;
       const prev = ord[ord.length-2-i];
       const delta = (dd, txtDelta) => dd ? ` <span class="delta ${dd>0?'up':'down'}">${txtDelta || ((dd>0?'+':'')+dd)}</span>` : '';
       let celdas = TESTS_CAMPOS.map(([k, lbl])=>{
@@ -3919,10 +4337,12 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     el('fichaInfo').innerHTML = `<b>${escapeHtml(txt(f.datos.nombre))}</b>${f.experiencia.nivel ? ' · ' + escapeHtml(etiquetaOpc('nivel', f.experiencia.nivel)) : ''}`;
     const faltan = faltanEnFicha(f);
     box.innerHTML = `
+      ${f.estado.sesionEntrada ? '' : '<div class="pv-box info">Aún no haces la <b>sesión de entrada</b>: sin ella, tu plan partirá con una semana de test.</div>'}
       ${faltan.length ? `<div class="pv-box warn">A tu ficha le faltan datos en: <b>${faltan.join(', ')}</b>. Toca <b>Editar ficha</b> para completarlos.</div>` : ''}
       ${resumenFicha(f).map(([k, v])=>`<div class="ficha-row"><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join('')}
       <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
-      <button class="file-btn" id="fbTests" style="margin-top:12px;">📏 Registrar nuevos tests</button>
+      <button class="file-btn" id="fbEntrada" style="margin-top:12px;">🏁 ${f.estado.sesionEntrada ? 'Repetir la sesión de entrada' : 'Hacer la sesión de entrada'}</button>
+      <button class="file-btn" id="fbTests">📏 Registrar nuevos tests</button>
       <button class="file-btn" id="fbEditar">✏️ Editar ficha</button>
       <div class="wz-sec" style="margin-top:16px;">Trabajar tu ficha con una IA</div>
       <p class="set-tip" style="margin:0 0 10px;">Incluye todo lo que respondiste y tus tests (los de la ficha y los de tus planes).</p>
@@ -3931,6 +4351,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       <div class="set-status" id="fichaStatus"></div>`;
     el('fbEditar').addEventListener('click', ()=>openFichaWizard('editar'));
     el('fbExportar').addEventListener('click', exportarFicha);
+    el('fbEntrada').addEventListener('click', abrirEntrada);
     el('fbCopiar').addEventListener('click', async ()=>{
       try{ await copiarTexto(textoFichaIA(getFicha())); setStatus('fichaStatus', 'Ficha copiada ✓ Pégala en tu IA.'); }
       catch(e){ setStatus('fichaStatus', 'No se pudo copiar (' + (e && e.message || e) + ').', false); }
