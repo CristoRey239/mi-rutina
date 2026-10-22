@@ -33,7 +33,7 @@ Reglas generales:
 > 8. Incluye el **`manual`** con toda la información del documento del plan (macrociclo, microciclo, tests, autorregulación, criterios de salida, progresiones, ajustes por fase, protocolos y notas). La sección `atleta` es opcional: la app no la muestra.
 > 9. En cada semana agrega `fase`, `tipo`, `objetivo` y, si aplica, `nota`. En cada día de entrenamiento agrega `objetivo`, `duracionEstimada` y `material`.
 > 10. Agrupa superseries, alternados y circuitos con `bloque` (mismo `id`, ejercicios **seguidos**). Escribe `progresion` como `"S11: … → S12: … → S13: …"` y agrega `cortes` cuando haya criterios técnicos para cortar la serie.
-> 11. Marca los tests con `test` (mismo `id` en todas las semanas de test, `etiqueta` como `"S10"`) y, en los ejercicios que dependen de un test, agrega `metronomo` con `porcentaje`, `testRef` y `etiquetaRef`.
+> 11. Marca los tests con `test` (mismo `id` en todas las semanas de test, `etiqueta` como `"S10"`) y, en los ejercicios que dependen de un test, agrega `metronomo` con `porcentaje`, `testRef` y `etiquetaRef`. **Todo ejercicio que se haga con metrónomo lleva el objeto `metronomo`, también los tests** (ej: `{ "bpm": 60, "subida": 1, "bajada": 1 }`, sin `porcentaje`): sin él, la app no muestra el botón para hacerlo sonar. Si la cadencia aún no se conoce, pon solo `bpm`.
 > 12. Incluye en `manual.bandas` el catálogo de bandas elásticas y, en los ejercicios asistidos, `banda` con `registrar: true` (y `sugerida` con el `id` de la banda del plan). Activa el RPE con `"registro": { "rpeSesion": true }`.
 > 13. Si te paso mi **ficha de atleta** (archivo `ficha-<nombre>-AAAA-MM-DD.json` o el texto "FICHA DE ATLETA" que copia la app), úsala como base del plan según la [sección 11](#11-ficha-del-atleta-v2-y-sesión-de-entrada): pregunta solo lo que falte o no calce. Si la ficha trae **sesión de entrada**, calcula las reps objetivo del metrónomo desde esos máximos con `"etiquetaRef": "entrada"`; si no la trae, empieza el plan con **una semana de test**.
 > 14. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
@@ -140,6 +140,11 @@ Reglas generales:
 | `porcentaje` | número | No | % del máximo del test para calcular las reps objetivo. Requiere `testRef`. |
 | `testRef` | texto | No | `id` del test de referencia. Debe existir un ejercicio con ese `test.id` (si no, advertencia). |
 | `etiquetaRef` | texto | No | Etiqueta del test de referencia (ej: `"S10"`). Si falta, se usa el mejor de todas las etiquetas. Con `"entrada"` se usa el máximo de la **sesión de entrada** de la ficha (ver [sección 11.3](#113-sesión-de-entrada-tests-y-máximos)). |
+
+Todo ejercicio con `metronomo` (y `bpm` válido) muestra el botón **▶ Iniciar metrónomo**: suena con
+un tono al empezar a subir y otro al empezar a bajar (según `subida` y `bajada`; sin fases, marca solo
+el beat) y cuenta las reps. Por eso los **tests con metrónomo también deben llevar el objeto**, aunque
+no tengan `porcentaje`: `{ "bpm": 60, "subida": 1, "bajada": 1 }`.
 
 Los `testRef` de la sesión de entrada (`dominadas-max`, `fondos-max`, `flexiones-max`, `pike-max`,
 `mu-max`, `hollow-max`, `lsit-max`, `sentadillas-max`) son válidos aunque el plan no tenga un
