@@ -379,6 +379,18 @@
   .ex-extra li{ font-size:13px; color:var(--text-muted); line-height:1.5; }
   .ex-extra.test-box{ border-left:3px solid var(--mint); border-radius:0 10px 10px 0; }
   .ex-extra.metro{ border-left:3px solid var(--accent); border-radius:0 10px 10px 0; }
+  .metro-ctrl{ display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+  .metro-play{ min-height:42px; padding:0 16px; border-radius:999px; border:1px solid rgba(var(--accent-rgb),.5); background:var(--surface-2); color:var(--text); font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+  .metro-play.on{ background:var(--grad); border-color:transparent; color:#fff; }
+  .metro-dot{ width:12px; height:12px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border); transition:background .05s; }
+  .metro-dot.on{ background:var(--accent); border-color:var(--accent); }
+  .metro-count{ font-size:13.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  .metro-count b{ color:var(--text); font-size:17px; }
+  .rec-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .rec-row input[type=checkbox]{ width:22px; height:22px; accent-color:var(--accent); flex-shrink:0; margin:0; }
+  .rec-row label{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:14px; cursor:pointer; }
+  .rec-row small{ font-size:12px; color:var(--text-muted); }
+  .rec-row input[type=time]{ background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 10px; font-family:inherit; font-size:14px; color-scheme:dark; }
   .ex-extra .test-now, .ex-extra .metro-line{ font-size:13.5px; color:var(--text); line-height:1.5; }
   .ex-extra .sub{ font-size:12px; color:var(--text-faint); line-height:1.45; margin-top:2px; }
   .ex-extra .test-cmp{ font-size:13px; color:var(--text-muted); margin-top:6px; }
@@ -491,7 +503,7 @@
 
   /* Modo Simple: se ocultan los extras; las tarjetas y el registro son los mismos */
   body.modo-simple #btnAutoreg, body.modo-simple #btnCoach, body.modo-simple #dayBody .cat-legend,
-  body.modo-simple .ex-extra:not(.test-box), body.modo-simple .tecnica-line{ display:none !important; }
+  body.modo-simple .ex-extra:not(.test-box):not(.metro), body.modo-simple .tecnica-line{ display:none !important; } /* el metrónomo se usa al entrenar: se ve en ambos modos */
   .rir-info{ display:none; }
   body.modo-simple .rir-info{
     display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:6px; padding:0;
@@ -761,7 +773,8 @@
   .nav-btn:active{ transform:scale(.97); }
 
   /* Botones principales con degradado */
-  .save-bar{ bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)); background:none; padding:12px 0 0; z-index:5; }
+  .save-bar{ position:static; background:none; padding:12px 0 0; margin-bottom:calc(var(--nav-h) + 12px); } /* al final de la pestaña, no fijo en pantalla; el margen deja verlo sobre la barra de pestañas */
+  .save-hint{ font-size:12px; color:var(--text-faint); text-align:center; margin:8px 0 0; }
   .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:#fff; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
   .sheet .row-btns button{ border-radius:999px; min-height:50px; }
   .today-pill, .day-switcher button.today-pill{ background:var(--grad); box-shadow:0 4px 14px rgba(var(--accent-rgb),.3); }
@@ -907,6 +920,7 @@
       <button class="coach-btn" id="btnCoach">🧠 Preguntar a mi entrenador</button>
       <div class="save-bar" id="saveBar" style="display:none;">
         <button class="save-btn" id="btnSave">Guardar entrenamiento</button>
+        <p class="save-hint" id="saveHint">Se guarda solo cuando completas todos los ejercicios.</p>
         <div class="save-status" id="saveStatus"></div>
       </div>
     </div>
@@ -940,6 +954,13 @@
       <p class="set-tip"><b>Registrar:</b> anotas reps, RIR y notas de cada serie; se guarda y se envía a tu Google Sheet.<br>
         <b>Solo ver:</b> ves tu entrenamiento con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Lo que ya registraste no se borra, y la vista Simple o Detallado sigue igual.</p>
       <p class="set-tip">Con <b>Solo ver</b> los tests del plan no guardan resultados; para medir tus máximos usa la sesión de entrada (Mi ficha).</p>
+    </section>
+
+    <section class="set-sec">
+      <div class="set-head"><span class="ico">🔔</span><div><div class="t">Recordatorios</div><div class="s">Solo los días que entrenas.</div></div></div>
+      <div class="rec-row"><input type="checkbox" id="recRevisar"><label for="recRevisar"><b>Revisar el entrenamiento</b><small>Te avisa qué te toca ese día.</small></label><input type="time" id="recRevisarHora" aria-label="Hora del aviso para revisar el entrenamiento"></div>
+      <div class="rec-row"><input type="checkbox" id="recGuardar"><label for="recGuardar"><b>Si no guardaste</b><small>Te recuerda guardar el entrenamiento del día.</small></label><input type="time" id="recGuardarHora" aria-label="Hora del aviso si no guardaste"></div>
+      <p class="set-tip" id="recNota"></p>
     </section>
 
     <section class="set-sec">
@@ -1206,6 +1227,7 @@
   function updateSaveBar(){
     const d = flatDays[viewIndex];
     if(!d || d.descanso || !d.ejercicios.length || soloVer){ el('saveBar').style.display = 'none'; return; }
+    el('saveHint').textContent = dayState.guardado ? 'Ya guardaste este día. Si cambias algo, vuelve a guardar.' : 'Se guarda solo cuando completas todos los ejercicios' + (rpeActivo() ? ' y marcas el RPE.' : '.');
     el('saveBar').style.display = 'block';
   }
 
@@ -1309,6 +1331,7 @@
     el('tabPlan').classList.toggle('active', which==='plan');
     el('btnSettings').classList.toggle('active', which==='ajustes');
     applyTabVisibility();
+    if(cambia) pararMetro();
     if(which==='dashboard' && routine && flatDays.length) renderDashboard();
     if(which==='ajustes') fillSettings();
     if(which==='plan') renderPlanView();
@@ -1659,6 +1682,7 @@
       if(dayState.rpeSesion===v) delete dayState.rpeSesion; else dayState.rpeSesion = v;
       saveDayState(viewIndex, dayState);
       rpeBtn.closest('.rpe-card').innerHTML = rpeCardInner(dayState.rpeSesion);
+      if(dayState.rpeSesion!=null) revisarAutoguardado();
     }
   });
 
@@ -1770,7 +1794,9 @@
         ? `<div class="test-now">Objetivo: <b>${t.target} reps</b> por serie</div><div class="sub">${t.pct}% de ${fmtTestVal(t.best.valor, t.best.unidad)} (test${ref} de ${md(nombre)})</div>`
         : `<div class="sub">Aún no hay un test${ref} de «${md(nombre)}» guardado: se usan las reps del plan (${escapeHtml(txt(ex.repeticiones))}).</div>`;
     }
-    return `<div class="lbl">🎵 Metrónomo</div><div class="metro-line"><b>${escapeHtml(txt(m.bpm))} bpm</b>${fases ? ' · '+fases : ''}</div>${obj}`;
+    const bpm = Number(m.bpm);
+    const ctrl = bpm>0 && bpm<=300 ? `<div class="metro-ctrl"><button type="button" class="metro-play" data-bpm="${bpm}" data-sub="${Number.isInteger(m.subida) ? m.subida : 0}" data-baj="${Number.isInteger(m.bajada) ? m.bajada : 0}" data-obj="${t && t.target!=null ? t.target : 0}">▶ Iniciar metrónomo</button><span class="metro-dot" aria-hidden="true"></span><span class="metro-count" aria-live="polite"></span></div>` : '';
+    return `<div class="lbl">🎵 Metrónomo</div><div class="metro-line"><b>${escapeHtml(txt(m.bpm))} bpm</b>${fases ? ' · '+fases : ''}</div>${obj}${ctrl}`;
   }
 
   // Comparación de resultados para la sección Tests del manual.
@@ -1995,6 +2021,8 @@
 
   // ---------- Day view ----------
   function renderDay(){
+    pararMetro();
+    programarRecordatorios();
     if(!routine || !flatDays.length){
       applyTabVisibility();
       return;
@@ -2218,7 +2246,8 @@
         const todos = idx.every(i=>dayState[i] && dayState[i].completado);
         idx.forEach(i=>{ dayState[i] = dayState[i] || defaultExState(d.ejercicios[i]); dayState[i].completado = !todos; });
         guardarEstadoDia(viewIndex, dayState);
-        renderDay(); // la tarjeta sigue abierta (openEx usa la clave del bloque)
+        refrescarTarjeta(btn.closest('.exercise'));
+        if(!todos) revisarAutoguardado();
       });
     });
     body.querySelectorAll('.done-btn:not(.blk-done)').forEach(btn=>{
@@ -2228,22 +2257,8 @@
         dayState[i] = dayState[i] || defaultExState(ex);
         dayState[i].completado = !dayState[i].completado;
         guardarEstadoDia(viewIndex, dayState);
-        const done = dayState[i].completado;
-        const card = btn.closest('.exercise');
-        const unidad = btn.closest('.blk-ex') || card; // dentro de un bloque, la sección del ejercicio
-        unidad.classList.toggle('done', done);
-        unidad.querySelector('.ex-status').setAttribute('aria-label', done ? 'Completado' : 'Pendiente');
-        btn.innerHTML = soloVer ? (done ? '&#10003; Hecho' : 'Marcar como hecho') : (done ? '&#10003; Completado' : 'Marcar como completado');
-        if(card.classList.contains('block-card')){
-          const secs = [...card.querySelectorAll('.blk-ex')], n = secs.filter(s=>s.classList.contains('done')).length;
-          card.classList.toggle('done', n===secs.length);
-          card.querySelector('.blk-count').textContent = n+'/'+secs.length;
-          card.querySelectorAll('.blk-row').forEach((r,k)=>r.classList.toggle('done', secs[k].classList.contains('done')));
-          card.querySelector('.blk-done').innerHTML = n===secs.length ? (soloVer ? '&#10003; Bloque hecho' : '&#10003; Bloque completado') : (soloVer ? 'Marcar bloque como hecho' : 'Completar bloque');
-        }
-        const bandBox = unidad.querySelector('.band-box');
-        if(bandBox) bandBox.innerHTML = bandBoxInner(ex, dayState[i]);
-        updateProgressBar(d);
+        refrescarTarjeta(btn.closest('.exercise'));
+        if(dayState[i].completado) revisarAutoguardado();
       });
     });
     // Ejercicio de test: guardar el máximo y refrescar su recuadro mientras se escribe.
@@ -2265,6 +2280,9 @@
         onTestInput(inp, ex, i);
       });
     });
+    body.querySelectorAll('[data-field="porSerieReps"], [data-field="porSerieRir"], [data-field="porSerieLadoA"], [data-field="porSerieLadoB"], [data-field="repsReal"], [data-field="rirReal"]').forEach(inp=>{
+      inp.addEventListener('change', ()=>autoCompletar(+inp.dataset.i));
+    });
     body.querySelectorAll('[data-field="repsReal"], [data-field="rirReal"], [data-field="descripcion"]').forEach(inp=>{
       inp.addEventListener('input', ()=>{
         const i = inp.dataset.i, f = inp.dataset.field;
@@ -2275,6 +2293,79 @@
         if(f!=="descripcion") onTestInput(inp, ex, i);
       });
     });
+  }
+
+  // Datos del ejercicio completos: todas las series con reps (o ambos lados) y su RIR si el plan lo pide.
+  // "Cómo lo realicé" y la banda no cuentan (son opcionales).
+  function datosCompletos(ex, st){
+    if(!st) return false;
+    const lleno = v => v!=null && String(v).trim()!=='';
+    const sinRir = ex.rir==null || (typeof ex.rir==='string' && !ex.rir.trim());
+    if(st.porSerie && st.porSerie.length) return st.porSerie.every(s=>(s.ladoA!==undefined ? lleno(s.ladoA) && lleno(s.ladoB) : lleno(s.reps)) && (sinRir || lleno(s.rir)));
+    return lleno(st.repsReal) && (sinRir || lleno(st.rirReal));
+  }
+  const txtHecho = (done, bloque) => soloVer
+    ? (bloque ? (done ? '&#10003; Bloque hecho' : 'Marcar bloque como hecho') : (done ? '&#10003; Hecho' : 'Marcar como hecho'))
+    : (bloque ? (done ? '&#10003; Bloque completado' : 'Completar bloque') : (done ? '&#10003; Completado' : 'Marcar como completado'));
+  function refrescarTarjeta(card){
+    const d = flatDays[viewIndex];
+    const marcar = (unidad, i) => {
+      const done = !!(dayState[i] && dayState[i].completado);
+      unidad.classList.toggle('done', done);
+      const s = unidad.querySelector('.ex-status'); if(s) s.setAttribute('aria-label', done ? 'Completado' : 'Pendiente');
+      const bb = unidad.querySelector('.band-box'); if(bb) bb.innerHTML = bandBoxInner(d.ejercicios[i], dayState[i] || {});
+      return done;
+    };
+    if(card.classList.contains('block-card')){
+      const secs = [...card.querySelectorAll('.blk-ex')];
+      const hechos = secs.map(s=>marcar(s, +s.dataset.i));
+      const n = hechos.filter(Boolean).length;
+      card.classList.toggle('done', n===secs.length);
+      card.querySelector('.blk-count').textContent = n+'/'+secs.length;
+      card.querySelectorAll('.blk-row').forEach((r,k)=>r.classList.toggle('done', hechos[k]));
+      card.querySelector('.blk-done').innerHTML = txtHecho(n===secs.length, true);
+    } else {
+      const done = marcar(card, +card.dataset.i);
+      const b = card.querySelector('.done-btn'); if(b) b.innerHTML = txtHecho(done, false);
+    }
+    updateProgressBar(d);
+  }
+  // Al terminar de escribir en un ejercicio (al salir del campo): si sus datos quedaron completos, se
+  // marca solo; en un bloque, cuando todos sus ejercicios están completos se marca el bloque entero.
+  function autoCompletar(i){
+    const d = flatDays[viewIndex];
+    if(soloVer || !d || !d.ejercicios[i]) return;
+    const ex = d.ejercicios[i], bid = isObj(ex.bloque) && ex.bloque.id!=null ? txt(ex.bloque.id) : null;
+    let grupo = [i];
+    if(bid){
+      let a = i, b = i;
+      while(a>0 && isObj(d.ejercicios[a-1].bloque) && txt(d.ejercicios[a-1].bloque.id)===bid) a--;
+      while(b<d.ejercicios.length-1 && isObj(d.ejercicios[b+1].bloque) && txt(d.ejercicios[b+1].bloque.id)===bid) b++;
+      if(b>a){ grupo = []; for(let k=a; k<=b; k++) grupo.push(k); }
+    }
+    if(grupo.every(k=>dayState[k] && dayState[k].completado)) return;
+    if(!grupo.every(k=>datosCompletos(d.ejercicios[k], dayState[k]))) return;
+    grupo.forEach(k=>{ dayState[k] = dayState[k] || defaultExState(d.ejercicios[k]); dayState[k].completado = true; });
+    saveDayState(viewIndex, dayState);
+    const card = el('dayBody').querySelector(`.exercise[data-key="${grupo.length>1 ? 'b'+grupo[0] : 'e'+i}"]`);
+    if(card) refrescarTarjeta(card);
+    revisarAutoguardado();
+  }
+  // Todo completado (y el RPE, si el plan lo pide) → se guarda solo, una vez por día.
+  let autoguardadoPendiente = null;
+  function revisarAutoguardado(){
+    const d = flatDays[viewIndex];
+    if(soloVer || !d || d.descanso || !d.ejercicios.length || dayState.guardado) return;
+    if(!d.ejercicios.every((ex,i)=>dayState[i] && dayState[i].completado)) return;
+    if(rpeActivo() && dayState.rpeSesion==null){
+      el('saveStatus').textContent = 'Todo completado ✓ Marca el RPE de la sesión y se guardará solo.';
+      el('saveStatus').className = 'save-status';
+      return;
+    }
+    clearTimeout(autoguardadoPendiente);
+    el('saveStatus').textContent = 'Todo completado ✓ Guardando automáticamente…';
+    el('saveStatus').className = 'save-status';
+    autoguardadoPendiente = setTimeout(()=>{ if(!dayState.guardado) el('btnSave').click(); }, 900);
   }
 
   // Acordeón: abrir una tarjeta cierra la anterior.
@@ -2338,6 +2429,67 @@
     if(navigator.vibrate) navigator.vibrate([300,150,300,150,300,150,500]);
   }
 
+  // ---------- Metrónomo con sonido ----------
+  // Programa los clics con el reloj de audio (preciso aunque el hilo esté ocupado). Con fases, cada rep es
+  // subida + bajada: tono agudo al empezar a subir, medio al empezar a bajar y suave en los beats intermedios.
+  let metro = null;
+  function clicMetro(t, tipo){
+    // Onda cuadrada y ~0,15 s: se escucha bien en el parlante del celular (un clic muy corto y suave se pierde).
+    const ctx = ensureAudioCtx(), o = ctx.createOscillator(), g = ctx.createGain();
+    const dur = tipo==='otro' ? 0.1 : 0.15;
+    o.type = 'square';
+    o.frequency.value = tipo==='subida' ? 1500 : tipo==='bajada' ? 1000 : 750;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(tipo==='otro' ? 0.18 : 0.32, t+0.008);
+    g.gain.setValueAtTime(tipo==='otro' ? 0.18 : 0.32, t+dur*0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+    if(tipo!=='otro' && navigator.vibrate) navigator.vibrate(30); // pulso corto: también se siente con el celular en el suelo
+  }
+  function pararMetro(){
+    if(!metro) return;
+    clearInterval(metro.timer);
+    metro.btn.textContent = '▶ Iniciar metrónomo';
+    metro.btn.classList.remove('on');
+    if(metro.dot) metro.dot.classList.remove('on');
+    metro = null;
+  }
+  function iniciarMetro(btn){
+    pararMetro();
+    const ctx = ensureAudioCtx();
+    const sub = +btn.dataset.sub || 0, baj = +btn.dataset.baj || 0;
+    const m = metro = {btn, dot: btn.parentElement.querySelector('.metro-dot'), cuenta: btn.parentElement.querySelector('.metro-count'),
+      sub, baj, ciclo: (sub+baj) || 1, fases: sub+baj > 0, obj: +btn.dataset.obj || 0, iv: 60 / +btn.dataset.bpm, beat: 0, next: ctx.currentTime + 0.15};
+    btn.textContent = '■ Detener';
+    btn.classList.add('on');
+    m.cuenta.innerHTML = 'Prepárate…';
+    m.timer = setInterval(()=>{
+      if(metro!==m) return;
+      while(m.next < ctx.currentTime + 0.12){
+        const pos = m.beat % m.ciclo, rep = Math.floor(m.beat / m.ciclo) + 1;
+        const tipo = !m.fases ? 'subida' : pos===0 ? 'subida' : pos===m.sub ? 'bajada' : 'otro';
+        clicMetro(m.next, tipo);
+        const espera = Math.max(0, (m.next - ctx.currentTime) * 1000);
+        setTimeout(()=>{
+          if(metro!==m) return;
+          m.dot.classList.add('on'); setTimeout(()=>m.dot && m.dot.classList.remove('on'), 90);
+          if(m.fases){
+            const fase = pos < m.sub ? '↑ sube' : '↓ baja';
+            m.cuenta.innerHTML = `Rep <b>${rep}</b>${m.obj ? ' / '+m.obj : ''} · ${fase}${m.obj && rep > m.obj ? ' · ✓ objetivo cumplido' : ''}`;
+          } else m.cuenta.innerHTML = `Beat <b>${m.beat+1}</b>`;
+        }, espera);
+        m.beat++;
+        m.next += m.iv;
+      }
+    }, 25);
+  }
+  document.addEventListener('click', e=>{
+    const b = e.target.closest('.metro-play'); if(!b) return;
+    if(metro && metro.btn===b) pararMetro(); else iniciarMetro(b);
+  });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pararMetro(); });
+
   // ---------- Notificación nativa de fin de descanso (solo en la app Android) ----------
   // Se programa para la hora exacta de término, así llega aunque la app esté en
   // segundo plano o con la pantalla apagada (ahí el setInterval queda pausado).
@@ -2359,6 +2511,11 @@
             id:'descanso', name:'Fin del descanso',
             description:'Aviso cuando termina el temporizador de descanso',
             importance:5, visibility:1, vibration:true
+          });
+          await LocalNotif.createChannel({
+            id:'recordatorios', name:'Recordatorios de entrenamiento',
+            description:'Revisar el entrenamiento del día y avisar si no lo guardaste',
+            importance:4, visibility:1, vibration:true
           });
           return true;
         }catch(e){ notifReady = null; return false; }
@@ -2383,6 +2540,69 @@
     if(LocalNotif) LocalNotif.cancel({notifications:[{id:REST_NOTIF_ID}]}).catch(()=>{});
   }
   setupNotifications(); // pide el permiso al abrir la app, no a mitad de un descanso
+
+  // ---------- Recordatorios (solo en la app Android) ----------
+  // Solo los días de entrenamiento: "revisa tu entrenamiento" (14:00) y "no lo has guardado" (22:00, si el día
+  // no está guardado y se está registrando). Se reprograman los próximos 14 días cada vez que cambia algo.
+  const LS_RECORDATORIOS = 'calistenia_recordatorios';
+  const REC_DEF = {revisar: {on: true, hora: '14:00'}, guardar: {on: true, hora: '22:00'}};
+  const REC_REVISAR_ID = 3000, REC_GUARDAR_ID = 4000, REC_DIAS = 14;
+  function getRec(){
+    const r = leerJSON(LS_RECORDATORIOS, {});
+    return {revisar: Object.assign({}, REC_DEF.revisar, isObj(r) && isObj(r.revisar) ? r.revisar : {}),
+      guardar: Object.assign({}, REC_DEF.guardar, isObj(r) && isObj(r.guardar) ? r.guardar : {})};
+  }
+  let recTimer = null;
+  function programarRecordatorios(){ if(!LocalNotif) return; clearTimeout(recTimer); recTimer = setTimeout(programarAhora, 800); }
+  async function programarAhora(){
+    if(!(await setupNotifications())) return;
+    try{
+      const pend = await LocalNotif.getPending();
+      const viejas = (pend.notifications || []).filter(n=>n.id>=REC_REVISAR_ID && n.id<REC_GUARDAR_ID+1000).map(n=>({id: n.id}));
+      if(viejas.length) await LocalNotif.cancel({notifications: viejas});
+      if(!routine || !flatDays.length || !startDate) return;
+      const r = getRec(), ahora = Date.now(), hoy = rawTodayOffset(), lista = [];
+      const aLas = (i, hora) => { const [hh, mm] = String(hora).split(':').map(Number); const dt = new Date(startDate); dt.setDate(dt.getDate()+i); dt.setHours(hh||0, mm||0, 0, 0); return dt; };
+      for(let k=0; k<REC_DIAS; k++){
+        const i = hoy + k;
+        if(i<0 || i>=flatDays.length || !esEntreno(i)) continue;
+        const d = flatDays[i];
+        if(r.revisar.on){
+          const at = aLas(i, r.revisar.hora);
+          if(at.getTime() > ahora) lista.push({id: REC_REVISAR_ID+k, title: 'Hoy toca: ' + d.nombre,
+            body: `${d.ejercicios.length} ejercicios${d.duracionEstimada ? ' · ' + txt(d.duracionEstimada) : ''}. Revisa tu entrenamiento antes de ir.`,
+            channelId: 'recordatorios', schedule: {at, allowWhileIdle: true}});
+        }
+        if(r.guardar.on && !soloVer && !diaGuardado(i)){
+          const at = aLas(i, r.guardar.hora);
+          if(at.getTime() > ahora) lista.push({id: REC_GUARDAR_ID+k, title: '¿Guardaste tu entrenamiento?',
+            body: `Aún no guardas «${d.nombre}». Ábrelo en Registro y toca Guardar entrenamiento.`,
+            channelId: 'recordatorios', schedule: {at, allowWhileIdle: true}});
+        }
+      }
+      if(lista.length) await LocalNotif.schedule({notifications: lista});
+    }catch(e){}
+  }
+  // Al tocar el aviso de "no lo has guardado", se abre el Registro del día.
+  if(LocalNotif) LocalNotif.addListener('localNotificationActionPerformed', a=>{
+    const id = a && a.notification && a.notification.id;
+    if(id>=REC_GUARDAR_ID && id<REC_GUARDAR_ID+1000 && routine && flatDays.length){ viewIndex = computeTodayIndex(); renderDay(); showTab('dia'); }
+  });
+  (function initRecordatorios(){
+    const r = getRec();
+    el('recRevisar').checked = r.revisar.on; el('recRevisarHora').value = r.revisar.hora;
+    el('recGuardar').checked = r.guardar.on; el('recGuardarHora').value = r.guardar.hora;
+    el('recNota').innerHTML = isNative
+      ? 'Llegan aunque la app esté cerrada. Se programan para los próximos 14 días y se actualizan cada vez que abres la app o guardas un entrenamiento.'
+      : 'Los recordatorios funcionan solo en la app de Android: en el navegador (iPhone) no se pueden programar.';
+    const guardar = ()=>{
+      localStorage.setItem(LS_RECORDATORIOS, JSON.stringify({
+        revisar: {on: el('recRevisar').checked, hora: el('recRevisarHora').value || REC_DEF.revisar.hora},
+        guardar: {on: el('recGuardar').checked, hora: el('recGuardarHora').value || REC_DEF.guardar.hora}}));
+      programarRecordatorios();
+    };
+    ['recRevisar','recRevisarHora','recGuardar','recGuardarHora'].forEach(id=>el(id).addEventListener('change', guardar));
+  })();
 
   function startRestTimer(seconds, label){
     if(restInterval) clearInterval(restInterval);
@@ -4861,6 +5081,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   function marcarGuardado(){
     dayState.guardado = new Date().toISOString();
     saveDayState(viewIndex, dayState);
+    programarRecordatorios(); // ya no hace falta el aviso de "no lo has guardado" de este día
   }
   // Resumen al guardar + próximo entrenamiento; al cerrarlo, el Inicio avanza a ese día.
   function resumenSesion(estado, sinBanda = []){
