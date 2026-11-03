@@ -1,0 +1,52 @@
+# Mi Rutina (app de calistenia)
+
+App personal de rutinas de calistenia. Muestra el entrenamiento del día a partir de un plan en JSON, registra lo realizado (reps reales, RIR real, notas, banda, RPE) y lo envía a una Google Sheet. Se usa principalmente como **APK en un celular Samsung (Android)**; la misma web también funciona como versión web (iPhone / navegador).
+
+Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin tecnicismos.
+
+## Contexto de uso
+
+- El plan lo genera un "entrenador" con IA (un Proyecto de Claude) que entrega **solo un JSON** siguiendo `FORMATO_RUTINA.md`. La app **no** parsea Word/PDF.
+- El JSON llega a la app por "Compartir" / "Abrir con" de Android (plugin nativo `SharedPlan`) o cargando el archivo.
+- El día se calcula desde `fechaInicio`; se puede navegar manualmente a otro día/semana.
+- Los registros van a Google Sheets mediante Apps Script (`google-sheets/Code.gs`). Columnas fijas: Fecha, Semana, Día, Nombre día, Ejercicio, Series plan, Reps plan, Descanso plan, RIR plan, Completado, Reps real, RIR real, Notas, Banda, RPE sesión. **No cambiar el orden de columnas existentes**: lo nuevo va al final.
+- Idea futura: versión para amigos del parque (ficha de atleta + envío de sus datos para que él los analice). Ya existen modos Simple/Detallado y ficha de atleta v2.
+
+## Estructura
+
+- `www/index.html` — **toda la app** (HTML + CSS + JS en un solo archivo, ~5.200 líneas). Datos en `localStorage` (claves `LS_*`, p. ej. `LS_LOGS`, `LS_FICHA`, `LS_MODO`, `LS_BACKUP`).
+- `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
+- `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
+- `google-sheets/Code.gs` — Apps Script receptor. Al cambiarlo, recordar al usuario que debe re-implementarlo ("Nueva versión") sin cambiar la URL /exec.
+- `android/` — proyecto Capacitor 8. Plugin nativo propio: `android/app/src/main/java/com/mirutina/calistenia/SharedPlanPlugin.java`.
+- Plugins Capacitor usados: Clipboard, Filesystem, LocalNotifications, Share.
+- `appId`: `com.mirutina.calistenia` · `appName`: "Mi Rutina" · minSdk 24.
+
+## Diseño
+
+Fondo negro (#0B0B0D) con degradado naranja (#FF6B1A), pestañas abajo, tarjetas redondeadas y desplegables por ejercicio. Modo Simple usa acento azul.
+
+## Compilar (Mac)
+
+Requiere Android Studio instalado (trae el JDK y el SDK).
+
+```bash
+npm install          # solo la primera vez
+./build-apk.sh       # cap sync + gradlew assembleDebug → deja MiRutina.apk en la raíz
+```
+
+`build-apk.ps1` es el equivalente antiguo de Windows. Después de cambiar `www/` siempre hay que volver a compilar el APK.
+
+## Historial resumido (hasta 2026-10-22)
+
+- 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
+- 14-oct: rediseño negro + naranja.
+- 16-oct: Ajustes como pestaña, exportar/importar respaldo, modos Simple/Detallado, ficha de atleta, tutoriales, Inicio "Tu sesión de hoy".
+- 21-oct: ficha de atleta v2, sesión de entrada guiada, modo "Solo ver", versión web para iPhone.
+- 22-oct: autocompletar, autoguardado, metrónomo con sonido, recordatorios.
+
+## Notas para trabajar
+
+- El proyecto se movió de un PC con Windows a un MacBook (nov-2026). El historial de sesiones anteriores de Claude Code se perdió; este archivo lo reemplaza.
+- El APK se firma con la llave de desarrollo del computador: al instalar uno compilado en el Mac sobre uno del PC anterior, Android pedirá desinstalar. **Antes de desinstalar, exportar el respaldo desde Ajustes** (los datos viven en el celular).
+- Hacer commits pequeños y descriptivos en español, como en el historial.
