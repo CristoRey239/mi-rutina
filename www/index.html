@@ -5101,6 +5101,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <div class="pv-stat"><div class="k">Completados</div><div class="v">${hechos} de ${d.ejercicios.length}</div></div>
         <div class="pv-stat"><div class="k">RPE de la sesión</div><div class="v">${dayState.rpeSesion!=null ? dayState.rpeSesion+'/10' : '—'}</div></div>
       </div>
+      ${dayState.motivoIncompleto ? `<p class="set-tip" style="margin:0 0 8px;">📝 Sin completar: ${escapeHtml(dayState.motivoIncompleto)}</p>` : ''}
       <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>⚠️ ¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
       ${prox}
       <button class="save-btn" id="resIr">${n>=0 ? 'Ver próximo entrenamiento' : 'Ir al Inicio'}</button>`);
@@ -5114,7 +5115,53 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     el('infoClose').addEventListener('click', avanzar);
   }
 
-  el('btnSave').addEventListener('click', async ()=>{
+  // Ejercicios o bloques sin completar (un bloque cuenta como uno solo).
+  function unidadesPendientes(d){
+    const faltan = [];
+    d.ejercicios.forEach((ex,i)=>{
+      const bid = isObj(ex.bloque) ? txt(ex.bloque.id) : '';
+      const prev = i>0 && isObj(d.ejercicios[i-1].bloque) ? txt(d.ejercicios[i-1].bloque.id) : '';
+      if(bid && bid===prev) return; // ya se contó con el primer ejercicio del bloque
+      let grupo = [i];
+      if(bid){ for(let k=i+1; k<d.ejercicios.length && isObj(d.ejercicios[k].bloque) && txt(d.ejercicios[k].bloque.id)===bid; k++) grupo.push(k); }
+      if(!grupo.every(k=>dayState[k] && dayState[k].completado)) faltan.push(grupo.length>1 ? 'Bloque '+bid : ex.nombre);
+    });
+    return faltan;
+  }
+  // Guardar a mano con cosas pendientes: confirmar y pedir el motivo.
+  function pedirMotivoIncompleto(faltan){
+    el('infoSheet').innerHTML = `<h2>⚠️ Te falta completar</h2>
+      <p class="sub" style="margin-bottom:8px;">${faltan.length===1 ? 'Queda 1 pendiente' : `Quedan ${faltan.length} pendientes`}:</p>
+      <ul style="margin:0 0 12px; padding-left:20px; font-size:14px; line-height:1.6;">${faltan.map(f=>`<li>${escapeHtml(f)}</li>`).join('')}</ul>
+      <p class="sub" style="margin:0;">¿De verdad quieres guardar el entrenamiento así?</p>
+      <label class="block" for="motivoIncompleto">¿Por qué no lo completaste?</label>
+      <textarea id="motivoIncompleto" style="font-family:inherit; font-size:14px; min-height:80px;" placeholder="Ej: dolor en el hombro, me quedé sin tiempo, mucho cansancio…">${escapeHtml(dayState.motivoIncompleto || '')}</textarea>
+      <p class="save-status err" id="motivoError" style="display:none; margin:6px 0 0;">Escribe el motivo para poder guardar.</p>
+      <div class="row-btns">
+        <button type="button" class="ghost" id="motivoVolver">Seguir entrenando</button>
+        <button type="button" class="primary" id="motivoGuardar">Guardar igual</button>
+      </div>`;
+    el('infoOverlay').classList.add('show');
+    el('infoSheet').scrollTop = 0;
+    el('motivoVolver').addEventListener('click', closeInfoSheet);
+    el('motivoGuardar').addEventListener('click', ()=>{
+      const motivo = el('motivoIncompleto').value.trim();
+      if(!motivo){ el('motivoError').style.display = 'block'; el('motivoIncompleto').focus(); return; }
+      dayState.motivoIncompleto = motivo;
+      saveDayState(viewIndex, dayState);
+      closeInfoSheet();
+      guardarEntrenamiento();
+    });
+  }
+
+  el('btnSave').addEventListener('click', ()=>{
+    const faltan = unidadesPendientes(flatDays[viewIndex]);
+    if(faltan.length){ pedirMotivoIncompleto(faltan); return; }
+    if(dayState.motivoIncompleto){ delete dayState.motivoIncompleto; saveDayState(viewIndex, dayState); } // ya está todo completado
+    guardarEntrenamiento();
+  });
+
+  async function guardarEntrenamiento(){
     const url = localStorage.getItem(LS_SHEETS_URL);
     const statusEl = el('saveStatus');
     const d = flatDays[viewIndex];
@@ -5145,7 +5192,9 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
           bandaPlan: isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? ex.banda.sugerida : '' };
       }),
       // Columnas nuevas al final de la hoja: Banda (por ejercicio) y RPE sesión (se repite en las filas del día)
-      rpeSesion: dayState.rpeSesion ?? ''
+      rpeSesion: dayState.rpeSesion ?? '',
+      // Por qué se guardó sin completar todo (vacío si se completó)
+      motivoIncompleto: dayState.motivoIncompleto || ''
     };
     // Aviso (no bloquea): ejercicios que registran banda, con datos, pero sin banda marcada.
     const sinBanda = d.ejercicios.filter((ex,i)=> isObj(ex.banda) && ex.banda.registrar===true && !(dayState[i]||{}).banda && ((dayState[i]||{}).completado || tieneRegistro(dayState[i])));
@@ -5157,7 +5206,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
       marcarGuardado(); resumenSesion('Enviado a tu Google Sheet ✓', sinBanda);
     }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
-  });
+  }
 
   loadFromStorage();
   if(routine) viewIndex = computeFocusIndex();

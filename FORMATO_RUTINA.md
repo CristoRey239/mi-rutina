@@ -245,8 +245,9 @@ La autorregulación también se abre desde la vista Hoy (🧭).
 
 Cada fila de la hoja es un ejercicio. Orden de columnas: Fecha, Semana, Día, Nombre día, Ejercicio,
 Series plan, Reps plan, Descanso plan, RIR plan, Completado, Reps real, RIR real, Notas,
-**Banda**, **RPE sesión**. Banda va vacía si el ejercicio no la registra; RPE sesión se repite en
-todas las filas del día. Los días con `"sinRegistro": true` no se envían.
+**Banda**, **RPE sesión**, **Motivo sin completar**. Banda va vacía si el ejercicio no la registra; RPE sesión se repite en
+todas las filas del día. Motivo sin completar se llena cuando se guarda a mano con ejercicios o bloques pendientes
+(la app pide el motivo); se repite en las filas del día y va vacío si se completó todo. Los días con `"sinRegistro": true` no se envían.
 
 ---
 

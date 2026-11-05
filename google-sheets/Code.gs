@@ -18,12 +18,12 @@
  * 3. Versión: "Nueva versión" → Implementar. La URL /exec sigue siendo la misma.
  */
 
-// Orden de columnas. "Banda" y "RPE sesión" van al final para no mover las existentes.
+// Orden de columnas. Las nuevas ("Banda", "RPE sesión", "Motivo sin completar") van al final para no mover las existentes.
 var COLUMNAS = [
   'Fecha', 'Semana', 'Día', 'Nombre día', 'Ejercicio',
   'Series plan', 'Reps plan', 'Descanso plan', 'RIR plan',
   'Completado', 'Reps real', 'RIR real', 'Notas',
-  'Banda', 'RPE sesión'
+  'Banda', 'RPE sesión', 'Motivo sin completar'
 ];
 var COL_BANDA = 14;              // columna N
 var COLOR_BANDA_DISTINTA = '#FFE599'; // amarillo: banda usada distinta a la del plan
@@ -44,6 +44,7 @@ function doPost(e) {
 
     var data = JSON.parse(e.postData.contents);
     var rpe = (data.rpeSesion === undefined || data.rpeSesion === null) ? '' : data.rpeSesion;
+    var motivo = data.motivoIncompleto || '';
 
     data.ejercicios.forEach(function (ex) {
       sheet.appendRow([
@@ -61,7 +62,8 @@ function doPost(e) {
         ex.rirReal,
         ex.descripcion,
         ex.banda || '',   // ids separados por "+" (ej: "azul+verde") o "libre"; vacío si no se registra
-        rpe               // RPE de la sesión (1-10), repetido en todas las filas del día
+        rpe,              // RPE de la sesión (1-10), repetido en todas las filas del día
+        motivo            // por qué se guardó sin completar todo; vacío si se completó (repetido en el día)
       ]);
       if (ex.banda && ex.bandaPlan && ex.banda !== ex.bandaPlan) {
         sheet.getRange(sheet.getLastRow(), COL_BANDA).setBackground(COLOR_BANDA_DISTINTA);
@@ -76,8 +78,8 @@ function doPost(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// Hojas creadas con la versión anterior (13 columnas): agrega los encabezados
-// "Banda" y "RPE sesión" al final, solo si esas celdas están vacías.
+// Hojas creadas con versiones anteriores: agrega los encabezados que falten
+// ("Banda", "RPE sesión", "Motivo sin completar") al final, solo si esas celdas están vacías.
 function asegurarColumnasNuevas(sheet) {
   var encabezados = sheet.getRange(1, 1, 1, COLUMNAS.length).getValues()[0];
   for (var c = 13; c < COLUMNAS.length; c++) {
