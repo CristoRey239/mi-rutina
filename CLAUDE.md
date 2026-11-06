@@ -37,6 +37,12 @@ npm install          # solo la primera vez
 
 `build-apk.ps1` es el equivalente antiguo de Windows. Después de cambiar `www/` siempre hay que volver a compilar el APK.
 
+## Versión web (Netlify)
+
+- Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
+- Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-06 (commit e5844c2).
+
 ## Historial resumido (hasta 2026-10-22)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
