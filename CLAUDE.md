@@ -43,13 +43,15 @@ npm install          # solo la primera vez
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-06 (commit e5844c2).
 
-## Historial resumido (hasta 2026-10-22)
+## Historial resumido (hasta 2026-11-10)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
 - 14-oct: rediseño negro + naranja.
 - 16-oct: Ajustes como pestaña, exportar/importar respaldo, modos Simple/Detallado, ficha de atleta, tutoriales, Inicio "Tu sesión de hoy".
 - 21-oct: ficha de atleta v2, sesión de entrada guiada, modo "Solo ver", versión web para iPhone.
 - 22-oct: autocompletar, autoguardado, metrónomo con sonido, recordatorios.
+- 05-nov: al guardar a mano con pendientes, confirmar y pedir el motivo (columna "Motivo sin completar").
+- 10-nov: la sesión de entrada (test inicial de la ficha) se hace en Registro como un entrenamiento (`entradaActiva`, tarjetas `.se-card`), con recorrido de globos `TOURS.entrada` la primera vez. No se envía a Sheets.
 
 ## Notas para trabajar
 

@@ -593,8 +593,14 @@
   .mov-ico{ font-size:22px; line-height:1; }
   .sk-tag{ font-size:11.5px; font-weight:700; color:var(--accent-soft); flex-shrink:0; }
   .entrada-card{ margin:14px 0 0; }
-  /* El cronómetro de descanso se ve sobre la sesión de entrada, justo encima de sus botones */
-  body.wz-open .rest-timer-bar{ z-index:90; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); }
+  /* Sesión de entrada dentro de Registro: se ve como un entrenamiento */
+  .modo-entrada .mode-switch, .modo-entrada #btnCoach, .modo-entrada #btnAutoreg{ display:none !important; }
+  .rh-later{ background:none; border:none; padding:0; font:inherit; font-weight:700; color:var(--accent-soft); text-decoration:underline; cursor:pointer; }
+  .se-intro .pv-box{ margin-bottom:10px; }
+  .se-intro .wz-help{ margin:0 0 8px; }
+  .se-intro .file-btn{ display:block; width:100%; min-height:44px; margin-top:4px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+  .se-como{ font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:14px; }
+  .se-card .rest-btn{ margin-bottom:10px; }
   .sk-sel .sk-head + .sk-head{ margin-top:4px; }
   .sk-sel .wz-field{ margin:10px 0 0; }
   .sk-sel .pv-box{ margin:12px 0 0; }
@@ -1086,7 +1092,6 @@
 
 <!-- Ficha de atleta: formulario por pasos a pantalla completa -->
 <div class="wizard" id="fichaWizard" role="dialog" aria-modal="true" aria-labelledby="wzTitle"></div>
-<div class="wizard" id="entradaWizard" role="dialog" aria-modal="true" aria-labelledby="seTitle"></div>
 
 <!-- Elección de modo (después de la ficha) -->
 <div class="wizard" id="modoChooser" role="dialog" aria-modal="true" aria-label="Elige cómo ver tu entrenamiento"></div>
@@ -1225,7 +1230,9 @@
   }
   // "Guardar entrenamiento": fijo abajo y siempre visible en los días de entrenamiento.
   function updateSaveBar(){
+    if(entradaActiva) return;
     const d = flatDays[viewIndex];
+    el('btnSave').textContent = 'Guardar entrenamiento';
     if(!d || d.descanso || !d.ejercicios.length || soloVer){ el('saveBar').style.display = 'none'; return; }
     el('saveHint').textContent = dayState.guardado ? 'Ya guardaste este día. Si cambias algo, vuelve a guardar.' : 'Se guarda solo cuando completas todos los ejercicios' + (rpeActivo() ? ' y marcas el RPE.' : '.');
     el('saveBar').style.display = 'block';
@@ -1323,8 +1330,10 @@
   el('tabPlan').addEventListener('click', ()=>{ showTab('plan'); });
   // Pestañas: Inicio (dashboard), Hoy (dia) y Ajustes. Sin plan, Inicio/Hoy muestran el aviso vacío.
   let tabActual = 'dashboard';
+  let entradaActiva = false; // la sesión de entrada (test inicial) se está haciendo en Registro
   function showTab(which){
     const cambia = which !== tabActual;
+    if(which!=='dia') salirEntrada(); // al ir a otra pestaña se deja la sesión (queda el borrador)
     tabActual = which;
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
@@ -1338,7 +1347,8 @@
     if(cambia) window.scrollTo(0,0);
   }
   function applyTabVisibility(){
-    const conPlan = !!(routine && flatDays.length), enAjustes = tabActual==='ajustes';
+    const conPlan = !!(routine && flatDays.length) || entradaActiva, enAjustes = tabActual==='ajustes';
+    el('diaView').classList.toggle('modo-entrada', entradaActiva);
     el('ajustesView').style.display = enAjustes ? 'block' : 'none';
     el('appContent').style.display = !enAjustes && conPlan ? 'block' : 'none';
     el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
@@ -2021,6 +2031,7 @@
 
   // ---------- Day view ----------
   function renderDay(){
+    if(entradaActiva){ renderEntradaDia(); return; }
     pararMetro();
     programarRecordatorios();
     if(!routine || !flatDays.length){
@@ -4353,7 +4364,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
 
   // ---- Pantallas ----
-  let se = null; // {paso, draft}
+  let se = null; // {draft, hechos: {idPaso: true}} mientras la sesión está abierta en Registro
   function seInput(k, label, o = {}){
     const v = getPath(se.draft, k), im = o.inputmode || 'numeric';
     return `<div class="wz-field" data-f="${k}"><label for="se_${k}">${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
@@ -4364,7 +4375,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     return `<div class="wz-field" data-f="${k}"><label>${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
       ${chipsGrupo(k, opciones, getPath(se.draft, k), false, o.cls, o.opcional)}<div class="wz-err" id="seerr_${k}"></div></div>`;
   }
-  const btnDescanso = `<button type="button" class="file-btn" data-descanso="180" style="margin-top:4px;">⏱ Descanso de 3 min antes del siguiente</button>`;
+  const btnDescanso = `<button type="button" class="rest-btn" data-descanso="180">⏱ Iniciar descanso (3 min) antes del siguiente</button>`;
   const camposReps = (p, b) => `<div class="wz-row">${seInput(p+'.reps', 'Reps totales', {sufijo: 'reps'})}${seInput(p+'.quiebre', 'Rep donde se rompió la técnica', {sufijo: 'rep', opcional: true})}</div>
       <p class="wz-help" style="margin-top:-8px;">Si la técnica no se rompió hasta el final, deja vacía la segunda.</p>`;
   function htmlPasoEntrada(p, f){
@@ -4378,7 +4389,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
           ${skillsSesion(f).length ? '<li>Tus skills: confirmar el nivel y medirlo.</li>' : ''}
           <li>Un video (opcional).</li></ul></div>
         <div class="pv-box info"><h3>Cómo contar</h3>Haz <b>una sola serie máxima</b> de cada test, con buena técnica. Anota las reps totales y en qué rep la técnica empezó a romperse: esa diferencia dice si te falta resistencia o técnica.</div>
-        <p class="wz-help">Necesitas barra, paralelas y un cronómetro (tu celular). Si tienes que irte, toca <b>Seguir más tarde</b>: lo que anotaste queda guardado.</p>`;
+        <p class="wz-help">Necesitas barra, paralelas y un cronómetro (tu celular). Si tienes que irte, toca <b>Seguir más tarde</b>: lo que anotaste queda guardado.</p>
+        <button type="button" class="file-btn" id="seTour">🧭 Ver recorrido de la sesión</button>`;
     }
     if(p.id==='movilidad') return MOVILIDAD.map(m=>`<div class="wz-field sk-sel" data-f="mov.${m.k}">
         <div class="sk-head"><span class="mov-ico" aria-hidden="true">${m.ico}</span><b>${m.t}</b></div>
@@ -4486,27 +4498,57 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(p.id==='video') return ['Video (opcional)', 'Una serie máxima o el intento de tu skill principal.'];
     return ['Tu resultado', 'Revisa que todo esté bien antes de guardar.'];
   }
-  function renderEntrada(mantenerScroll){
-    const f = getFicha(), pasos = pasosEntrada(f);
-    if(se.paso > pasos.length-1) se.paso = pasos.length-1;
-    const p = pasos[se.paso], [titulo, sub] = tituloPasoEntrada(p, f), ultimo = se.paso===pasos.length-1;
-    const caja = el('entradaWizard'), scroll = caja.scrollTop;
-    caja.innerHTML = `
-      <div class="wz-top"><div class="wz-step">Sesión de entrada · Paso ${se.paso+1} de ${pasos.length}</div>
-        <button type="button" class="wz-later" id="seLater">Seguir más tarde</button></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((se.paso+1)/pasos.length*100)}%"></div></div>
-      <h2 class="wz-title" id="seTitle">${escapeHtml(titulo)}</h2>
-      <p class="wz-sub">${escapeHtml(sub)}</p>
-      <div class="wz-body">${htmlPasoEntrada(p, f)}</div>
-      <div class="wz-foot">
-        <button type="button" class="wz-btn ghost" id="seBack" ${se.paso===0 ? 'style="visibility:hidden"' : ''}>Atrás</button>
-        <button type="button" class="wz-btn primary" id="seNext">${se.paso===0 ? 'Empezar' : ultimo ? 'Guardar sesión' : 'Siguiente'}</button>
-      </div>`;
-    caja.scrollTop = mantenerScroll ? scroll : 0;
-    localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify({paso: se.paso, draft: se.draft}));
+  // ---- La sesión se hace como un día de entrenamiento, en la pestaña Registro ----
+  // Una tarjeta desplegable por paso (movilidad, cada test, competencia, skills, video), con su
+  // barra de progreso y "Guardar" abajo. Al guardar se muestra el resumen con el nivel calculado.
+  const pasosSesion = f => pasosEntrada(f).filter(p=>p.id!=='intro' && p.id!=='resumen');
+  const MIN_PASO = p => p.id==='movilidad' ? 2 : p.id==='skills' ? 8 : p.id==='video' ? 2 : 5;
+  function guardarBorradorEntrada(){ localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify({draft: se.draft, hechos: se.hechos})); }
+  function chipsPasoEntrada(p, f){
+    const c = t => `<span class="ex-chip">${t}</span>`;
+    if(p.id==='movilidad') return c('<b>3</b> pruebas') + c('<b>2</b> min');
+    if(p.id==='skills'){ const n = skillsSesion(f).length; return c(`<b>${n}</b> ${n===1 ? 'skill' : 'skills'}`) + c('nivel y medición'); }
+    if(p.id==='video') return c('opcional');
+    return `<span class="ex-chip test">📏 Test máximo</span>` + c('<b>1</b> serie') + c('desc. <b>3-5 min</b>');
   }
-  function erroresEntrada(e){
-    const caja = el('entradaWizard');
+  function renderEntradaDia(){
+    const f = getFicha(); if(!f || !se){ salirEntrada(); return; }
+    applyTabVisibility();
+    const pasos = pasosSesion(f), body = el('dayBody');
+    const abierta = (body.querySelector('.exercise.se-card.open') || {}).dataset;
+    const clave = abierta ? abierta.key : null, scroll = window.scrollY;
+    el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Mi ficha · último paso</span><span class="rh-rel">Test inicial</span></div>
+      <div class="rh-name">🏁 Sesión de entrada</div>
+      <div class="rh-date">En el parque, unos 40 min · <button type="button" class="rh-later" id="seLater">Seguir más tarde</button></div>`;
+    const cards = pasos.map(p=>{
+      const [titulo, sub] = tituloPasoEntrada(p, f), hecho = !!se.hechos[p.id], abre = clave===p.id;
+      return `<div class="exercise se-card${hecho ? ' done' : ''}${abre ? ' open' : ''}" data-key="${p.id}" data-cat="${p.id.startsWith('t:') || p.id.startsWith('c:') ? 'fuerza-base' : 'especifico'}">
+        <div class="ex-summary" role="button" tabindex="0" aria-expanded="${abre}">
+          <div class="ex-sum-main"><h3>${escapeHtml(titulo)}</h3><div class="ex-chips">${chipsPasoEntrada(p, f)}</div></div>
+          <div class="ex-side"><span class="ex-status" aria-label="${hecho ? 'Completado' : 'Pendiente'}">&#10003;</span><svg class="ex-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="ex-body" ${abre ? '' : 'inert'}><div class="ex-body-inner"><div class="ex-body-content">
+          <div class="se-como"><b>Cómo hacerlo:</b> ${escapeHtml(sub)}</div>
+          ${htmlPasoEntrada(p, f)}
+          <button type="button" class="done-btn" data-se-done="${p.id}">${hecho ? '&#10003; Completado' : p.id==='video' ? 'Listo (con o sin video)' : 'Marcar como completado'}</button>
+        </div></div></div>
+      </div>`;
+    }).join('');
+    body.innerHTML = `<div class="warm-box se-intro">${htmlPasoEntrada({id: 'intro'}, f)}</div>${cards}`;
+    // Progreso y tiempo restante, como en un entrenamiento.
+    const hechos = pasos.filter(p=>se.hechos[p.id]).length, pct = Math.round(hechos/pasos.length*100);
+    const min = pasos.filter(p=>!se.hechos[p.id]).reduce((s, p)=>s + MIN_PASO(p), 0);
+    el('progressFill').style.width = pct+'%';
+    el('progressPct').textContent = `${pct}% completado (${hechos}/${pasos.length})`;
+    el('progressEta').textContent = pct>=100 ? '¡Listo! Revisa y guarda 🎉' : `~${min} min restantes`;
+    document.querySelector('.progress-bar-card').style.display = 'block';
+    el('btnSave').textContent = 'Guardar sesión de entrada';
+    el('saveHint').textContent = 'Completa cada tarjeta. Antes de guardar verás tu nivel y tus resultados.';
+    el('saveBar').style.display = 'block';
+    if(clave) window.scrollTo(0, scroll);
+  }
+  // Errores de validación dentro de la tarjeta (mismo formato que el formulario de la ficha).
+  function erroresEntrada(e, caja){
     caja.querySelectorAll('.wz-err').forEach(x=>{ x.textContent = ''; });
     caja.querySelectorAll('.wz-field').forEach(x=>x.classList.remove('bad'));
     Object.entries(e).forEach(([k, msg])=>{
@@ -4516,30 +4558,68 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const primero = Object.keys(e)[0], obj = primero && (el('se_'+primero) || el('seerr_'+primero));
     if(obj){ obj.scrollIntoView({block: 'center', behavior: 'smooth'}); if(obj.tagName==='INPUT') obj.focus({preventScroll: true}); }
   }
+  const cardEntrada = id => el('dayBody').querySelector(`.se-card[data-key="${id}"]`);
+  function abrirCardEntrada(id){
+    const c = cardEntrada(id);
+    if(c && !c.classList.contains('open')) toggleExercise(c);
+    return c;
+  }
   function abrirEntrada(){
     const f = getFicha();
     if(!f){ alert('Primero completa tu ficha en Ajustes → Mi ficha.'); return; }
     const b = leerJSON(LS_ENTRADA_BORRADOR, null), vacia = entradaVacia(f);
-    se = {paso: 0, draft: vacia};
+    se = {draft: vacia, hechos: {}};
     if(b && isObj(b.draft)){
       // Se mezcla con uno vacío por si la ficha cambió (skills o ejercicios de competencia nuevos).
       const d = b.draft;
       ['mov','alt','video'].forEach(k=>{ if(isObj(d[k])) Object.assign(vacia[k], d[k]); });
       ['t','comp','sk'].forEach(k=>{ if(isObj(d[k])) Object.keys(vacia[k]).forEach(x=>{ if(isObj(d[k][x])) Object.assign(vacia[k][x], d[k][x]); }); });
-      se.paso = +b.paso || 0;
+      if(isObj(b.hechos)) se.hechos = b.hechos;
+      else if(+b.paso > 1) pasosEntrada(f).slice(1, +b.paso).forEach(p=>{ se.hechos[p.id] = true; }); // borrador del asistente anterior
     }
-    renderEntrada();
-    el('entradaWizard').classList.add('show');
-    document.body.classList.add('wz-open');
+    entradaActiva = true;
+    openEx = null;
+    showTab('dia');
+    renderEntradaDia();
+    const t = getTutoriales();
+    if(!t.vistos.entrada && !t.ofrecidos.entrada) setTimeout(()=>{ if(entradaActiva) startTour('entrada'); }, 350);
+  }
+  // Deja la sesión (el borrador queda guardado) y vuelve al registro normal.
+  function salirEntrada(){
+    if(!entradaActiva) return;
+    entradaActiva = false;
+    se = null;
+    openEx = null;
+    el('saveStatus').textContent = '';
+    renderDay();
   }
   function cerrarEntrada(){
-    el('entradaWizard').classList.remove('show');
-    document.body.classList.remove('wz-open');
-    se = null;
-    if(tabActual==='ajustes') fillSettings();
-    if(tabActual==='dashboard' && routine && flatDays.length) renderDashboard();
-    applyTabVisibility();
+    salirEntrada();
+    showTab('dashboard');
     if(!getOnboarding().modoElegido) setTimeout(()=>openModoChooser(), 200);
+  }
+  // "Guardar sesión de entrada": revisa que todo esté completo y muestra el resumen antes de guardar.
+  function finalizarEntrada(){
+    const f = getFicha(), pasos = pasosSesion(f);
+    const faltan = pasos.filter(p=>!se.hechos[p.id] || Object.keys(validarPasoEntrada(p, f)).length);
+    if(faltan.length){
+      faltan.forEach(p=>{ delete se.hechos[p.id]; });
+      guardarBorradorEntrada();
+      renderEntradaDia();
+      el('saveStatus').textContent = `Te falta completar: ${faltan.map(p=>tituloPasoEntrada(p, f)[0]).join(', ')}.`;
+      el('saveStatus').className = 'save-status err';
+      const c = abrirCardEntrada(faltan[0].id);
+      if(c) setTimeout(()=>c.scrollIntoView({block: 'start', behavior: 'smooth'}), 280);
+      return;
+    }
+    el('saveStatus').textContent = '';
+    el('infoSheet').innerHTML = `<h2>🏁 Tu resultado</h2><p class="sub">Revisa que todo esté bien antes de guardar.</p>
+      ${htmlPasoEntrada({id: 'resumen'}, f)}
+      <div class="row-btns"><button type="button" class="ghost" id="seRevisar">Revisar</button><button type="button" class="primary" id="seGuardar">Guardar sesión</button></div>`;
+    el('infoOverlay').classList.add('show');
+    el('infoSheet').scrollTop = 0;
+    el('seRevisar').addEventListener('click', closeInfoSheet);
+    el('seGuardar').addEventListener('click', ()=>{ closeInfoSheet(); guardarEntrada(); });
   }
   function guardarEntrada(){
     const f = getFicha(), t = construirTest(f, se.draft), nv = nivelCalculado(t, f), ahora = new Date().toISOString();
@@ -4576,36 +4656,55 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     cerrarEntrada();
     alert(`¡Sesión de entrada guardada! Tu nivel: ${etiquetaOpc('nivel', nv.nivel)}. Tus resultados quedaron en Ajustes → Mi ficha y entran en la exportación de tu ficha.`);
   }
-  el('entradaWizard').addEventListener('input', e=>{
-    const k = e.target.dataset && e.target.dataset.k; if(!k || !se) return;
+  // Eventos de la sesión dentro de Registro (el contenido se redibuja seguido: listeners delegados).
+  el('dayBody').addEventListener('input', e=>{
+    const k = e.target.dataset && e.target.dataset.k; if(!k || !entradaActiva || !se) return;
     const antes = String(getPath(se.draft, k) || '').trim()==='0';
     setPath(se.draft, k, e.target.value);
+    guardarBorradorEntrada();
     // Al escribir o borrar un 0 en reps, aparecen o se ocultan las alternativas.
     if(/^t\.\w+\.reps$/.test(k) && antes !== (e.target.value.trim()==='0')){
-      renderEntrada(true);
+      renderEntradaDia();
       const i = el('se_'+k); if(i){ i.focus({preventScroll: true}); i.setSelectionRange(i.value.length, i.value.length); }
-    } else localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify({paso: se.paso, draft: se.draft}));
+    }
   });
-  el('entradaWizard').addEventListener('click', e=>{
-    if(!se) return;
+  el('dayBody').addEventListener('click', e=>{
+    if(!entradaActiva || !se) return;
+    if(e.target.closest('#seTour')){ startTour('entrada'); return; }
+    const sum = e.target.closest('.se-card > .ex-summary');
+    if(sum){ toggleExercise(sum.parentElement); return; }
     const chip = e.target.closest('.chip-opt');
     if(chip){
       const g = chip.closest('.chip-opts'), k = g.dataset.k, v = chip.dataset.v;
       setPath(se.draft, k, getPath(se.draft, k)===v && g.dataset.opcional==='1' ? '' : v);
-      renderEntrada(true);
+      guardarBorradorEntrada();
+      renderEntradaDia();
       return;
     }
     const ds = e.target.closest('[data-descanso]');
     if(ds){ startRestTimer(+ds.dataset.descanso, 'siguiente test'); return; }
-    if(e.target.closest('#seLater')){ cerrarEntrada(); return; }
-    if(e.target.closest('#seBack')){ if(se.paso > 0){ se.paso--; renderEntrada(); } return; }
-    if(e.target.closest('#seNext')){
-      const f = getFicha(), pasos = pasosEntrada(f), err = validarPasoEntrada(pasos[se.paso], f);
-      if(Object.keys(err).length){ erroresEntrada(err); return; }
-      if(se.paso < pasos.length-1){ se.paso++; renderEntrada(); }
-      else guardarEntrada();
+    const done = e.target.closest('[data-se-done]');
+    if(done){
+      const f = getFicha(), id = done.dataset.seDone, p = pasosSesion(f).find(x=>x.id===id);
+      if(se.hechos[id]){ delete se.hechos[id]; guardarBorradorEntrada(); renderEntradaDia(); return; }
+      const err = validarPasoEntrada(p, f);
+      if(Object.keys(err).length){ erroresEntrada(err, cardEntrada(id)); return; }
+      se.hechos[id] = true;
+      guardarBorradorEntrada();
+      renderEntradaDia();
+      el('saveStatus').textContent = '';
+      // Como en un entrenamiento guiado: se cierra esta tarjeta y se abre la siguiente pendiente.
+      const sig = pasosSesion(f).find(x=>!se.hechos[x.id]);
+      const actual = cardEntrada(id); if(actual && actual.classList.contains('open')) toggleExercise(actual);
+      if(sig) setTimeout(()=>abrirCardEntrada(sig.id), 280);
+      else setTimeout(()=>el('btnSave').scrollIntoView({block: 'center', behavior: 'smooth'}), 280);
     }
   });
+  el('dayBody').addEventListener('keydown', e=>{
+    const sum = entradaActiva && e.target.closest('.se-card > .ex-summary');
+    if(sum && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); toggleExercise(sum.parentElement); }
+  });
+  el('regHead').addEventListener('click', e=>{ if(e.target.closest('#seLater')) cerrarEntrada(); });
   // Tarjeta del Inicio (y de la bienvenida sin plan) mientras no se haga la sesión de entrada.
   function entradaCardHtml(){
     const f = getFicha();
@@ -4856,11 +4955,27 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         target: ()=>{ const c = tarjetaConExtra(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
         titulo: 'Registra y completa', texto: 'Anota reps y RIR de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado. Al final, «Guardar entrenamiento».'},
       PASO_PLAN_NUEVO
+    ],
+    // Primera vez en la sesión de entrada (test inicial): se hace igual que un entrenamiento.
+    entrada: [
+      {prep: ()=>{}, target: ()=>el('regHead'),
+        titulo: 'Tu test inicial', texto: 'La sesión de entrada se hace como un entrenamiento: cada tarjeta es una prueba. Hazlas en orden, en el parque, descansado y después de calentar.'},
+      {prep: ()=>{}, target: ()=>document.querySelector('#dayBody .se-intro .pv-box:nth-of-type(2)') || document.querySelector('#dayBody .se-intro'),
+        titulo: 'Cómo contar', texto: 'Una sola serie máxima por test, con buena técnica. Anota las reps totales y la rep donde la técnica empezó a romperse.'},
+      {prep: ()=>abrirCardEntrada((pasosSesion(getFicha()).find(p=>p.id.startsWith('t:')) || {}).id), espera: 320,
+        target: ()=>{ const c = document.querySelector('#dayBody .se-card.open'); return c && (c.querySelector('.wz-row') || c.querySelector('.wz-field')); },
+        titulo: 'Anota tu resultado', texto: 'Toca una tarjeta para abrirla: arriba dice cómo hacer el ejercicio y aquí anotas lo que lograste.'},
+      {prep: ()=>{}, target: ()=>{ const c = document.querySelector('#dayBody .se-card.open'); return c && c.querySelector('.rest-btn'); },
+        titulo: 'Descansa entre tests', texto: 'Con ⏱ inicias 3 minutos de descanso antes del siguiente test. Te avisa cuando termina.'},
+      {prep: ()=>{}, target: ()=>{ const c = document.querySelector('#dayBody .se-card.open'); return c && c.querySelector('.done-btn'); },
+        titulo: 'Completa cada test', texto: 'Cuando termines, márcalo como completado: la app revisa que esté todo anotado y abre el siguiente.'},
+      {prep: ()=>{ const c = document.querySelector('#dayBody .se-card.open'); if(c) toggleExercise(c); }, espera: 300, target: ()=>el('btnSave'),
+        titulo: 'Guarda al final', texto: 'Con todo completado, toca «Guardar sesión de entrada»: verás tu nivel y tus resultados antes de guardar. Si tienes que irte, «Seguir más tarde» (arriba) guarda lo que anotaste.'}
     ]
   };
   let tour = null; // {modo, pasos, i, tabInicial}
   function startTour(m){
-    if(!routine || !flatDays.length){ alert('Carga un plan primero para ver el recorrido.'); return; }
+    if(m==='entrada' ? !entradaActiva : (!routine || !flatDays.length)){ alert('Carga un plan primero para ver el recorrido.'); return; }
     tour = {modo: m, pasos: TOURS[m], i: 0, tabInicial: tabActual};
     marcarTutorial(m, 'ofrecidos');
     el('tour').classList.add('show');
@@ -4872,8 +4987,9 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     marcarTutorial(tour.modo, 'vistos');
     el('tour').classList.remove('show');
     document.body.classList.remove('tour-open');
-    const volver = tour.tabInicial==='ajustes' ? 'ajustes' : 'dashboard';
+    const volver = tour.tabInicial==='ajustes' ? 'ajustes' : 'dashboard', enEntrada = tour.modo==='entrada';
     tour = null;
+    if(enEntrada){ window.scrollTo({top: 0, behavior: 'smooth'}); return; } // se queda en la sesión para empezarla
     showTab(volver);
   }
   function mostrarPasoTour(){
@@ -5155,6 +5271,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
 
   el('btnSave').addEventListener('click', ()=>{
+    if(entradaActiva){ finalizarEntrada(); return; }
     const faltan = unidadesPendientes(flatDays[viewIndex]);
     if(faltan.length){ pedirMotivoIncompleto(faltan); return; }
     if(dayState.motivoIncompleto){ delete dayState.motivoIncompleto; saveDayState(viewIndex, dayState); } // ya está todo completado
