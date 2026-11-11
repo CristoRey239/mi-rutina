@@ -444,6 +444,30 @@
   .week-card .wk-crit{ margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
   .week-card .wk-crit > summary{ cursor:pointer; font-size:13.5px; font-weight:700; color:var(--text); min-height:40px; display:flex; align-items:center; }
   .week-card .wk-crit .man-body{ border:none; padding:6px 0 0; }
+  .mc-cuenta{ margin-left:auto; font-size:12px; font-weight:700; color:var(--text-faint); background:var(--surface-2); border-radius:20px; padding:1px 8px; }
+  .mc-lista{ margin-top:8px; }
+  .mc-dia{ display:grid; grid-template-columns:44px 1fr auto; gap:10px; align-items:center; width:100%; min-height:48px; padding:6px 8px; margin:0 -8px; width:calc(100% + 16px); background:none; border:none; border-top:1px solid rgba(255,255,255,.05); border-radius:10px; color:var(--text); font-family:inherit; text-align:left; cursor:pointer; }
+  .mc-dia:first-child{ border-top:none; }
+  .mc-dia.sel{ background:var(--surface-2); }
+  .mc-dia.desc{ cursor:default; color:var(--text-faint); }
+  .mc-f{ display:flex; flex-direction:column; font-size:11.5px; color:var(--text-faint); text-transform:capitalize; line-height:1.2; }
+  .mc-f b{ font-size:16px; color:var(--text); }
+  .mc-dia.desc .mc-f b{ color:var(--text-faint); }
+  .mc-n{ font-size:13.5px; font-weight:600; line-height:1.3; min-width:0; }
+  .mc-n small{ display:block; font-size:12px; font-weight:400; color:var(--text-muted); }
+  .mc-e{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .mc-ok{ width:22px; height:22px; border-radius:50%; background:var(--mint); color:var(--mint-text); font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .foto-tipo{ margin:14px 0 4px; }
+  .foto-tipo .ft-t{ font-size:14px; font-weight:700; color:var(--text); }
+  .foto-tipo .ft-s{ font-size:12px; color:var(--text-faint); margin:2px 0 8px; }
+  .foto-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .foto-th{ position:relative; aspect-ratio:3/4; border-radius:10px; overflow:hidden; background:var(--surface-2); border:1px solid var(--border); }
+  .foto-th img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .foto-th.app img{ opacity:.45; }
+  .foto-th .tag{ position:absolute; left:4px; right:4px; bottom:4px; font-size:10px; font-weight:700; color:#fff; text-align:center; background:rgba(0,0,0,.55); border-radius:6px; padding:2px 0; }
+  .foto-th .quitar{ position:absolute; top:4px; right:4px; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; border:none; font-size:13px; cursor:pointer; }
+  .foto-add{ aspect-ratio:3/4; border-radius:10px; border:1.5px dashed var(--border); background:none; color:var(--text-muted); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .foto-add span{ font-size:22px; color:var(--accent-soft); }
   .day-info{ background:var(--surface); border-left:3px solid var(--accent); border-radius:0 14px 14px 0; padding:12px 14px; margin-bottom:14px; }
   .day-info .obj{ font-size:14px; font-weight:700; color:var(--text); line-height:1.45; }
   .day-info .meta{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
@@ -1018,6 +1042,14 @@
     </section>
 
     <section class="set-sec">
+      <div class="set-head"><span class="ico">🖼️</span><div><div class="t">Fotos del Inicio</div><div class="s">Usa tus propias fotos según el tipo de entrenamiento.</div></div></div>
+      <input type="file" id="fotoInput" accept="image/*" style="display:none;">
+      <div id="fotosBox"></div>
+      <div class="set-status" id="fotosStatus"></div>
+      <p class="set-tip">Hasta 3 fotos por tipo. Si un tipo no tiene fotos tuyas, se usan las de la app. Las fotos quedan solo en este celular (reducidas) y entran en el respaldo.</p>
+    </section>
+
+    <section class="set-sec">
       <div class="set-head"><span class="ico">🧍</span><div><div class="t">Mi ficha</div><div class="s" id="fichaInfo"></div></div></div>
       <div id="fichaBox"></div>
     </section>
@@ -1172,6 +1204,7 @@
 
   function parseDate(str){ const [y,m,d] = str.split('-').map(Number); return new Date(y, m-1, d); }
   function fmtDate(date){ return date.toLocaleDateString('es-CL', {day:'numeric', month:'short', year:'numeric'}); }
+  const fmtDiaCorto = date => date.toLocaleDateString('es-CL', {weekday:'short'}).replace('.', '');
   function isoDate(date){ return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'); }
   function daysBetween(a,b){
     const MS = 24*60*60*1000;
@@ -1900,6 +1933,32 @@
     return html + `</div>`;
   }
 
+  // Microciclo actual: los días de la semana que se está viendo, con su tipo, intensidad y si ya se guardó.
+  // Si el manual trae "microciclo", suma la carga y el foco de cada día. Tocar un día de entrenamiento lo abre.
+  function microcicloHtml(d){
+    const idx = flatDays.map((x, i)=>i).filter(i=>flatDays[i].semana===d.semana);
+    if(idx.length < 2) return '';
+    const mc = manual() && manual().microciclo, o = Array.isArray(mc) ? {dias: mc} : (isObj(mc) ? mc : null);
+    const rige = o && (!Number.isInteger(o.aplicaDesde) || d.semana >= o.aplicaDesde);
+    const hoy = computeTodayIndex(), hoyReal = rawTodayOffset();
+    const corto = s => String(s || '').split(/\s+[—-]\s+/).slice(-1)[0];
+    let hechos = 0, total = 0;
+    const filas = idx.map(i=>{
+      const x = flatDays[i], fecha = fechaDe(i), ent = esEntreno(i), ok = ent && !soloVer && diaGuardado(i);
+      if(ent){ total++; if(ok) hechos++; }
+      const nombreDia = DIAS_SEMANA[fecha.getDay()];
+      const m = rige ? arr(o.dias).find(z=>isObj(z) && sinTildes(txt(z.dia))===nombreDia) : null;
+      const intens = ent ? (x.intensidad ? chip(x.intensidad, ETIQUETA_INTENSIDAD[x.intensidad]) : (m && m.carga ? chip(m.carga) : '')) : '';
+      return `<button type="button" class="mc-dia${i===viewIndex ? ' sel' : ''}${ok ? ' ok' : ''}${ent ? '' : ' desc'}" ${ent ? `data-mc-dia="${i}"` : 'disabled'}>
+        <span class="mc-f"><b>${fmtDate(fecha).split(' ')[0]}</b>${escapeHtml(fmtDiaCorto(fecha))}</span>
+        <span class="mc-n">${ent ? escapeHtml(corto(x.nombre)) : 'Descanso'}${m && m.foco && ent ? `<small>${md(m.foco)}</small>` : ''}</span>
+        <span class="mc-e">${intens}${i===hoyReal ? chip('now', 'Hoy') : ''}${ok ? '<span class="mc-ok">✓</span>' : ''}</span>
+      </button>`;
+    }).join('');
+    return `<div class="week-card mc-card"><div class="wk-top">📆 Microciclo · Semana ${d.semana}${total ? `<span class="mc-cuenta">${soloVer ? total + ' entrenamientos' : hechos + ' de ' + total + ' hechos'}</span>` : ''}</div>
+      <div class="mc-lista">${filas}</div></div>`;
+  }
+
   // Tarjeta del día (vista Hoy): objetivo, duración estimada, material y nota.
   function dayInfoHtml(d){
     const material = arr(d.material).filter(x=>x!=null);
@@ -1930,11 +1989,12 @@
     if(d.descanso || !d.ejercicios.length){
       const sig = siguienteEntreno(viewIndex);
       const notaDescanso = d.nota ? `<div class="ses-card ses-mat">📌 <span>${md(d.nota)}</span></div>` : '';
-      if(sig<0) return notaDescanso;
+      const semana = modo==='detallado' ? weekInfoHtml(d) + microcicloHtml(d) : '';
+      if(sig<0) return notaDescanso + semana;
       const fecha = new Date(startDate); fecha.setDate(fecha.getDate()+sig);
       return `<div class="ses-card"><div class="ses-h">Próximo entrenamiento</div>
         <div class="ses-next"><b>${escapeHtml(flatDays[sig].nombre)}</b><span>${fmtDate(fecha)} · Semana ${flatDays[sig].semana}</span></div></div>` + notaDescanso
-        + (modo==='detallado' ? proximoEventoHtml() : '');
+        + semana + (modo==='detallado' ? proximoEventoHtml() : '');
     }
     const st = estadoDia(viewIndex);
     let filas = '', bloqueAnt = null;
@@ -1956,7 +2016,7 @@
     if(modo==='detallado') html += dayInfoHtml(d);
     else if(material.length) html += `<div class="ses-card ses-mat">🧰 <span>Lleva: ${material.map(md).join(' · ')}</span></div>`;
     html += `<div class="ses-card"><div class="ses-h">${viewIndex===computeTodayIndex() ? 'Tu sesión de hoy' : 'Tu sesión · '+relativoDia(viewIndex)} <span class="count">${d.ejercicios.length} ejercicios</span></div>${filas}</div>`;
-    if(modo==='detallado') html += weekInfoHtml(d) + proximoEventoHtml();
+    if(modo==='detallado') html += weekInfoHtml(d) + microcicloHtml(d) + proximoEventoHtml();
     return html;
   }
 
@@ -1998,10 +2058,78 @@
     pierna: ['assets/pierna-1.jpg', 'assets/pierna-2.jpg']
   };
   function moodImg(mode, seedIdx){
-    const arr = MOOD_IMAGES[mode];
-    const pick = arr[Math.abs(seedIdx||0) % arr.length];
+    const propias = getFotos()[mode], lista = propias.length ? propias : MOOD_IMAGES[mode];
+    const pick = lista[Math.abs(seedIdx||0) % lista.length];
     return `<img src="${pick}" alt="">`;
   }
+
+  // ---------- Fotos propias del Inicio, por tipo de entrenamiento ----------
+  // Se guardan reducidas (JPEG) en este celular; entran en el respaldo como toda clave "calistenia_*".
+  const LS_FOTOS = 'calistenia_fotosInicio';
+  const FOTO_TIPOS = [['intenso', '💥 Días intensos', 'Intensidad alta'], ['calma', '🧘 Enfoque o recuperación', 'Intensidad media o baja, y días de descanso'], ['pierna', '🦵 Pierna + core', 'Días de tren inferior y core']];
+  const FOTOS_MAX = 3, FOTO_LADO = 1080;
+  let fotosCache = null, fotoTipo = null;
+  function getFotos(){
+    if(fotosCache) return fotosCache;
+    const g = leerJSON(LS_FOTOS, {}), o = {};
+    FOTO_TIPOS.forEach(([k])=>{ o[k] = arr(isObj(g) ? g[k] : null).filter(x=>typeof x==='string' && x.startsWith('data:image/')); });
+    return fotosCache = o;
+  }
+  function setFotos(o){
+    localStorage.setItem(LS_FOTOS, JSON.stringify(o)); // puede fallar si el celular no tiene espacio: lo atrapa quien llama
+    fotosCache = null;
+    if(routine && flatDays.length) renderDashboard();
+  }
+  function renderFotosBox(){
+    const f = getFotos();
+    el('fotosBox').innerHTML = FOTO_TIPOS.map(([k, t, s])=>`<div class="foto-tipo">
+      <div class="ft-t">${t}</div><div class="ft-s">${s}</div>
+      <div class="foto-grid">
+        ${f[k].length ? f[k].map((src, i)=>`<div class="foto-th"><img src="${src}" alt=""><button type="button" class="quitar" data-foto-quitar="${k}" data-i="${i}" aria-label="Quitar foto">✕</button></div>`).join('')
+          : `<div class="foto-th app"><img src="${MOOD_IMAGES[k][0]}" alt=""><span class="tag">De la app</span></div>`}
+        ${f[k].length < FOTOS_MAX ? `<button type="button" class="foto-add" data-foto-tipo="${k}"><span>＋</span>Agregar foto</button>` : ''}
+      </div></div>`).join('');
+  }
+  // Reduce la foto (lado mayor 1080 px) y la guarda como JPEG.
+  function reducirFoto(file){
+    return new Promise((ok, mal)=>{
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = ()=>{
+        const k = Math.min(1, FOTO_LADO / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); mal(new Error('imagen')); };
+      img.src = url;
+    });
+  }
+  el('fotosBox').addEventListener('click', e=>{
+    const add = e.target.closest('[data-foto-tipo]');
+    if(add){ fotoTipo = add.dataset.fotoTipo; el('fotoInput').value = ''; el('fotoInput').click(); return; }
+    const q = e.target.closest('[data-foto-quitar]');
+    if(q && confirm('¿Quitar esta foto del Inicio?')){
+      const f = getFotos(), k = q.dataset.fotoQuitar;
+      f[k] = f[k].filter((x, i)=>i!==+q.dataset.i);
+      setFotos(f); renderFotosBox();
+      setStatus('fotosStatus', f[k].length ? 'Foto quitada.' : 'Foto quitada: ese tipo vuelve a usar las fotos de la app.');
+    }
+  });
+  el('fotoInput').addEventListener('change', async ()=>{
+    const file = el('fotoInput').files[0];
+    if(!file || !fotoTipo) return;
+    setStatus('fotosStatus', 'Preparando la foto…');
+    try{
+      const dato = await reducirFoto(file), f = getFotos();
+      f[fotoTipo] = f[fotoTipo].concat(dato).slice(0, FOTOS_MAX);
+      try{ setFotos(f); }
+      catch(err){ fotosCache = null; setStatus('fotosStatus', 'No queda espacio en el celular para otra foto. Quita alguna e intenta de nuevo.', false); return; }
+      renderFotosBox();
+      setStatus('fotosStatus', 'Foto agregada ✓ Aparecerá en el Inicio en los días de ese tipo.');
+    }catch(err){ setStatus('fotosStatus', 'No se pudo leer esa imagen. Prueba con otra foto (JPG o PNG).', false); }
+  });
 
   // Solo los días de intensidad "alta" usan las imágenes intensas; todo lo demás, calma.
   // Si el día no trae "intensidad", se deduce del nombre y, si el nombre no dice nada, del RIR.
@@ -2739,6 +2867,8 @@
     renderDashboard();
   }
   el('dashboardView').addEventListener('click', e=>{
+    const mc = e.target.closest('[data-mc-dia]');
+    if(mc){ entradaPospuesta = true; irADia(+mc.dataset.mcDia); return; }
     const b = e.target.closest('[data-nav]'); if(!b) return;
     entradaPospuesta = true;
     if(b.dataset.nav==='prev') irADia(anteriorEntreno(viewIndex));
@@ -2749,6 +2879,7 @@
   let settingsInitialStart = '';
   // Rellena la pestaña Ajustes con los valores guardados.
   function fillSettings(){
+    renderFotosBox();
     el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
     settingsInitialStart = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
     el('startDateInput').value = settingsInitialStart;

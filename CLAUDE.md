@@ -43,7 +43,7 @@ npm install          # solo la primera vez
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-10 (commit fd44d7e).
 
-## Historial resumido (hasta 2026-11-10)
+## Historial resumido (hasta 2026-11-11)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
 - 14-oct: rediseño negro + naranja.
@@ -53,6 +53,7 @@ npm install          # solo la primera vez
 - 05-nov: al guardar a mano con pendientes, confirmar y pedir el motivo (columna "Motivo sin completar").
 - 10-nov: la sesión de entrada (test inicial de la ficha) se hace en Registro como un entrenamiento (`entradaActiva`, tarjetas `.se-card`), con recorrido de globos `TOURS.entrada` la primera vez. No se envía a Sheets.
 - 10-nov (tarde): sesión de entrada completa según el prompt del usuario: aparece sola en Inicio y Registro mientras haya ficha sin sesión (`entradaPendiente`, `entradaPospuesta` si elige ver el plan); chequeo previo, calentamiento guiado a pantalla completa (`#seFull`), tests armados desde la ficha (`testsSesion`), descansos obligatorios, conteo de reps/inválidas/quiebre, cronómetro de holds, escalera de skills, dinámicos de bajo riesgo, molestias, adaptaciones por salud/equipamiento, Día A/B y `analisisEntrada`. Detalle en FORMATO_RUTINA.md §11. `FICHA_ATLETA.md` no está en el repo (quedó en el PC anterior).
+- 11-nov: fotos propias del Inicio por tipo de día (Ajustes → Fotos del Inicio; `LS_FOTOS`, JPEG de 1080 px, máx. 3 por tipo; `moodImg` las prefiere) y tarjeta del microciclo actual bajo la del mesociclo en modo Detallado (`microcicloHtml`, también en días de descanso; suma carga/foco de `manual.microciclo`).
 
 ## Notas para trabajar
 
