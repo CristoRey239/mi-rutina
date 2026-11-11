@@ -52,6 +52,7 @@ npm install          # solo la primera vez
 - 22-oct: autocompletar, autoguardado, metrónomo con sonido, recordatorios.
 - 05-nov: al guardar a mano con pendientes, confirmar y pedir el motivo (columna "Motivo sin completar").
 - 10-nov: la sesión de entrada (test inicial de la ficha) se hace en Registro como un entrenamiento (`entradaActiva`, tarjetas `.se-card`), con recorrido de globos `TOURS.entrada` la primera vez. No se envía a Sheets.
+- 10-nov (tarde): sesión de entrada completa según el prompt del usuario: aparece sola en Inicio y Registro mientras haya ficha sin sesión (`entradaPendiente`, `entradaPospuesta` si elige ver el plan); chequeo previo, calentamiento guiado a pantalla completa (`#seFull`), tests armados desde la ficha (`testsSesion`), descansos obligatorios, conteo de reps/inválidas/quiebre, cronómetro de holds, escalera de skills, dinámicos de bajo riesgo, molestias, adaptaciones por salud/equipamiento, Día A/B y `analisisEntrada`. Detalle en FORMATO_RUTINA.md §11. `FICHA_ATLETA.md` no está en el repo (quedó en el PC anterior).
 
 ## Notas para trabajar
 

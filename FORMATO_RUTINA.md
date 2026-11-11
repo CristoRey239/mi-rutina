@@ -401,8 +401,11 @@ en dos partes:
 1. **Registro** (8 a 12 pantallas, 7-10 min): datos, objetivo y las preguntas de cada objetivo
    (competencia, freestyle, lastre, skills), experiencia, salud, disponibilidad, equipamiento,
    semana y preferencias. Las preguntas opcionales sin responder van como `null`.
-2. **Sesión de entrada** (en el parque, ~40 min, guiada por la app): movilidad, tests máximos,
-   tests de competencia, skills y video.
+2. **Sesión de entrada** (en el parque, 45-60 min, guiada por la app): chequeo previo,
+   calentamiento, autotest de movilidad, tests armados desde la ficha (competencia, skills con
+   escalera de nivel, dinámicos de freestyle y tests base) y video. Mientras no se haga, aparece en
+   Inicio y en Registro como el entrenamiento del día. Si dura más de 60 min se puede dividir en
+   Día A (movilidad y tests base) y Día B (skills y dinámicos), separados por al menos 48 h.
 
 ### 11.1 Cómo llega la ficha al entrenador
 
@@ -466,8 +469,20 @@ Se guarda en `ficha.tests` con `"etiqueta": "entrada"`:
   "quiebre": { "dominadas": 9, "flexiones": 16, "fondos": null, "pikePushUps": null, "muscleUp": 2, "sentadillas": null },
   "alternativas": { "fondosBanco": 12 },
   "competencia": [ { "ejercicio": "muscle-up", "reps": 3, "quiebre": 2 }, { "ejercicio": "dominadas", "reps": 12, "quiebre": 9 } ],
-  "skills": { "planche": { "nivel": "tuck", "seg": 6, "unidad": "s" }, "muscle-up": { "nivel": "kipping", "reps": 2 } },
-  "video": { "link": "https://…", "que": "serie-maxima" }
+  "skills": { "planche": { "nivel": "tuck", "seg": 6, "unidad": "s" }, "muscle-up": { "nivel": "estricto-3-5", "reps": 3 } },
+  "video": { "link": "https://…", "que": "serie-maxima" },
+  "chequeo": { "entrenoAyer": false, "sueno": "bien", "dolorHoy": null },
+  "condiciones": { "hora": "18:40", "duracionMin": 52, "dividida": false, "notas": "" },
+  "calentamientoCompleto": true,
+  "omitidos": [ { "test": "muscle-up", "motivo": "no-aplica" } ],
+  "variantes": [ { "test": "fondos", "variante": "sillas" } ],
+  "invalidas": { "dominadas": 1, "fondos": 0, "flexiones": 2, "pikePushUps": 0 },
+  "skillsEscalera": [
+    { "id": "front-lever", "declarado": "tuck", "probados": [ { "nivel": "tuck", "seg": 11 }, { "nivel": "adv-tuck", "seg": 2 } ], "confirmado": "tuck" }
+  ],
+  "dinamicosVerificados": [ { "id": "pull-over", "limpios": 2, "intentos": 3 } ],
+  "molestias": [],
+  "analisisEntrada": { "nivel": "intermedio", "indicadores": [ { "tipo": "hombro", "texto": "Falta base de hombro: …" } ], "prioridades": [ "…" ], "…": "sección 11.5" }
 }
 ```
 
@@ -478,7 +493,25 @@ Se guarda en `ficha.tests` con `"etiqueta": "entrada"`:
   `fondosBanco`, `fondoNegativoSeg`, `flexionesRodillas`.
 - `competencia`: los ejercicios de `competenciaReps`, en su orden y con su estándar. Si un ejercicio
   también es test base, se mide una sola vez y su valor llena el campo base (ej: `dominadas`).
-- `skills`: `seg` para estáticos, `reps` para dinámicos y `seg` con `"unidad": "s de bajada"` en las negativas.
+- `skills`: el **nivel confirmado** en la sesión (reemplaza al declarado en `objetivo.skills`), con
+  `seg` para estáticos, `reps` para dinámicos y `seg` con `"unidad": "s de bajada"` en las negativas.
+  `no-tengo` = no sostuvo 3 s (o 1 rep) en ningún nivel probado.
+- `skillsEscalera`: cada intento de la escalera de nivel. Se prueba el nivel declarado; con 10 s o más
+  (5 reps en dinámicas) se ofrece el siguiente y con menos de 3 s (0 reps) se baja uno. Máximo 2 intentos
+  por nivel y 3 en total. `confirmado` es el nivel más alto con 3 s o más (o 1 rep).
+- `dinamicosVerificados`: solo los de bajo riesgo marcados "Lo tengo" o "En proceso" (`pull-over`,
+  `barspin`, `pasa-vallas`, `180`, `fondos-180`, `flexion-palmada`), hasta 3 intentos. Sueltas, suicidas,
+  salidas con mortal y giros de 360 o más **no** se verifican: queda el estado que declaró el atleta.
+- `invalidas`: reps que no cumplieron el estándar (no suman). La serie termina tras 2 inválidas seguidas.
+- `chequeo`: cómo llegó (`sueno`: `bien` / `regular` / `mal`; `dolorHoy`: `[{zona, intensidad}]` o `null`).
+  Con la sesión dividida también va `chequeoDiaB`.
+- `omitidos`: tests que no se hicieron y por qué: `no-aplica`, `dolor` (del chequeo), `molestia` (dolor
+  punzante durante la sesión), `sin-equipamiento` o `salud` (embarazo o posparto). **Mídelos en el plan.**
+- `variantes`: `sillas` o `paralelas-piso` (fondos sin paralelas), `muneca-neutra` (puños o paralelas de
+  piso por molestia leve de muñeca).
+- `molestias`: `[{test, zona, intensidad: "leve" | "punzante", hora}]` registradas durante la sesión.
+- Con lastre **no** se testea el máximo en la sesión de entrada: usa `competenciaLastre.maximos` o mídelo
+  en la primera semana.
 
 Además, los máximos quedan en el almacén de tests de la app (el mismo de la sección 8) con la
 etiqueta `"entrada"`. Úsalos en el metrónomo con `"etiquetaRef": "entrada"`:
@@ -493,6 +526,7 @@ etiqueta `"entrada"`. Úsalos en el metrónomo con `"etiquetaRef": "entrada"`:
 | `hollow-max` | Hollow body hold | s |
 | `lsit-max` | L-sit (en su variante) | s |
 | `sentadillas-max` | Sentadillas | reps |
+| `skill-<id>` (ej: `skill-front-lever`) | Skill en su nivel confirmado (el `nombre` lo dice) | s o reps |
 
 Solo se guardan los valores mayores que 0. Si el atleta no ha hecho la sesión, el ejercicio con
 metrónomo muestra sus `repeticiones` tal cual.
@@ -501,13 +535,27 @@ metrónomo muestra sus `repeticiones` tal cual.
 
 La app lo calcula al guardar la sesión de entrada (libro *Calistenia y Street Workout*):
 
-- **Principiante:** no llega a 10 dominadas, 15 fondos y 30 flexiones.
-- **Intermedio:** llega a 10 dominadas, 15 fondos y 30 flexiones.
-- **Intermedio en resistencia:** además, 15 dominadas, 25 fondos y 40 flexiones.
-- **Avanzado:** lo define el nivel de skills (planche o front lever straddle/full, victorian desde
-  una pierna, human flag full, HSPU libre o a 90°, handstand a una mano, press con piernas juntas,
-  dominada a una mano o flexión a un brazo completas), no las reps.
+- **Principiante:** no llega a 10 dominadas, 15 fondos, 30 flexiones y 20 flexiones de pica.
+- **Intermedio:** llega a 10 dominadas, 15 fondos, 30 flexiones y 20 flexiones de pica.
+- **Intermedio en resistencia:** 15 dominadas, 25 fondos y 40 flexiones o más.
+- **Avanzado:** lo define el nivel de skills (planche, front lever o back lever straddle/full,
+  victorian desde una pierna, human flag full, HSPU libre o a 90°, handstand libre de más de 30 s o a
+  una mano, press con piernas juntas, dominada a una mano o flexión a un brazo completas, muscle up
+  estricto de 6 o más), no las reps.
 
-Las **20 flexiones de pica** no cambian el nivel: si no llega, la app avisa y el plan debería reforzar
-la fuerza de hombro (base del handstand, el HSPU y la planche). Si es principiante y eligió skills
-avanzadas, primero se consolidan los básicos y las progresiones de skill entran en dosis pequeñas.
+Si es principiante y eligió skills avanzadas, primero se consolidan los básicos y las progresiones de
+skill entran en dosis pequeñas.
+
+### 11.5 `analisisEntrada`: indicadores para armar el plan
+
+La app **no arma el plan**: calcula indicadores orientativos («a revisar», no diagnóstico).
+
+| Campo | Qué trae |
+|---|---|
+| `nivel`, `criterios`, `avanzadoPor` | Nivel de la sección 11.4 y qué criterios cumple. |
+| `indicadores` | `[{tipo, texto}]`. Tipos: `prerrequisito` (skill sin su base), `hombro` (eligió planche, HSPU o handstand con menos de 15 flexiones de pica), `compresion` (eligió L-sit, manna, press o freestyle con L-sit en tuck, bajo 10 s o compresión en No), `tecnica` (la rep de quiebre llega antes del 70 % de las reps), `balance` (fondos menos que dominadas, o más de 2,5 veces), `movilidad` (autotest en No y las skills que frena). |
+| `prerrequisitos` | `[{skill, requisito, cumple}]` para las skills elegidas que tienen prerrequisito. |
+| `brechas` | `[{skill, confirmado, meta, nivelesQueFaltan}]`: la meta es el último nivel de la skill. |
+| `diasCompetencia` | Días hasta la competencia (o `null`). |
+| `puntosFuertes` | Tests sobre la referencia de su nivel. |
+| `prioridades` | Las 2-3 cosas a trabajar primero, tomadas de `indicadores`. |
