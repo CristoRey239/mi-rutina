@@ -41,7 +41,7 @@ npm install          # solo la primera vez
 
 - Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-06 (commit e5844c2).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-10 (commit fd44d7e).
 
 ## Historial resumido (hasta 2026-11-10)
 
