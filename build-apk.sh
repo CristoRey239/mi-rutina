@@ -24,4 +24,4 @@ fi
 cp "$APK" MiRutina.apk
 cp "$APK" "$HOME/Desktop/MiRutina.apk"
 echo ""
-echo "Listo: MiRutina.apk (también en el Escritorio) · $(stat -f%z MiRutina.apk) bytes = $(echo "scale=2; $(stat -f%z MiRutina.apk)/1048576" | bc) MB"
+echo "Listo: MiRutina.apk (también en el Escritorio) · $(stat -f%z MiRutina.apk) bytes = $(echo "scale=1; $(stat -f%z MiRutina.apk)/1000000" | bc | tr . ,) MB (como lo muestran el Mac y Android)"
