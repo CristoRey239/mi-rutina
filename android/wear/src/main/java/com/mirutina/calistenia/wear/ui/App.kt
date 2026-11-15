@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 fun MiRutinaApp(guardado: Guardado?, onModo: (Modo) -> Unit) {
     val modo = guardado?.modo ?: Modo.DETALLADO
     // Etapa 1: si aún no llega un plan del celular, se usan datos de ejemplo.
-    val (plan, deEjemplo) = remember(guardado?.planJson, guardado?.fechaInicio) {
+    val (plan, deEjemplo) = remember(guardado == null, guardado?.planJson, guardado?.fechaInicio) {
         val json = guardado?.planJson
         val leido = json?.let { runCatching { leerPlan(it, guardado.fechaInicio) }.getOrNull() }
         if (leido != null && leido.dias.isNotEmpty()) leido to false

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +67,8 @@ fun Pestanas(
 }
 
 @Composable
-private fun Lista(content: ScalingLazyListScope.() -> Unit) {
+private fun Lista(clave: Any? = null, content: ScalingLazyListScope.() -> Unit) = key(clave) {
+    // Con otra clave (otro día) la lista parte de nuevo desde arriba.
     val estado = rememberScalingLazyListState()
     ScreenScaffold(scrollState = estado) { padding ->
         ScalingLazyColumn(
@@ -90,7 +92,7 @@ fun PestanaHoy(
     val dia = plan.dias[indice]
     val esHoy = indice == plan.indiceHoy()
     val detallado = modo == Modo.DETALLADO
-    Lista {
+    Lista(indice) {
         item { ListHeader { Text(relativo(plan.fechaDe(indice)), color = MaterialTheme.colorScheme.primary) } }
         item {
             Text(
@@ -218,7 +220,7 @@ private fun AvisoDescanso() {
 
 @Composable
 fun PestanaEjercicios(dia: Dia, onAbrirEjercicio: (Int) -> Unit) {
-    Lista {
+    Lista(dia.indice) {
         item { ListHeader { Text("Ejercicios") } }
         item { TextoTenue(dia.nombre) }
         if (!dia.esEntreno) {
