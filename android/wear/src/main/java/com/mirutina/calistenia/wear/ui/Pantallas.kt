@@ -1,6 +1,9 @@
 package com.mirutina.calistenia.wear.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
@@ -20,6 +23,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +51,7 @@ import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
+import com.mirutina.calistenia.wear.R
 import com.mirutina.calistenia.wear.model.Dia
 import com.mirutina.calistenia.wear.model.Ejercicio
 import com.mirutina.calistenia.wear.model.Modo
@@ -74,9 +83,10 @@ fun Pestanas(
 }
 
 @Composable
-private fun Lista(clave: Any? = null, content: ScalingLazyListScope.() -> Unit) = key(clave) {
+private fun Lista(clave: Any? = null, centro: Int = 1, content: ScalingLazyListScope.() -> Unit) = key(clave) {
     // Con otra clave (otro día) la lista parte de nuevo desde arriba.
-    val estado = rememberScalingLazyListState()
+    // [centro]: el elemento que parte al centro de la pantalla (0 = la portada completa a la vista).
+    val estado = rememberScalingLazyListState(initialCenterItemIndex = centro)
     ScreenScaffold(scrollState = estado) { padding ->
         ScalingLazyColumn(
             state = estado,
@@ -103,24 +113,29 @@ fun PestanaHoy(
     val dia = plan.dias[indice]
     val esHoy = indice == plan.indiceHoy()
     val detallado = modo == Modo.DETALLADO
-    Lista(indice) {
-        item { ListHeader { Text(relativo(plan.fechaDe(indice)), color = MaterialTheme.colorScheme.primary) } }
-        item {
-            Text(
-                dia.nombre,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        item {
-            Text(
-                "Semana ${dia.semana} · Día ${dia.dia}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+    Lista(indice, centro = if (detallado) 0 else 1) {
+        if (detallado) {
+            // Portada: la imagen del día del Inicio del celular, con el día encima.
+            item { Portada(dia, relativo(plan.fechaDe(indice))) }
+        } else {
+            item { ListHeader { Text(relativo(plan.fechaDe(indice)), color = MaterialTheme.colorScheme.primary) } }
+            item {
+                Text(
+                    dia.nombre,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                Text(
+                    "Semana ${dia.semana} · Día ${dia.dia}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         if (!dia.esEntreno) {
             item { AvisoDescanso() }
@@ -195,6 +210,53 @@ fun PestanaHoy(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Ajustes") },
             )
+        }
+    }
+}
+
+// Las mismas imágenes de la app del celular (www/assets), reducidas para el reloj.
+private val IMAGENES = mapOf(
+    "intenso" to listOf(R.drawable.dia_intenso_1, R.drawable.dia_intenso_2, R.drawable.dia_intenso_3),
+    "calma" to listOf(R.drawable.dia_calma_1, R.drawable.dia_calma_2, R.drawable.dia_calma_3),
+    "pierna" to listOf(R.drawable.dia_pierna_1, R.drawable.dia_pierna_2),
+)
+
+/** Imagen del día con el texto encima. Misma elección que moodImg del celular: tipo y n.º de día. */
+@Composable
+private fun Portada(dia: Dia, cuando: String) {
+    val lista = IMAGENES[dia.imagen] ?: IMAGENES.getValue("calma")
+    val imagen = lista[dia.indice % lista.size]
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(176.dp)
+            .clip(RoundedCornerShape(32.dp)),
+    ) {
+        Image(
+            painter = painterResource(imagen),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Oscurece abajo para que el texto se lea sobre cualquier foto.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color(0x33000000), 1f to Color(0xEB000000))),
+        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            Text(cuando, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold)
+            Text(dia.nombre, style = MaterialTheme.typography.titleMedium, color = Color.White,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("Semana ${dia.semana} · Día ${dia.dia}", style = MaterialTheme.typography.bodySmall,
+                color = Color(0xCCFFFFFF))
         }
     }
 }

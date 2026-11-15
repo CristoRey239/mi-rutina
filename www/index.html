@@ -6293,13 +6293,15 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       semanas: (routine.semanas||[]).map(sem=>({
         semana: sem.semana, fase: textoONull(sem.fase),
         dias: (sem.dias||[]).map(d=>{
-          const a = animoDia(flatDays[k++]); // lo mismo que muestra el Inicio
+          const fd = flatDays[k++], a = animoDia(fd); // lo mismo que muestra el Inicio
           return {
             dia: d.dia, nombre: textoONull(d.nombre), descanso: !!d.descanso,
             objetivo: textoONull(d.objetivo), nota: textoONull(d.nota),
             duracionEstimada: textoONull(d.duracionEstimada),
             material: arr(d.material).filter(x=>x!=null).map(String),
             modoTitulo: a.titulo, modoDesc: a.desc, intensidadTexto: a.intensidad ? a.intensidad.texto : null,
+            // Imagen del día (como moodImg del Inicio): los descansos usan una de calma.
+            imagen: (fd.descanso || !fd.ejercicios.length) ? 'calma' : a.mode,
             ejercicios: (d.ejercicios||[]).map(ex=>{
               const t = metroTarget(ex); // reps objetivo del metrónomo, igual que en el celular
               return { nombre: textoONull(ex.nombre), series: Number.isInteger(ex.series) ? ex.series : null,

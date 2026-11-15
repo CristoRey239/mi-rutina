@@ -13,7 +13,7 @@ object PlanEjemplo {
             "nota": "Calienta bien los hombros.", "duracionEstimada": "55 min", "material": ["Paralelas", "Banda"],
             "modoTitulo": "Modo intenso",
             "modoDesc": "Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos.",
-            "intensidadTexto": "Intensidad alta",
+            "intensidadTexto": "Intensidad alta", "imagen": "intenso",
             "ejercicios": [
               { "nombre": "A1. Fondos en paralelas (lastre ligero, codos cerrados)", "series": 4, "repeticiones": "8", "descansoEntreSeries": "2 min",
                 "tecnica": "Baja controlado en 2 s hasta 90° de codo. Hombros abajo y atrás, pecho al frente. Sube sin bloquear los codos de golpe." },

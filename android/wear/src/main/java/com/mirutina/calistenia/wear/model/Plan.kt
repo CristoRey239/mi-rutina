@@ -57,6 +57,8 @@ data class Dia(
     val modoDesc: String? = null,
     /** "Intensidad alta", "Intensidad media o baja"… (calculado en el celular). */
     val intensidad: String? = null,
+    /** Tipo de imagen del Inicio del celular: "intenso", "calma" o "pierna". */
+    val imagen: String = "calma",
 ) {
     val esEntreno: Boolean get() = !descanso && ejercicios.isNotEmpty()
 }
@@ -152,11 +154,15 @@ fun leerPlan(json: String, fechaInicio: String? = null): Plan {
                 modoTitulo = d.optStringOrNull("modoTitulo"),
                 modoDesc = d.optStringOrNull("modoDesc"),
                 intensidad = d.optStringOrNull("intensidadTexto") ?: d.optStringOrNull("intensidad")?.let { ETIQUETA_INTENSIDAD[it] },
+                imagen = d.optStringOrNull("imagen")?.takeIf { it in TIPOS_IMAGEN }
+                    ?: if (d.optBoolean("descanso", false)) "calma" else if (d.optString("intensidad") == "alta") "intenso" else "calma",
             )
         }
     }
     return Plan(raiz.optStringOrNull("programa") ?: "Sin nombre", inicio, dias)
 }
+
+private val TIPOS_IMAGEN = setOf("intenso", "calma", "pierna")
 
 private val ETIQUETA_INTENSIDAD = mapOf("alta" to "Intensidad alta", "media" to "Intensidad media", "baja" to "Intensidad baja")
 
