@@ -12,7 +12,9 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 
 npx cap sync android
-(cd android && ./gradlew assembleDebug)
+# Celular: debug (como siempre). Reloj: release optimizada con R8 (en debug Compose va lento),
+# firmada con la misma llave de desarrollo que el celular.
+(cd android && ./gradlew :app:assembleDebug :wear:assembleRelease)
 
 # Revisiones antes de entregarlo: firma válida, sin "solo pruebas" y alineado a 16 KB.
 revisar() {
@@ -25,7 +27,7 @@ revisar() {
 mb() { echo "$(echo "scale=1; $(stat -f%z "$1")/1000000" | bc | tr . ,) MB"; }
 
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-RELOJ=android/wear/build/outputs/apk/debug/wear-debug.apk
+RELOJ=android/wear/build/outputs/apk/release/wear-release.apk
 revisar "$APK"
 revisar "$RELOJ"
 

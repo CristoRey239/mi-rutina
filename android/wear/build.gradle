@@ -16,9 +16,13 @@ android {
         versionName "1.0"
     }
     buildTypes {
+        // La que se instala en el reloj: optimizada con R8 (Compose en "debug" es mucho más lento).
+        // Se firma con la misma llave de desarrollo que el celular: la Data Layer exige la misma firma.
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.debug
         }
     }
     buildFeatures {

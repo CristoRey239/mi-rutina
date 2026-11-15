@@ -24,8 +24,10 @@ class MainActivity : ComponentActivity() {
         revisarIntent(intent)
         // Por si el plan llegó mientras la app no estaba instalada o se borraron sus datos.
         Thread { Sincronizacion.recuperar(applicationContext) }.start()
+        // Un solo flujo para toda la vida de la pantalla (si se crea al dibujar, se vuelve a leer cada vez).
+        val flujo = Almacen.flujo(applicationContext)
         setContent {
-            val guardado by Almacen.flujo(applicationContext).collectAsState(initial = null)
+            val guardado by flujo.collectAsState(initial = null)
             val scope = rememberCoroutineScope()
             MiRutinaApp(
                 guardado = guardado,
