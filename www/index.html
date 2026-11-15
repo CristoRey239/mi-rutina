@@ -2151,25 +2151,30 @@
 
   // ---------- Inicio: imagen del día con su intensidad + secciones del manual ----------
   const ETIQUETA_INTENSIDAD = {alta:"Intensidad alta", media:"Intensidad media", baja:"Intensidad baja"};
-  function renderDashboard(){
-    todayIndex = computeTodayIndex();
-    const today = flatDays[viewIndex]; // el día elegido con ‹ › (por defecto, hoy o el próximo entrenamiento)
-    const rirs = today.ejercicios.map(ex=>parseRirNumber(ex.rir)).filter(v=>v!=null);
+  // Modo e intensidad de un día (Inicio del celular y app del reloj usan lo mismo).
+  function animoDia(d){
+    const rirs = d.ejercicios.map(ex=>parseRirNumber(ex.rir)).filter(v=>v!=null);
     const avgRir = rirs.length ? rirs.reduce((a,b)=>a+b,0)/rirs.length : null;
-    const esDiaDescanso = today.descanso || !today.ejercicios.length;
-    const esPierna = today.tipo === "pierna-core";
-    const intenso = esDiaIntenso(today, avgRir);
+    const esPierna = d.tipo === "pierna-core";
+    const intenso = esDiaIntenso(d, avgRir);
     const mode = esPierna ? "pierna" : (intenso ? "intenso" : "calma");
-    const moodTitle = esPierna ? "Día de pierna + core" : (mode==="intenso" ? "Modo intenso" : "Modo enfoque / recuperación");
-    const moodDesc = esPierna
-      ? "Trabajo de tren inferior y core complementario." + (today.sinRegistro ? " No se registra en la Google Sheet." : "")
+    const titulo = esPierna ? "Día de pierna + core" : (mode==="intenso" ? "Modo intenso" : "Modo enfoque / recuperación");
+    const desc = esPierna
+      ? "Trabajo de tren inferior y core complementario." + (d.sinRegistro ? " No se registra en la Google Sheet." : "")
       : (mode==="intenso"
         ? "Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos."
         : "Día de intensidad media o baja: trabajo técnico, de volumen o de recuperación activa.");
     // Intensidad: la del plan si viene; si no, la deducida (en pierna sin dato no se muestra).
-    let intensidadChip = "";
-    if(today.intensidad) intensidadChip = chip(today.intensidad, ETIQUETA_INTENSIDAD[today.intensidad]);
-    else if(!esPierna) intensidadChip = intenso ? chip("alta", "Intensidad alta") : chip("media", "Intensidad media o baja");
+    const intensidad = d.intensidad ? {nivel: d.intensidad, texto: ETIQUETA_INTENSIDAD[d.intensidad]}
+      : (esPierna ? null : (intenso ? {nivel: "alta", texto: "Intensidad alta"} : {nivel: "media", texto: "Intensidad media o baja"}));
+    return {esPierna, mode, titulo, desc, intensidad};
+  }
+  function renderDashboard(){
+    todayIndex = computeTodayIndex();
+    const today = flatDays[viewIndex]; // el día elegido con ‹ › (por defecto, hoy o el próximo entrenamiento)
+    const esDiaDescanso = today.descanso || !today.ejercicios.length;
+    const {esPierna, mode, titulo: moodTitle, desc: moodDesc, intensidad} = animoDia(today);
+    const intensidadChip = intensidad ? chip(intensidad.nivel, intensidad.texto) : "";
 
     // Imagen a pantalla completa que se funde con el fondo (estilo póster) + recuadros de datos.
     const st = estadoDia(viewIndex);
@@ -6282,20 +6287,29 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   const textoONull = v => (v==null || v==='') ? null : String(v);
   function planParaReloj(){
     if(!routine) return null;
+    let k = 0; // índice en flatDays (mismo orden que semanas → días)
     return {
       programa: routineName(routine),
       semanas: (routine.semanas||[]).map(sem=>({
         semana: sem.semana, fase: textoONull(sem.fase),
-        dias: (sem.dias||[]).map(d=>({
-          dia: d.dia, nombre: textoONull(d.nombre), descanso: !!d.descanso,
-          objetivo: textoONull(d.objetivo), nota: textoONull(d.nota),
-          ejercicios: (d.ejercicios||[]).map(ex=>{
-            const t = metroTarget(ex); // reps objetivo del metrónomo, igual que en el celular
-            return { nombre: textoONull(ex.nombre), series: Number.isInteger(ex.series) ? ex.series : null,
-              repeticiones: t && t.target!=null ? String(t.target) : textoONull(ex.repeticiones),
-              descansoEntreSeries: textoONull(ex.descansoEntreSeries) };
-          })
-        }))
+        dias: (sem.dias||[]).map(d=>{
+          const a = animoDia(flatDays[k++]); // lo mismo que muestra el Inicio
+          return {
+            dia: d.dia, nombre: textoONull(d.nombre), descanso: !!d.descanso,
+            objetivo: textoONull(d.objetivo), nota: textoONull(d.nota),
+            duracionEstimada: textoONull(d.duracionEstimada),
+            material: arr(d.material).filter(x=>x!=null).map(String),
+            modoTitulo: a.titulo, modoDesc: a.desc, intensidadTexto: a.intensidad ? a.intensidad.texto : null,
+            ejercicios: (d.ejercicios||[]).map(ex=>{
+              const t = metroTarget(ex); // reps objetivo del metrónomo, igual que en el celular
+              return { nombre: textoONull(ex.nombre), series: Number.isInteger(ex.series) ? ex.series : null,
+                repeticiones: t && t.target!=null ? String(t.target) : textoONull(ex.repeticiones),
+                descansoEntreSeries: textoONull(ex.descansoEntreSeries),
+                // Solo la ejecución (técnica). Sin cortes, progresión ni autorregulación.
+                tecnica: textoONull(typeof ex.tecnica==='string' ? ex.tecnica.trim() : (typeof ex.descripcion==='string' ? ex.descripcion.trim() : null)) };
+            })
+          };
+        })
       }))
     };
   }

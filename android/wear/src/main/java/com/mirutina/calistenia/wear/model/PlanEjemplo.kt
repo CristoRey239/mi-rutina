@@ -10,10 +10,15 @@ object PlanEjemplo {
       "semanas": [
         { "semana": 1, "fase": "Meso 1 · Base", "dias": [
           { "dia": 1, "nombre": "Lunes — Empuje", "objetivo": "Fuerza de empuje con RIR 2",
-            "nota": "Calienta bien los hombros.",
+            "nota": "Calienta bien los hombros.", "duracionEstimada": "55 min", "material": ["Paralelas", "Banda"],
+            "modoTitulo": "Modo intenso",
+            "modoDesc": "Día de alta intensidad: calienta bien, prioriza la técnica y respeta los descansos completos.",
+            "intensidadTexto": "Intensidad alta",
             "ejercicios": [
-              { "nombre": "A1. Fondos en paralelas", "series": 4, "repeticiones": "8", "descansoEntreSeries": "2 min" },
-              { "nombre": "A2. Flexiones diamante", "series": 3, "repeticiones": "10-12", "descansoEntreSeries": "90s" },
+              { "nombre": "A1. Fondos en paralelas (lastre ligero, codos cerrados)", "series": 4, "repeticiones": "8", "descansoEntreSeries": "2 min",
+                "tecnica": "Baja controlado en 2 s hasta 90° de codo. Hombros abajo y atrás, pecho al frente. Sube sin bloquear los codos de golpe." },
+              { "nombre": "A2. Flexiones diamante", "series": 3, "repeticiones": "10-12", "descansoEntreSeries": "90s",
+                "tecnica": "Manos juntas bajo el pecho. Cuerpo en línea recta, codos pegados al cuerpo." },
               { "nombre": "Pike push-ups", "series": 3, "repeticiones": "6-8", "descansoEntreSeries": "90s" },
               { "nombre": "Hollow hold", "series": 3, "repeticiones": "25-30s", "descansoEntreSeries": "60s" }
             ] },

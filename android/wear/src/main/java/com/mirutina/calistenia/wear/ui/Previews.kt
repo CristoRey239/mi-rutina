@@ -15,37 +15,37 @@ private fun Marco(modo: Modo, content: @Composable () -> Unit) =
 @WearPreviewSmallRound
 @Composable
 fun PreviewHoyDetallado() = Marco(Modo.DETALLADO) {
-    val p = PlanEjemplo.plan(); PestanaHoy(p, 0, Modo.DETALLADO, {}, {}, {})
+    val p = PlanEjemplo.plan(); PestanaHoy(p, 0, Modo.DETALLADO, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewHoySimple() = Marco(Modo.SIMPLE) {
-    val p = PlanEjemplo.plan(); PestanaHoy(p, 0, Modo.SIMPLE, {}, {}, {})
+    val p = PlanEjemplo.plan(); PestanaHoy(p, 0, Modo.SIMPLE, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewDescanso() = Marco(Modo.DETALLADO) {
-    val p = PlanEjemplo.plan(); PestanaHoy(p, 2, Modo.DETALLADO, {}, {}, {})
+    val p = PlanEjemplo.plan(); PestanaHoy(p, 2, Modo.DETALLADO, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewEjercicios() = Marco(Modo.DETALLADO) {
-    PestanaEjercicios(PlanEjemplo.plan().dias[0]) {}
+    PestanaEjercicios(PlanEjemplo.plan().dias[0], { 1 }) {}
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewTemporizador() = Marco(Modo.DETALLADO) {
-    Temporizador("A1. Fondos en paralelas", 120, 84, true, false, {}, {}, {})
+    Temporizador("Fondos en paralelas", 1, 3, {}, 120, 84, true, false, {}, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewTemporizadorFin() = Marco(Modo.SIMPLE) {
-    Temporizador("Dominadas pronas", 150, 0, false, true, {}, {}, {})
+    Temporizador("Dominadas pronas", 4, 4, {}, 150, 0, false, true, {}, {}, {})
 }
 
 @WearPreviewSmallRound

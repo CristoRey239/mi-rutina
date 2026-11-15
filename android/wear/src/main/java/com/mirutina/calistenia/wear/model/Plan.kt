@@ -24,8 +24,14 @@ data class Ejercicio(
     val series: Int?,
     val reps: String,
     val descansoTexto: String?,
+    /** Cómo se ejecuta (campo "tecnica" del plan). Solo en modo detallado. */
+    val tecnica: String? = null,
 ) {
     val descansoSeg: Int? = segundosDescanso(descansoTexto)
+    /** Nombre para la pestaña Ejercicios y el temporizador, donde hay poco espacio. */
+    val nombreCorto: String = nombreCorto(nombre)
+    /** Descansos entre series: con 4 series hay 3 descansos. Null si no hay series fijas o descanso. */
+    val totalDescansos: Int? = if (series != null && series > 1 && descansoSeg != null) series - 1 else null
     /** Esquema corto: "4×8", "3×6-8 por lado" o solo las reps si no hay series fijas. */
     val esquema: String get() = if (series != null) "$series×$reps" else reps
     /** "4×8 · 90 s" */
@@ -44,6 +50,13 @@ data class Dia(
     val nota: String?,
     val fase: String?,
     val ejercicios: List<Ejercicio>,
+    val duracion: String? = null,
+    val material: List<String> = emptyList(),
+    /** "Modo intenso", "Modo enfoque / recuperación" o "Día de pierna + core" (calculado en el celular). */
+    val modoTitulo: String? = null,
+    val modoDesc: String? = null,
+    /** "Intensidad alta", "Intensidad media o baja"… (calculado en el celular). */
+    val intensidad: String? = null,
 ) {
     val esEntreno: Boolean get() = !descanso && ejercicios.isNotEmpty()
 }
@@ -60,11 +73,6 @@ data class Plan(
     }
 
     fun fechaDe(indice: Int): LocalDate = fechaInicio.plusDays(indice.toLong())
-
-    /** Números de semana en el orden del plan. */
-    val semanas: List<Int> get() = dias.map { it.semana }.distinct()
-
-    fun diasDeSemana(semana: Int): List<Dia> = dias.filter { it.semana == semana }
 }
 
 /** "Hoy", "Mañana", "Ayer", "En 3 días", "Hace 2 días" (igual que relativoDia del celular). */
@@ -126,6 +134,7 @@ fun leerPlan(json: String, fechaInicio: String? = null): Plan {
                     series = if (ex.isNull("series")) null else ex.optInt("series").takeIf { it > 0 },
                     reps = ex.optStringOrNull("repeticiones") ?: "",
                     descansoTexto = ex.optStringOrNull("descansoEntreSeries"),
+                    tecnica = ex.optStringOrNull("tecnica")?.sinNegrita(),
                 )
             }
             dias += Dia(
@@ -138,10 +147,33 @@ fun leerPlan(json: String, fechaInicio: String? = null): Plan {
                 nota = d.optStringOrNull("nota")?.sinNegrita(),
                 fase = fase,
                 ejercicios = ejercicios,
+                duracion = d.optStringOrNull("duracionEstimada"),
+                material = d.optJSONArray("material")?.let { m -> (0 until m.length()).mapNotNull { m.optString(it).ifBlank { null }?.sinNegrita() } } ?: emptyList(),
+                modoTitulo = d.optStringOrNull("modoTitulo"),
+                modoDesc = d.optStringOrNull("modoDesc"),
+                intensidad = d.optStringOrNull("intensidadTexto") ?: d.optStringOrNull("intensidad")?.let { ETIQUETA_INTENSIDAD[it] },
             )
         }
     }
     return Plan(raiz.optStringOrNull("programa") ?: "Sin nombre", inicio, dias)
+}
+
+private val ETIQUETA_INTENSIDAD = mapOf("alta" to "Intensidad alta", "media" to "Intensidad media", "baja" to "Intensidad baja")
+
+private val RE_PREFIJO_BLOQUE = Regex("""^[A-Za-z]\d+[.)]\s*""")
+private val RE_PARENTESIS = Regex("""\s*\([^)]*\)""")
+
+/**
+ * "A1. Dominadas pronas lastradas (agarre ancho, 1-2 s arriba)" → "Dominadas pronas lastradas".
+ * Quita el prefijo del bloque y lo que va entre paréntesis; si sigue largo, corta en una palabra.
+ */
+fun nombreCorto(nombre: String, max: Int = 24): String {
+    var s = nombre.replace(RE_PREFIJO_BLOQUE, "").replace(RE_PARENTESIS, "")
+        .split(" — ", " – ", ": ").first().trim()
+    if (s.isEmpty()) s = nombre.trim()
+    if (s.length <= max) return s
+    val corte = s.lastIndexOf(' ', max - 1).takeIf { it > max / 2 } ?: (max - 1)
+    return s.substring(0, corte).trimEnd(',', ' ', '-') + "…"
 }
 
 private fun parseFecha(s: String?): LocalDate? = try { s?.let { LocalDate.parse(it.trim()) } } catch (_: Exception) { null }

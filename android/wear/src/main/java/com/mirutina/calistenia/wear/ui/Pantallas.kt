@@ -1,6 +1,8 @@
 package com.mirutina.calistenia.wear.ui
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +33,7 @@ import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.material3.AnimatedPage
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.HorizontalPagerScaffold
@@ -51,16 +58,16 @@ fun Pestanas(
     plan: Plan,
     indice: Int,
     modo: Modo,
+    descansosHechos: (Int) -> Int,
     onCambiarDia: (Int) -> Unit,
-    onElegirSemana: () -> Unit,
     onAjustes: () -> Unit,
     onAbrirEjercicio: (Int) -> Unit,
 ) {
     HorizontalPagerScaffold(pagerState = pagerState) {
         HorizontalPager(state = pagerState) { pagina ->
             AnimatedPage(pageIndex = pagina, pagerState = pagerState) {
-                if (pagina == 0) PestanaHoy(plan, indice, modo, onCambiarDia, onElegirSemana, onAjustes)
-                else PestanaEjercicios(plan.dias[indice], onAbrirEjercicio)
+                if (pagina == 0) PestanaHoy(plan, indice, modo, onCambiarDia, onAjustes)
+                else PestanaEjercicios(plan.dias[indice], descansosHechos, onAbrirEjercicio)
             }
         }
     }
@@ -80,13 +87,17 @@ private fun Lista(clave: Any? = null, content: ScalingLazyListScope.() -> Unit) 
     }
 }
 
+/**
+ * Pestaña Hoy. Detallado: lo mismo que el Inicio del celular (semana y día, modo del día,
+ * objetivo, duración, material y nota) y, como último título antes de los ejercicios, la
+ * intensidad. Cada ejercicio se despliega para ver su técnica. Simple: solo día y ejercicios.
+ */
 @Composable
 fun PestanaHoy(
     plan: Plan,
     indice: Int,
     modo: Modo,
     onCambiarDia: (Int) -> Unit,
-    onElegirSemana: () -> Unit,
     onAjustes: () -> Unit,
 ) {
     val dia = plan.dias[indice]
@@ -111,16 +122,43 @@ fun PestanaHoy(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (detallado) {
-            dia.fase?.let { item { TextoTenue(it) } }
-            dia.objetivo?.let { item { TextoInfo("🎯 $it") } }
-        }
         if (!dia.esEntreno) {
             item { AvisoDescanso() }
+            if (detallado) dia.nota?.let { item { TextoInfo("📌 $it") } }
         } else {
-            dia.ejercicios.forEach { ex -> item { FilaEjercicio(ex) } }
+            if (detallado) {
+                dia.fase?.let { item { TextoTenue(it) } }
+                dia.modoTitulo?.let {
+                    item {
+                        Text(it, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                    }
+                }
+                dia.modoDesc?.let { item { TextoTenue(it, lineas = 4) } }
+                dia.objetivo?.let { item { TextoInfo("🎯 $it") } }
+                val meta = listOfNotNull(
+                    dia.duracion?.let { "⏱ $it" },
+                    dia.material.takeIf { it.isNotEmpty() }?.let { "🧰 " + it.joinToString(", ") },
+                ).joinToString(" · ")
+                if (meta.isNotEmpty()) item { TextoInfo(meta) }
+                dia.nota?.let { item { TextoInfo("📌 $it") } }
+                // Último título antes de los ejercicios: la intensidad del entrenamiento.
+                item {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+                    ) {
+                        Text(dia.intensidad ?: "Tu sesión", style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                        Text("${dia.ejercicios.size} ejercicios", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                dia.ejercicios.forEachIndexed { i, ex -> item(key = "ej-$indice-$i") { TarjetaEjercicio(ex) } }
+            } else {
+                dia.ejercicios.forEach { ex -> item { FilaEjercicio(ex) } }
+            }
         }
-        if (detallado) dia.nota?.let { item { TextoInfo("📌 $it") } }
 
         // Cambiar de día: botones grandes
         item {
@@ -153,13 +191,6 @@ fun PestanaHoy(
         }
         item {
             FilledTonalButton(
-                onClick = onElegirSemana,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Elegir semana") },
-            )
-        }
-        item {
-            OutlinedButton(
                 onClick = onAjustes,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Ajustes") },
@@ -172,6 +203,7 @@ fun PestanaHoy(
 private fun FlechaTexto(t: String) =
     Text(t, fontSize = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
+/** Modo simple: nombre y esquema, sin nada más. */
 @Composable
 private fun FilaEjercicio(ex: Ejercicio) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)) {
@@ -186,13 +218,42 @@ private fun FilaEjercicio(ex: Ejercicio) {
     }
 }
 
+/** Modo detallado: minitarjeta que se despliega para ver cómo se ejecuta el ejercicio. */
 @Composable
-private fun TextoTenue(t: String) = Text(
+private fun TarjetaEjercicio(ex: Ejercicio) {
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val tecnica = ex.tecnica
+    Card(
+        onClick = { abierta = !abierta },
+        enabled = tecnica != null,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(ex.nombre, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(ex.esquema, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (tecnica != null) {
+                Text(if (abierta) "▴" else "▾", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp))
+            }
+        }
+        if (abierta && tecnica != null) {
+            Text(tecnica, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+@Composable
+private fun TextoTenue(t: String, lineas: Int = 2) = Text(
     t,
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     textAlign = TextAlign.Center,
-    maxLines = 2,
+    maxLines = lineas,
     overflow = TextOverflow.Ellipsis,
     modifier = Modifier.fillMaxWidth(),
 )
@@ -218,8 +279,9 @@ private fun AvisoDescanso() {
     }
 }
 
+/** Pestaña Ejercicios: nombre corto, esquema y descansos hechos de cada ejercicio. */
 @Composable
-fun PestanaEjercicios(dia: Dia, onAbrirEjercicio: (Int) -> Unit) {
+fun PestanaEjercicios(dia: Dia, descansosHechos: (Int) -> Int, onAbrirEjercicio: (Int) -> Unit) {
     Lista(dia.indice) {
         item { ListHeader { Text("Ejercicios") } }
         item { TextoTenue(dia.nombre) }
@@ -228,48 +290,21 @@ fun PestanaEjercicios(dia: Dia, onAbrirEjercicio: (Int) -> Unit) {
         } else {
             dia.ejercicios.forEachIndexed { i, ex ->
                 item {
+                    val total = ex.totalDescansos
+                    val hechos = descansosHechos(i)
+                    val listo = total != null && hechos >= total
                     FilledTonalButton(
                         onClick = { onAbrirEjercicio(i) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text(ex.nombre, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                        label = { Text((if (listo) "✓ " else "") + ex.nombreCorto, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         secondaryLabel = {
-                            Text(ex.esquemaConDescanso, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                ex.esquemaConDescanso + (if (total != null) " · $hechos/$total" else ""),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary,
+                            )
                         },
                     )
                 }
-            }
-        }
-    }
-}
-
-// ---------- Elegir semana y día ----------
-
-@Composable
-fun ElegirSemana(plan: Plan, semanaActual: Int, onElegir: (Int) -> Unit) {
-    Lista {
-        item { ListHeader { Text("Semana") } }
-        plan.semanas.forEach { s ->
-            item {
-                val actual = s == semanaActual
-                if (actual) Button(onClick = { onElegir(s) }, modifier = Modifier.fillMaxWidth(), label = { Text("Semana $s") })
-                else FilledTonalButton(onClick = { onElegir(s) }, modifier = Modifier.fillMaxWidth(), label = { Text("Semana $s") })
-            }
-        }
-    }
-}
-
-@Composable
-fun ElegirDia(plan: Plan, semana: Int, indiceActual: Int, onElegir: (Int) -> Unit) {
-    Lista {
-        item { ListHeader { Text("Semana $semana") } }
-        plan.diasDeSemana(semana).forEach { d ->
-            item {
-                val sub: @Composable () -> Unit = {
-                    Text(if (d.esEntreno) "${relativo(plan.fechaDe(d.indice))} · ${d.ejercicios.size} ejercicios" else "${relativo(plan.fechaDe(d.indice))} · descanso")
-                }
-                val etiqueta: @Composable () -> Unit = { Text(d.nombre, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                if (d.indice == indiceActual) Button(onClick = { onElegir(d.indice) }, modifier = Modifier.fillMaxWidth(), secondaryLabel = { sub() }, label = { etiqueta() })
-                else FilledTonalButton(onClick = { onElegir(d.indice) }, modifier = Modifier.fillMaxWidth(), secondaryLabel = { sub() }, label = { etiqueta() })
             }
         }
     }
@@ -342,6 +377,9 @@ fun SinPlan() {
 @Composable
 fun Temporizador(
     nombre: String,
+    descansosHechos: Int?,
+    totalDescansos: Int?,
+    onReiniciarDescansos: () -> Unit,
     totalSeg: Int?,
     restanteSeg: Int,
     corriendo: Boolean,
@@ -367,9 +405,20 @@ fun Temporizador(
                     nombre,
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                // Descansos hechos / total, para seguir las series. Mantener presionado lo deja en 0.
+                if (totalDescansos != null && descansosHechos != null) {
+                    Text(
+                        "Descansos $descansosHechos/$totalDescansos",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .combinedClickable(onClick = {}, onLongClick = onReiniciarDescansos),
+                    )
+                }
                 if (totalSeg == null) {
                     Text("Sin descanso en el plan", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(vertical = 10.dp))
@@ -386,7 +435,7 @@ fun Temporizador(
                             label = { Text("Lista", maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) })
                     }
                 } else {
-                    Text(formatoReloj(restanteSeg), fontSize = 48.sp, fontWeight = FontWeight.Bold,
+                    Text(formatoReloj(restanteSeg), fontSize = 46.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 2.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(onClick = onReiniciar, modifier = Modifier.size(width = 60.dp, height = 56.dp),

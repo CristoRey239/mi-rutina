@@ -92,30 +92,21 @@ private fun Navegacion(
 
     SwipeDismissableNavHost(navController = nav, startDestination = "inicio") {
         composable("inicio") {
+            val descansos by Cronometro.descansos.collectAsState()
             Pestanas(
                 pagerState = pager,
                 plan = plan,
                 indice = indice,
                 modo = guardado.modo,
+                descansosHechos = { i -> descansos[claveEjercicio(plan, indice, i)] ?: 0 },
                 onCambiarDia = { indice = it.coerceIn(0, plan.dias.size - 1) },
-                onElegirSemana = { nav.navigate("semanas") },
                 onAjustes = { nav.navigate("ajustes") },
                 onAbrirEjercicio = { i ->
                     val ex = plan.dias[indice].ejercicios[i]
-                    Cronometro.preparar(ctx, "${plan.programa}|$indice|$i", ex.nombre, ex.descansoSeg ?: 0)
+                    Cronometro.preparar(ctx, claveEjercicio(plan, indice, i), ex.nombreCorto, ex.descansoSeg ?: 0, ex.totalDescansos)
                     nav.navigate("temporizador")
                 },
             )
-        }
-        composable("semanas") {
-            ElegirSemana(plan, plan.dias[indice].semana) { nav.navigate("dias/$it") }
-        }
-        composable("dias/{s}") { entrada ->
-            val semana = entrada.arguments?.getString("s")?.toIntOrNull() ?: plan.dias[indice].semana
-            ElegirDia(plan, semana, indice) {
-                indice = it
-                nav.popBackStack("inicio", inclusive = false)
-            }
         }
         composable("ajustes") {
             Ajustes(guardado.modo, guardado.sonido, plan, onModo, onSonido)
@@ -133,6 +124,7 @@ private fun Navegacion(
 private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
     val ctx = LocalContext.current
     val e by Cronometro.estado.collectAsState()
+    val descansos by Cronometro.descansos.collectAsState()
     val corriendo = e.fase == Cronometro.Fase.CORRIENDO
 
     // Redibuja solo mientras corre y la pantalla está visible (4 veces por segundo, sin animaciones).
@@ -169,6 +161,9 @@ private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
     val restanteMs = e.restanteAhora()
     Temporizador(
         nombre = e.nombre,
+        descansosHechos = descansos[e.clave] ?: 0,
+        totalDescansos = e.totalDescansos,
+        onReiniciarDescansos = { Cronometro.reiniciarDescansos(ctx, e.clave) },
         totalSeg = e.totalSeg.takeIf { it > 0 },
         restanteSeg = ((restanteMs + 999) / 1000).toInt(),
         corriendo = corriendo,
@@ -181,3 +176,6 @@ private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
         onVolver = onVolver,
     )
 }
+
+/** Identifica un ejercicio del día para el temporizador y el contador de descansos. */
+private fun claveEjercicio(plan: Plan, indiceDia: Int, i: Int) = "${plan.programa}|$indiceDia|$i"

@@ -11,6 +11,7 @@ import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
+import com.mirutina.calistenia.wear.ComplicacionHoy
 import com.mirutina.calistenia.wear.model.Modo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -35,6 +36,7 @@ object Sincronizacion {
         }
         val fecha = datos.getString("fechaInicio")?.ifBlank { null }
         runBlocking { Almacen.guardarPlan(ctx, json, fecha, Modo.desde(datos.getString("modo")), enviado) }
+        runCatching { ComplicacionHoy.actualizar(ctx) } // el botón de la esfera muestra el día nuevo
     }
 
     /**
