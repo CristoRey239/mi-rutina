@@ -1,15 +1,24 @@
 package com.mirutina.calistenia.wear.ui
 
-import android.os.SystemClock
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
@@ -20,14 +29,21 @@ import com.mirutina.calistenia.wear.model.Modo
 import com.mirutina.calistenia.wear.model.Plan
 import com.mirutina.calistenia.wear.model.PlanEjemplo
 import com.mirutina.calistenia.wear.model.leerPlan
+import com.mirutina.calistenia.wear.temporizador.Cronometro
 import kotlinx.coroutines.delay
 
 /**
  * Raíz de la app del reloj. [guardado] es null mientras se lee el almacenamiento
  * (se muestra la pantalla vacía un instante, para no mostrar "sin plan" por error).
+ * [senalTemporizador] cambia cada vez que se toca el descanso en la esfera o en el aviso.
  */
 @Composable
-fun MiRutinaApp(guardado: Guardado?, onModo: (Modo) -> Unit) {
+fun MiRutinaApp(
+    guardado: Guardado?,
+    senalTemporizador: Int,
+    onModo: (Modo) -> Unit,
+    onSonido: (Boolean) -> Unit,
+) {
     val modo = guardado?.modo ?: Modo.DETALLADO
     // Etapa 1: si aún no llega un plan del celular, se usan datos de ejemplo.
     val (plan, deEjemplo) = remember(guardado == null, guardado?.planJson, guardado?.fechaInicio) {
@@ -42,19 +58,34 @@ fun MiRutinaApp(guardado: Guardado?, onModo: (Modo) -> Unit) {
             when {
                 guardado == null -> Unit
                 plan == null -> SinPlan()
-                else -> Navegacion(plan, deEjemplo, modo, guardado.recibidoMs, onModo)
+                else -> Navegacion(plan, deEjemplo, guardado, senalTemporizador, onModo, onSonido)
             }
         }
     }
 }
 
 @Composable
-private fun Navegacion(plan: Plan, deEjemplo: Boolean, modo: Modo, version: Long, onModo: (Modo) -> Unit) {
+private fun Navegacion(
+    plan: Plan,
+    deEjemplo: Boolean,
+    guardado: Guardado,
+    senalTemporizador: Int,
+    onModo: (Modo) -> Unit,
+    onSonido: (Boolean) -> Unit,
+) {
+    val ctx = LocalContext.current
     val nav = rememberSwipeDismissableNavController()
     val pager = rememberPagerState(pageCount = { 2 })
     // El día elegido a mano no se guarda: al abrir de nuevo la app vuelve a "hoy" (como en el celular).
-    var indice by rememberSaveable(version) { mutableIntStateOf(plan.indiceHoy()) }
+    var indice by rememberSaveable(guardado.recibidoMs) { mutableIntStateOf(plan.indiceHoy()) }
     if (indice !in plan.dias.indices) indice = plan.indiceHoy()
+
+    // Tocar el descanso en la esfera o en el aviso abre directo el temporizador.
+    LaunchedEffect(senalTemporizador) {
+        if (senalTemporizador > 0 && Cronometro.estado.value.clave.isNotEmpty() &&
+            nav.currentDestination?.route != "temporizador"
+        ) nav.navigate("temporizador") { launchSingleTop = true }
+    }
 
     SwipeDismissableNavHost(navController = nav, startDestination = "inicio") {
         composable("inicio") {
@@ -62,11 +93,15 @@ private fun Navegacion(plan: Plan, deEjemplo: Boolean, modo: Modo, version: Long
                 pagerState = pager,
                 plan = plan,
                 indice = indice,
-                modo = modo,
+                modo = guardado.modo,
                 onCambiarDia = { indice = it.coerceIn(0, plan.dias.size - 1) },
                 onElegirSemana = { nav.navigate("semanas") },
                 onAjustes = { nav.navigate("ajustes") },
-                onAbrirEjercicio = { nav.navigate("temporizador/$it") },
+                onAbrirEjercicio = { i ->
+                    val ex = plan.dias[indice].ejercicios[i]
+                    Cronometro.preparar(ctx, "${plan.programa}|$indice|$i", ex.nombre, ex.descansoSeg ?: 0)
+                    nav.navigate("temporizador")
+                },
             )
         }
         composable("semanas") {
@@ -80,46 +115,66 @@ private fun Navegacion(plan: Plan, deEjemplo: Boolean, modo: Modo, version: Long
             }
         }
         composable("ajustes") {
-            Ajustes(modo, plan, deEjemplo, onModo)
+            Ajustes(guardado.modo, guardado.sonido, plan, deEjemplo, onModo, onSonido)
         }
-        composable("temporizador/{i}") { entrada ->
-            val i = entrada.arguments?.getString("i")?.toIntOrNull() ?: 0
-            val ex = plan.dias[indice].ejercicios.getOrNull(i)
-            if (ex == null) {
-                nav.popBackStack()
-            } else {
-                TemporizadorLocal(ex.nombre, ex.descansoSeg) { nav.popBackStack() }
+        composable("temporizador") {
+            TemporizadorConServicio(sonido = guardado.sonido) {
+                if (!nav.popBackStack("inicio", inclusive = false)) nav.navigate("inicio")
             }
         }
     }
 }
 
-/** Etapa 1: temporizador dentro de la pantalla (en la etapa 2 pasa a un servicio en primer plano). */
+/** Muestra el temporizador del servicio y mantiene la pantalla encendida mientras corre. */
 @Composable
-private fun TemporizadorLocal(nombre: String, totalSeg: Int?, onVolver: () -> Unit) {
-    val total = totalSeg ?: 0
-    var restanteMs by remember { mutableLongStateOf(total * 1000L) }
-    var corriendo by remember { mutableStateOf(false) }
-    var finMs by remember { mutableLongStateOf(0L) }
+private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
+    val ctx = LocalContext.current
+    val e by Cronometro.estado.collectAsState()
+    val corriendo = e.fase == Cronometro.Fase.CORRIENDO
 
-    LaunchedEffect(corriendo) {
+    // Redibuja solo mientras corre y la pantalla está visible (4 veces por segundo, sin animaciones).
+    var ahora by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(corriendo, e.finElapsed) {
         while (corriendo) {
-            restanteMs = (finMs - SystemClock.elapsedRealtime()).coerceAtLeast(0)
-            if (restanteMs == 0L) corriendo = false
+            ahora = android.os.SystemClock.elapsedRealtime()
             delay(250)
         }
     }
+
+    val activity = LocalActivity.current
+    DisposableEffect(corriendo) {
+        if (corriendo) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+
+    // Permiso de avisos (Wear OS 4+): se pide la primera vez que se inicia un descanso.
+    // Si lo niega, el temporizador funciona igual y vibra; solo no aparece el aviso.
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        Cronometro.iniciar(ctx, sonido)
+    }
+    fun iniciar() {
+        val falta = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (falta) pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS) else Cronometro.iniciar(ctx, sonido)
+    }
+
+    if (e.clave.isEmpty()) {
+        LaunchedEffect(Unit) { onVolver() }
+        return
+    }
+    @Suppress("UNUSED_EXPRESSION") ahora // lee el reloj para recomponer cada 250 ms
+    val restanteMs = e.restanteAhora()
     Temporizador(
-        nombre = nombre,
-        totalSeg = totalSeg,
+        nombre = e.nombre,
+        totalSeg = e.totalSeg.takeIf { it > 0 },
         restanteSeg = ((restanteMs + 999) / 1000).toInt(),
         corriendo = corriendo,
-        terminado = total > 0 && restanteMs == 0L,
-        onIniciarPausar = {
-            if (corriendo) corriendo = false
-            else { finMs = SystemClock.elapsedRealtime() + restanteMs; corriendo = true }
+        terminado = e.fase == Cronometro.Fase.TERMINADO,
+        onIniciarPausar = { if (corriendo) Cronometro.pausar(ctx) else iniciar() },
+        onReiniciar = {
+            // Terminado: "otra vez" parte el descanso de inmediato (para la siguiente serie).
+            if (e.fase == Cronometro.Fase.TERMINADO) iniciar() else Cronometro.reiniciar(ctx)
         },
-        onReiniciar = { corriendo = false; restanteMs = total * 1000L },
         onVolver = onVolver,
     )
 }

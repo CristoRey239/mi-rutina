@@ -3,6 +3,7 @@ package com.mirutina.calistenia.wear.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -17,6 +18,8 @@ data class Guardado(
     val fechaInicio: String?,
     val modo: Modo,
     val recibidoMs: Long,
+    /** Sonido al terminar el descanso (además de la vibración). */
+    val sonido: Boolean = false,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("mi_rutina")
@@ -26,9 +29,10 @@ object Almacen {
     private val K_INICIO = stringPreferencesKey("fecha_inicio")
     private val K_MODO = stringPreferencesKey("modo")
     private val K_RECIBIDO = longPreferencesKey("recibido_ms")
+    private val K_SONIDO = booleanPreferencesKey("sonido")
 
     fun flujo(ctx: Context): Flow<Guardado> = ctx.dataStore.data.map { p ->
-        Guardado(p[K_PLAN], p[K_INICIO], Modo.desde(p[K_MODO]), p[K_RECIBIDO] ?: 0L)
+        Guardado(p[K_PLAN], p[K_INICIO], Modo.desde(p[K_MODO]), p[K_RECIBIDO] ?: 0L, p[K_SONIDO] ?: false)
     }
 
     suspend fun guardarPlan(ctx: Context, planJson: String?, fechaInicio: String?, modo: Modo) {
@@ -42,5 +46,9 @@ object Almacen {
 
     suspend fun guardarModo(ctx: Context, modo: Modo) {
         ctx.dataStore.edit { it[K_MODO] = modo.clave }
+    }
+
+    suspend fun guardarSonido(ctx: Context, sonido: Boolean) {
+        ctx.dataStore.edit { it[K_SONIDO] = sonido }
     }
 }

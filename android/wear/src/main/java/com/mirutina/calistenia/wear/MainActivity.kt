@@ -1,22 +1,59 @@
 package com.mirutina.calistenia.wear
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import com.mirutina.calistenia.wear.data.Almacen
+import com.mirutina.calistenia.wear.temporizador.Cronometro
+import com.mirutina.calistenia.wear.temporizador.ServicioTemporizador
 import com.mirutina.calistenia.wear.ui.MiRutinaApp
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** Sube cada vez que se abre la app tocando el descanso (esfera o aviso). */
+    private val senalTemporizador = mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        revisarIntent(intent)
         setContent {
             val guardado by Almacen.flujo(applicationContext).collectAsState(initial = null)
             val scope = rememberCoroutineScope()
-            MiRutinaApp(guardado) { modo -> scope.launch { Almacen.guardarModo(applicationContext, modo) } }
+            MiRutinaApp(
+                guardado = guardado,
+                senalTemporizador = senalTemporizador.intValue,
+                onModo = { modo -> scope.launch { Almacen.guardarModo(applicationContext, modo) } },
+                onSonido = { s -> scope.launch { Almacen.guardarSonido(applicationContext, s) } },
+            )
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        revisarIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Cronometro.appVisible = true
+        // Con la app a la vista, el aviso de "¡A la serie!" ya no hace falta.
+        ServicioTemporizador.quitarAvisoFin(this)
+    }
+
+    override fun onPause() {
+        Cronometro.appVisible = false
+        super.onPause()
+    }
+
+    private fun revisarIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(ServicioTemporizador.EXTRA_ABRIR_TEMPORIZADOR, false) == true) {
+            intent.removeExtra(ServicioTemporizador.EXTRA_ABRIR_TEMPORIZADOR)
+            senalTemporizador.intValue++
         }
     }
 }

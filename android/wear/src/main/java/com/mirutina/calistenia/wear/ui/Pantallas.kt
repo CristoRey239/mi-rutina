@@ -278,7 +278,14 @@ fun ElegirDia(plan: Plan, semana: Int, indiceActual: Int, onElegir: (Int) -> Uni
 // ---------- Ajustes ----------
 
 @Composable
-fun Ajustes(modo: Modo, plan: Plan?, deEjemplo: Boolean, onModo: (Modo) -> Unit) {
+fun Ajustes(
+    modo: Modo,
+    sonido: Boolean,
+    plan: Plan?,
+    deEjemplo: Boolean,
+    onModo: (Modo) -> Unit,
+    onSonido: (Boolean) -> Unit,
+) {
     Lista {
         item { ListHeader { Text("Ajustes") } }
         item {
@@ -288,6 +295,15 @@ fun Ajustes(modo: Modo, plan: Plan?, deEjemplo: Boolean, onModo: (Modo) -> Unit)
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Modo simple") },
                 secondaryLabel = { Text(if (modo == Modo.SIMPLE) "Solo lo básico" else "Con objetivo y notas") },
+            )
+        }
+        item {
+            SwitchButton(
+                checked = sonido,
+                onCheckedChange = onSonido,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Sonido al terminar") },
+                secondaryLabel = { Text(if (sonido) "Vibra y suena" else "Solo vibra") },
             )
         }
         item { TextoTenue("El celular también cambia el modo al sincronizar.") }
@@ -346,7 +362,7 @@ fun Temporizador(
             }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             ) {
                 Text(
                     nombre,
@@ -360,12 +376,15 @@ fun Temporizador(
                         modifier = Modifier.padding(vertical = 10.dp))
                     Button(onClick = onVolver, label = { Text("Volver") })
                 } else if (terminado) {
-                    Text("¡A la serie!", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(vertical = 6.dp))
+                    Text("¡A la serie!", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(vertical = 10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onReiniciar, modifier = Modifier.size(width = 64.dp, height = 52.dp),
+                        // ↺ = otro descanso igual, de inmediato
+                        Button(onClick = onReiniciar, modifier = Modifier.size(width = 60.dp, height = 56.dp),
                             label = { FlechaTexto("↺") })
-                        Button(onClick = onVolver, modifier = Modifier.height(52.dp), label = { Text("Lista") })
+                        FilledTonalButton(onClick = onVolver, modifier = Modifier.size(width = 84.dp, height = 56.dp),
+                            label = { Text("Lista", maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) })
                     }
                 } else {
                     Text(formatoReloj(restanteSeg), fontSize = 48.sp, fontWeight = FontWeight.Bold,
