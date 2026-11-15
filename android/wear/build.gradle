@@ -1,0 +1,48 @@
+// App del reloj (Wear OS): ver qué toca hoy y temporizadores de descanso.
+// Mismo applicationId que la app del celular: la Data Layer API solo conecta apps
+// con el mismo paquete y la misma firma (ambas se compilan con la llave de este Mac).
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace = "com.mirutina.calistenia.wear"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.mirutina.calistenia"
+        minSdkVersion 30          // Wear OS 3 o superior (el Galaxy Watch FE trae Wear OS 5)
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    buildFeatures {
+        compose = true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    def wearCompose = '1.5.6'
+    implementation "androidx.core:core-ktx:$androidxCoreVersion"
+    implementation "androidx.activity:activity-compose:$androidxActivityVersion"
+    implementation "androidx.wear.compose:compose-material3:$wearCompose"
+    implementation "androidx.wear.compose:compose-foundation:$wearCompose"
+    implementation "androidx.wear.compose:compose-navigation:$wearCompose"
+    implementation "androidx.wear.compose:compose-ui-tooling:$wearCompose"
+    implementation "androidx.compose.ui:ui-tooling-preview"
+    debugImplementation "androidx.compose.ui:ui-tooling"
+    implementation "androidx.datastore:datastore-preferences:1.1.7"
+}

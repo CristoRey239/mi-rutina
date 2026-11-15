@@ -14,3 +14,4 @@ android/local.properties
 
 # Configuración local de Claude Code
 .claude/
+android/wear/build/
