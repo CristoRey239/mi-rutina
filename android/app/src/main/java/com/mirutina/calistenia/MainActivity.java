@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SharedPlanPlugin.class);
+        registerPlugin(WearSyncPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

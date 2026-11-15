@@ -39,6 +39,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Recibe el plan que envía el celular (Data Layer API) -->
+        <service
+            android:name=".data.ReceptorPlan"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/mi-rutina" />
+            </intent-filter>
+        </service>
+
         <!-- Solo existe mientras corre un descanso (ver ServicioTemporizador) -->
         <service
             android:name=".temporizador.ServicioTemporizador"

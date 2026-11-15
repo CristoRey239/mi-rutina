@@ -18,9 +18,21 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
 - `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
 - `google-sheets/Code.gs` — Apps Script receptor. Al cambiarlo, recordar al usuario que debe re-implementarlo ("Nueva versión") sin cambiar la URL /exec.
-- `android/` — proyecto Capacitor 8. Plugin nativo propio: `android/app/src/main/java/com/mirutina/calistenia/SharedPlanPlugin.java`.
+- `android/` — proyecto Capacitor 8. Plugins nativos propios: `SharedPlanPlugin.java` (recibir plan) y `WearSyncPlugin.java` (enviar al reloj), en `android/app/src/main/java/com/mirutina/calistenia/`.
+- `android/wear/` — **app del reloj** (Wear OS, Kotlin + Compose for Wear OS Material 3). Ver sección "Reloj".
 - Plugins Capacitor usados: Clipboard, Filesystem, LocalNotifications, Share.
 - `appId`: `com.mirutina.calistenia` · `appName`: "Mi Rutina" · minSdk 24.
+
+## Reloj (Wear OS, desde 2026-11-14)
+
+- App complementaria para el Galaxy Watch FE: pestañas **Hoy** (qué toca, cambiar día/semana) y **Ejercicios** (temporizador de descanso). Sin registro de reps/RIR, descripciones ni checklist: eso queda en el celular.
+- Mismo `applicationId` (`com.mirutina.calistenia`) y misma firma que el celular: requisito de la Data Layer API. `minSdk 30`.
+- **Sincronización**: `sincronizarReloj()` en `www/index.html` arma un plan resumido (`planParaReloj`: mismas claves del JSON, reps del metrónomo ya calculadas) y lo envía con `WearSyncPlugin` como DataItem `/mi-rutina/plan` (Asset `plan` + `fechaInicio` + `modo` + `enviado`). Se llama al cargar/restaurar/importar plan, al cambiar fecha de inicio o modo, al abrir la app y con el botón Ajustes → Reloj. El reloj lo recibe en `ReceptorPlan` (WearableListenerService) y lo guarda en DataStore (`Almacen`); al abrir también lo recupera (`Sincronizacion.recuperar`).
+- El reloj replica `flattenRoutine`, `computeTodayIndex` y `parseTimeToSeconds` en `wear/.../model/Plan.kt`. **Si cambia esa lógica en el celular, cambiarla también ahí.**
+- **Temporizador**: `Cronometro` (estado) + `ServicioTemporizador` (servicio en primer plano `specialUse`, Ongoing Activity, wakelock solo mientras corre). Al terminar: vibración fuerte, enciende la pantalla, aviso «¡A la serie!» y sonido opcional (Ajustes del reloj).
+- Probar sin celular (solo debug): `adb shell am broadcast -a com.mirutina.calistenia.PRUEBA_PLAN -p com.mirutina.calistenia [--es modo simple] [--ei dias_atras 2]` publica el plan de ejemplo como si viniera del celular.
+- Emulador: AVD `Wear_Small_Round` (Wear OS 5, API 34). Previews en `wear/.../ui/Previews.kt`.
+- Instalar en el reloj real: Ajustes → Opciones de desarrollador → Depuración ADB + Depuración inalámbrica → `adb pair IP:PUERTO` (código) → `adb connect IP:PUERTO` (el otro puerto) → `adb -s IP:PUERTO install -r MiRutina-Reloj.apk`.
 
 ## Diseño
 
@@ -32,7 +44,7 @@ Requiere Android Studio instalado (trae el JDK y el SDK).
 
 ```bash
 npm install          # solo la primera vez
-./build-apk.sh       # cap sync + gradlew assembleDebug + verifica firma/testOnly/16 KB → MiRutina.apk en la raíz y en el Escritorio
+./build-apk.sh       # cap sync + gradlew assembleDebug + verifica firma/testOnly/16 KB → MiRutina.apk y MiRutina-Reloj.apk en la raíz y en el Escritorio
 ```
 
 `build-apk.ps1` es el equivalente antiguo de Windows. El APK para celulares reales sale de `build-apk.sh`, no del botón Run (Run marcaba `testOnly`; ahora `android.injected.testOnly=false` en `android/gradle.properties` lo evita). Después de cambiar `www/` siempre hay que volver a compilar el APK.
@@ -43,7 +55,7 @@ npm install          # solo la primera vez
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-11 (commit 956d424).
 
-## Historial resumido (hasta 2026-11-11)
+## Historial resumido (hasta 2026-11-14)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
 - 14-oct: rediseño negro + naranja.
@@ -54,6 +66,7 @@ npm install          # solo la primera vez
 - 10-nov: la sesión de entrada (test inicial de la ficha) se hace en Registro como un entrenamiento (`entradaActiva`, tarjetas `.se-card`), con recorrido de globos `TOURS.entrada` la primera vez. No se envía a Sheets.
 - 10-nov (tarde): sesión de entrada completa según el prompt del usuario: aparece sola en Inicio y Registro mientras haya ficha sin sesión (`entradaPendiente`, `entradaPospuesta` si elige ver el plan); chequeo previo, calentamiento guiado a pantalla completa (`#seFull`), tests armados desde la ficha (`testsSesion`), descansos obligatorios, conteo de reps/inválidas/quiebre, cronómetro de holds, escalera de skills, dinámicos de bajo riesgo, molestias, adaptaciones por salud/equipamiento, Día A/B y `analisisEntrada`. Detalle en FORMATO_RUTINA.md §11. `FICHA_ATLETA.md` no está en el repo (quedó en el PC anterior).
 - 11-nov: fotos propias del Inicio por tipo de día (Ajustes → Fotos del Inicio; `LS_FOTOS`, JPEG de 1080 px, máx. 3 por tipo; `moodImg` las prefiere) y tarjeta del microciclo actual bajo la del mesociclo en modo Detallado (`microcicloHtml`, también en días de descanso; suma carga/foco de `manual.microciclo`).
+- 14-nov: app del reloj Wear OS (módulo `android/wear`) con temporizador de descanso en servicio y sincronización desde el celular (ver sección "Reloj").
 
 ## Notas para trabajar
 

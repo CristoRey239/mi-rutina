@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,7 +28,6 @@ import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.mirutina.calistenia.wear.data.Guardado
 import com.mirutina.calistenia.wear.model.Modo
 import com.mirutina.calistenia.wear.model.Plan
-import com.mirutina.calistenia.wear.model.PlanEjemplo
 import com.mirutina.calistenia.wear.model.leerPlan
 import com.mirutina.calistenia.wear.temporizador.Cronometro
 import kotlinx.coroutines.delay
@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 /**
  * Raíz de la app del reloj. [guardado] es null mientras se lee el almacenamiento
  * (se muestra la pantalla vacía un instante, para no mostrar "sin plan" por error).
+ * Sin plan recibido del celular: aviso para abrir la app del celular.
  * [senalTemporizador] cambia cada vez que se toca el descanso en la esfera o en el aviso.
  */
 @Composable
@@ -45,20 +46,16 @@ fun MiRutinaApp(
     onSonido: (Boolean) -> Unit,
 ) {
     val modo = guardado?.modo ?: Modo.DETALLADO
-    // Etapa 1: si aún no llega un plan del celular, se usan datos de ejemplo.
-    val (plan, deEjemplo) = remember(guardado == null, guardado?.planJson, guardado?.fechaInicio) {
-        val json = guardado?.planJson
-        val leido = json?.let { runCatching { leerPlan(it, guardado.fechaInicio) }.getOrNull() }
-        if (leido != null && leido.dias.isNotEmpty()) leido to false
-        else if (guardado != null) PlanEjemplo.plan() to true
-        else null to false
+    val plan = remember(guardado?.planJson, guardado?.fechaInicio) {
+        guardado?.planJson?.let { runCatching { leerPlan(it, guardado.fechaInicio) }.getOrNull() }
+            ?.takeIf { it.dias.isNotEmpty() }
     }
     TemaMiRutina(modo) {
         AppScaffold {
             when {
                 guardado == null -> Unit
                 plan == null -> SinPlan()
-                else -> Navegacion(plan, deEjemplo, guardado, senalTemporizador, onModo, onSonido)
+                else -> Navegacion(plan, guardado, senalTemporizador, onModo, onSonido)
             }
         }
     }
@@ -67,7 +64,6 @@ fun MiRutinaApp(
 @Composable
 private fun Navegacion(
     plan: Plan,
-    deEjemplo: Boolean,
     guardado: Guardado,
     senalTemporizador: Int,
     onModo: (Modo) -> Unit,
@@ -76,9 +72,16 @@ private fun Navegacion(
     val ctx = LocalContext.current
     val nav = rememberSwipeDismissableNavController()
     val pager = rememberPagerState(pageCount = { 2 })
-    // El día elegido a mano no se guarda: al abrir de nuevo la app vuelve a "hoy" (como en el celular).
-    var indice by rememberSaveable(guardado.recibidoMs) { mutableIntStateOf(plan.indiceHoy()) }
-    if (indice !in plan.dias.indices) indice = plan.indiceHoy()
+    // El día elegido a mano no se guarda: al abrir de nuevo la app (o si llega otro plan u otra
+    // fecha de inicio) vuelve a "hoy", como en el celular. Se guarda junto con la clave del plan
+    // porque Android puede restaurar el estado de antes aunque el plan haya cambiado entretanto.
+    val clavePlan = "${guardado.planJson.hashCode()}|${guardado.fechaInicio}"
+    var claveIndice by rememberSaveable { mutableStateOf("") }
+    var indice by rememberSaveable { mutableIntStateOf(-1) }
+    if (claveIndice != clavePlan || indice !in plan.dias.indices) {
+        claveIndice = clavePlan
+        indice = plan.indiceHoy()
+    }
 
     // Tocar el descanso en la esfera o en el aviso abre directo el temporizador.
     LaunchedEffect(senalTemporizador) {
@@ -115,7 +118,7 @@ private fun Navegacion(
             }
         }
         composable("ajustes") {
-            Ajustes(guardado.modo, guardado.sonido, plan, deEjemplo, onModo, onSonido)
+            Ajustes(guardado.modo, guardado.sonido, plan, onModo, onSonido)
         }
         composable("temporizador") {
             TemporizadorConServicio(sonido = guardado.sonido) {

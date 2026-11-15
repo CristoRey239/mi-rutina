@@ -18,6 +18,8 @@ data class Guardado(
     val fechaInicio: String?,
     val modo: Modo,
     val recibidoMs: Long,
+    /** Marca "enviado" del celular del último plan guardado (para no guardar dos veces lo mismo). */
+    val enviadoMs: Long = 0L,
     /** Sonido al terminar el descanso (además de la vibración). */
     val sonido: Boolean = false,
 )
@@ -30,17 +32,19 @@ object Almacen {
     private val K_MODO = stringPreferencesKey("modo")
     private val K_RECIBIDO = longPreferencesKey("recibido_ms")
     private val K_SONIDO = booleanPreferencesKey("sonido")
+    private val K_ENVIADO = longPreferencesKey("enviado_ms")
 
     fun flujo(ctx: Context): Flow<Guardado> = ctx.dataStore.data.map { p ->
-        Guardado(p[K_PLAN], p[K_INICIO], Modo.desde(p[K_MODO]), p[K_RECIBIDO] ?: 0L, p[K_SONIDO] ?: false)
+        Guardado(p[K_PLAN], p[K_INICIO], Modo.desde(p[K_MODO]), p[K_RECIBIDO] ?: 0L, p[K_ENVIADO] ?: 0L, p[K_SONIDO] ?: false)
     }
 
-    suspend fun guardarPlan(ctx: Context, planJson: String?, fechaInicio: String?, modo: Modo) {
+    suspend fun guardarPlan(ctx: Context, planJson: String?, fechaInicio: String?, modo: Modo, enviadoMs: Long) {
         ctx.dataStore.edit { p ->
             if (planJson != null) p[K_PLAN] = planJson else p.remove(K_PLAN)
             if (fechaInicio != null) p[K_INICIO] = fechaInicio else p.remove(K_INICIO)
             p[K_MODO] = modo.clave
             p[K_RECIBIDO] = System.currentTimeMillis()
+            p[K_ENVIADO] = enviadoMs
         }
     }
 

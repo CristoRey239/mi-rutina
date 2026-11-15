@@ -282,7 +282,6 @@ fun Ajustes(
     modo: Modo,
     sonido: Boolean,
     plan: Plan?,
-    deEjemplo: Boolean,
     onModo: (Modo) -> Unit,
     onSonido: (Boolean) -> Unit,
 ) {
@@ -309,7 +308,7 @@ fun Ajustes(
         item { TextoTenue("El celular también cambia el modo al sincronizar.") }
         if (plan != null) {
             item { Spacer(Modifier.height(6.dp)) }
-            item { TextoTenue((if (deEjemplo) "Datos de ejemplo · " else "Plan: ") + plan.programa) }
+            item { TextoTenue("Plan: ${plan.programa}") }
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import com.mirutina.calistenia.wear.data.Almacen
+import com.mirutina.calistenia.wear.data.Sincronizacion
 import com.mirutina.calistenia.wear.temporizador.Cronometro
 import com.mirutina.calistenia.wear.temporizador.ServicioTemporizador
 import com.mirutina.calistenia.wear.ui.MiRutinaApp
@@ -21,6 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         revisarIntent(intent)
+        // Por si el plan llegó mientras la app no estaba instalada o se borraron sus datos.
+        Thread { Sincronizacion.recuperar(applicationContext) }.start()
         setContent {
             val guardado by Almacen.flujo(applicationContext).collectAsState(initial = null)
             val scope = rememberCoroutineScope()

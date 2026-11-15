@@ -1062,6 +1062,13 @@
       <div class="set-status" id="startStatus"></div>
     </section>
 
+    <section class="set-sec" id="relojSec" style="display:none;">
+      <div class="set-head"><span class="ico">⌚</span><div><div class="t">Reloj</div><div class="s">App Mi Rutina en tu reloj Wear OS.</div></div></div>
+      <button class="file-btn" id="btnSyncReloj">Sincronizar con el reloj</button>
+      <div class="set-status" id="relojStatus"></div>
+      <p class="set-tip">El plan, la fecha de inicio y el modo se envían solos cada vez que cambian. Usa este botón si el reloj no muestra lo mismo que el celular.</p>
+    </section>
+
     <section class="set-sec">
       <div class="set-head"><span class="ico">📊</span><div><div class="t">Google Sheets</div><div class="s">Dónde se guardan tus entrenamientos.</div></div></div>
       <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
@@ -1516,6 +1523,7 @@
     applyModo();
     if(modo==='simple' && tabActual==='plan') showTab('dashboard');
     if(routine && flatDays.length){ renderDay(); if(tabActual==='dashboard') renderDashboard(); }
+    sincronizarReloj();
     if(!opts.sinOferta) ofrecerTour(m);
   }
   document.addEventListener('click', e=>{ const b = e.target.closest('.mode-opt'); if(b) setModo(b.dataset.modo); });
@@ -3303,6 +3311,7 @@
     viewIndex = computeFocusIndex();
     renderDay();
     if(routine && !quedarse) showTab('dashboard');
+    sincronizarReloj();
   }
 
   function loadPendingPlan(){
@@ -6009,6 +6018,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     viewIndex = computeFocusIndex();
     renderDay();
     showTab(routine ? 'dashboard' : 'ajustes');
+    sincronizarReloj();
   }
   function resumenRespaldo(r){
     const d = r.datos, json = k => { try{ return JSON.parse(d[k]); }catch(e){ return null; } };
@@ -6263,11 +6273,55 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
   }
 
+  // ---------- Reloj Wear OS ----------
+  // El reloj solo muestra qué toca y los descansos: recibe un plan resumido con las mismas
+  // claves del JSON (FORMATO_RUTINA.md) y calcula el día con la misma regla (días desde la fecha de inicio).
+  // Se busca al usarlo (no como constante): sincronizarReloj puede llamarse antes de llegar a esta línea.
+  const wearSync = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+    && window.Capacitor.Plugins.WearSync) || null;
+  const textoONull = v => (v==null || v==='') ? null : String(v);
+  function planParaReloj(){
+    if(!routine) return null;
+    return {
+      programa: routineName(routine),
+      semanas: (routine.semanas||[]).map(sem=>({
+        semana: sem.semana, fase: textoONull(sem.fase),
+        dias: (sem.dias||[]).map(d=>({
+          dia: d.dia, nombre: textoONull(d.nombre), descanso: !!d.descanso,
+          objetivo: textoONull(d.objetivo), nota: textoONull(d.nota),
+          ejercicios: (d.ejercicios||[]).map(ex=>{
+            const t = metroTarget(ex); // reps objetivo del metrónomo, igual que en el celular
+            return { nombre: textoONull(ex.nombre), series: Number.isInteger(ex.series) ? ex.series : null,
+              repeticiones: t && t.target!=null ? String(t.target) : textoONull(ex.repeticiones),
+              descansoEntreSeries: textoONull(ex.descansoEntreSeries) };
+          })
+        }))
+      }))
+    };
+  }
+  async function sincronizarReloj(manual){
+    const WearSync = wearSync();
+    if(!WearSync) return;
+    if(manual) setStatus('relojStatus', 'Enviando…');
+    try{
+      const plan = planParaReloj();
+      const r = await WearSync.sincronizar({ plan: plan ? JSON.stringify(plan) : null, fechaInicio: localStorage.getItem(LS_START) || null, modo });
+      if(manual) setStatus('relojStatus', r && r.relojes ? 'Enviado al reloj ✓' : 'Listo. No hay un reloj conectado ahora: lo recibirá apenas se conecte.');
+    }catch(e){
+      if(manual) setStatus('relojStatus', (e && e.message) || 'No se pudo enviar al reloj.', false);
+    }
+  }
+  if(wearSync()){
+    el('relojSec').style.display = '';
+    el('btnSyncReloj').addEventListener('click', ()=>sincronizarReloj(true));
+  }
+
   loadFromStorage();
   if(routine) viewIndex = computeFocusIndex();
   renderDay();
   if(routine) renderDashboard();
   applyTabVisibility();
+  sincronizarReloj(); // al abrir: por si los tests cambiaron las reps objetivo o el reloj se reinstaló
   // Una sola vez: la ficha si no existe; si ya existía y nunca se eligió modo, la elección de modo.
   if(!mostrarFichaSiCorresponde() && !getOnboarding().modoElegido) openModoChooser();
 
