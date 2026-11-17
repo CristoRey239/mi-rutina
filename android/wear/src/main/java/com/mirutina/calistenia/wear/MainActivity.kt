@@ -22,6 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         revisarIntent(intent)
+        // Descansos hechos hoy (quedan guardados aunque Android cierre la app entre series).
+        Cronometro.cargarConteos(applicationContext)
         // Por si el plan llegó mientras la app no estaba instalada o se borraron sus datos.
         Thread { Sincronizacion.recuperar(applicationContext) }.start()
         // Un solo flujo para toda la vida de la pantalla (si se crea al dibujar, se vuelve a leer cada vez).
@@ -46,8 +48,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Cronometro.appVisible = true
-        // Con la app a la vista, el aviso de "¡A la serie!" ya no hace falta.
-        ServicioTemporizador.quitarAvisoFin(this)
     }
 
     override fun onPause() {

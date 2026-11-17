@@ -33,19 +33,19 @@ fun PreviewDescanso() = Marco(Modo.DETALLADO) {
 @WearPreviewSmallRound
 @Composable
 fun PreviewEjercicios() = Marco(Modo.DETALLADO) {
-    PestanaEjercicios(PlanEjemplo.plan().dias[0], { 1 }) {}
+    PestanaEjercicios(PlanEjemplo.plan().dias[0], Modo.DETALLADO, 0, 1, false, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewTemporizador() = Marco(Modo.DETALLADO) {
-    Temporizador("Fondos en paralelas", 1, 3, {}, 120, 84, true, false, {}, {}, {})
+    Temporizador(120, 84, true, false, {}, {}, {})
 }
 
 @WearPreviewSmallRound
 @Composable
 fun PreviewTemporizadorFin() = Marco(Modo.SIMPLE) {
-    Temporizador("Dominadas pronas", 4, 4, {}, 150, 0, false, true, {}, {}, {})
+    Temporizador(150, 0, false, true, {}, {}, {})
 }
 
 @WearPreviewSmallRound

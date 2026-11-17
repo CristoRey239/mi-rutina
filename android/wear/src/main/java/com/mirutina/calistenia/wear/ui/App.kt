@@ -82,37 +82,52 @@ private fun Navegacion(
         claveIndice = clavePlan
         indice = plan.indiceHoy()
     }
+    // Ejercicio a la vista en la pestaña Ejercicios: parte en el primero y vuelve a él al cambiar de día.
+    var ejercicio by rememberSaveable(indice) { mutableIntStateOf(0) }
 
     // Tocar el descanso en la esfera o en el aviso abre directo el temporizador.
     LaunchedEffect(senalTemporizador) {
         if (senalTemporizador > 0 && Cronometro.estado.value.clave.isNotEmpty() &&
-            nav.currentDestination?.route != "temporizador"
-        ) nav.navigate("temporizador") { launchSingleTop = true }
+            nav.currentDestination?.route?.startsWith("temporizador") != true
+        ) nav.navigate("temporizador/no") { launchSingleTop = true }
     }
 
     SwipeDismissableNavHost(navController = nav, startDestination = "inicio") {
         composable("inicio") {
             val descansos by Cronometro.descansos.collectAsState()
+            val crono by Cronometro.estado.collectAsState()
+            fun activo(i: Int) = crono.clave == claveEjercicio(plan, indice, i) &&
+                (crono.fase == Cronometro.Fase.CORRIENDO || crono.fase == Cronometro.Fase.PAUSADO || crono.alarma)
             Pestanas(
                 pagerState = pager,
                 plan = plan,
                 indice = indice,
                 modo = guardado.modo,
+                ejercicio = ejercicio,
                 descansosHechos = { i -> descansos[claveEjercicio(plan, indice, i)] ?: 0 },
+                descansoActivo = ::activo,
                 onCambiarDia = { indice = it.coerceIn(0, plan.dias.size - 1) },
                 onAjustes = { nav.navigate("ajustes") },
-                onAbrirEjercicio = { i ->
-                    val ex = plan.dias[indice].ejercicios[i]
-                    Cronometro.preparar(ctx, claveEjercicio(plan, indice, i), ex.nombreCorto, ex.descansoSeg ?: 0, ex.totalDescansos)
-                    nav.navigate("temporizador")
+                onCambiarEjercicio = { ejercicio = it.coerceIn(0, (plan.dias[indice].ejercicios.size - 1).coerceAtLeast(0)) },
+                onDescanso = { i ->
+                    if (activo(i)) {
+                        nav.navigate("temporizador/no") // ya está en curso: solo mostrarlo
+                    } else {
+                        val ex = plan.dias[indice].ejercicios[i]
+                        Cronometro.preparar(ctx, claveEjercicio(plan, indice, i), ex.nombreCorto, ex.descansoSeg ?: 0, ex.totalDescansos)
+                        nav.navigate("temporizador/si") // el botón "Descanso" lo parte de inmediato
+                    }
                 },
             )
         }
         composable("ajustes") {
             Ajustes(guardado.modo, guardado.sonido, plan, onModo, onSonido)
         }
-        composable("temporizador") {
-            TemporizadorConServicio(sonido = guardado.sonido) {
+        composable("temporizador/{auto}") { entrada ->
+            TemporizadorConServicio(
+                sonido = guardado.sonido,
+                partir = entrada.arguments?.getString("auto") == "si",
+            ) {
                 if (!nav.popBackStack("inicio", inclusive = false)) nav.navigate("inicio")
             }
         }
@@ -121,10 +136,9 @@ private fun Navegacion(
 
 /** Muestra el temporizador del servicio y mantiene la pantalla encendida mientras corre. */
 @Composable
-private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
+private fun TemporizadorConServicio(sonido: Boolean, partir: Boolean, onVolver: () -> Unit) {
     val ctx = LocalContext.current
     val e by Cronometro.estado.collectAsState()
-    val descansos by Cronometro.descansos.collectAsState()
     val corriendo = e.fase == Cronometro.Fase.CORRIENDO
 
     // Redibuja solo mientras corre y la pantalla está visible (4 veces por segundo, sin animaciones).
@@ -153,6 +167,13 @@ private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
         if (falta) pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS) else Cronometro.iniciar(ctx, sonido)
     }
 
+    // Desde el botón "Descanso": parte solo, una vez (no al volver a esta pantalla).
+    var partido by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (partir && !partido && e.fase == Cronometro.Fase.LISTO) iniciar()
+        partido = true
+    }
+
     if (e.clave.isEmpty()) {
         LaunchedEffect(Unit) { onVolver() }
         return
@@ -160,20 +181,19 @@ private fun TemporizadorConServicio(sonido: Boolean, onVolver: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") ahora // lee el reloj para recomponer cada 250 ms
     val restanteMs = e.restanteAhora()
     Temporizador(
-        nombre = e.nombre,
-        descansosHechos = descansos[e.clave] ?: 0,
-        totalDescansos = e.totalDescansos,
-        onReiniciarDescansos = { Cronometro.reiniciarDescansos(ctx, e.clave) },
         totalSeg = e.totalSeg.takeIf { it > 0 },
         restanteSeg = ((restanteMs + 999) / 1000).toInt(),
         corriendo = corriendo,
         terminado = e.fase == Cronometro.Fase.TERMINADO,
         onIniciarPausar = { if (corriendo) Cronometro.pausar(ctx) else iniciar() },
         onReiniciar = {
-            // Terminado: "otra vez" parte el descanso de inmediato (para la siguiente serie).
+            // Terminado: "otra vez" apaga la alarma y parte el descanso de inmediato (siguiente serie).
             if (e.fase == Cronometro.Fase.TERMINADO) iniciar() else Cronometro.reiniciar(ctx)
         },
-        onVolver = onVolver,
+        onListo = {
+            Cronometro.detenerAlarma(ctx)
+            onVolver()
+        },
     )
 }
 

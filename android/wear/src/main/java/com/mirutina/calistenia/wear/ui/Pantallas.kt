@@ -2,7 +2,6 @@ package com.mirutina.calistenia.wear.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,16 +66,22 @@ fun Pestanas(
     plan: Plan,
     indice: Int,
     modo: Modo,
+    ejercicio: Int,
     descansosHechos: (Int) -> Int,
+    descansoActivo: (Int) -> Boolean,
     onCambiarDia: (Int) -> Unit,
     onAjustes: () -> Unit,
-    onAbrirEjercicio: (Int) -> Unit,
+    onCambiarEjercicio: (Int) -> Unit,
+    onDescanso: (Int) -> Unit,
 ) {
     HorizontalPagerScaffold(pagerState = pagerState) {
         HorizontalPager(state = pagerState) { pagina ->
             AnimatedPage(pageIndex = pagina, pagerState = pagerState) {
                 if (pagina == 0) PestanaHoy(plan, indice, modo, onCambiarDia, onAjustes)
-                else PestanaEjercicios(plan.dias[indice], descansosHechos, onAbrirEjercicio)
+                else PestanaEjercicios(
+                    plan.dias[indice], modo, ejercicio, descansosHechos(ejercicio), descansoActivo(ejercicio),
+                    onCambiarEjercicio, onDescanso,
+                )
             }
         }
     }
@@ -341,32 +346,82 @@ private fun AvisoDescanso() {
     }
 }
 
-/** Pestaña Ejercicios: nombre corto, esquema y descansos hechos de cada ejercicio. */
+/**
+ * Pestaña Ejercicios: un ejercicio a la vez (parte en el primero), con su esquema, una línea
+ * de cómo se ejecuta (modo detallado), los descansos hechos y el botón para empezar el descanso.
+ * Las flechas de abajo pasan al ejercicio anterior o siguiente.
+ */
 @Composable
-fun PestanaEjercicios(dia: Dia, descansosHechos: (Int) -> Int, onAbrirEjercicio: (Int) -> Unit) {
-    Lista(dia.indice) {
-        item { ListHeader { Text("Ejercicios") } }
-        item { TextoTenue(dia.nombre) }
+fun PestanaEjercicios(
+    dia: Dia,
+    modo: Modo,
+    actual: Int,
+    hechos: Int,
+    activo: Boolean,
+    onCambiar: (Int) -> Unit,
+    onDescanso: (Int) -> Unit,
+) {
+    ScreenScaffold {
         if (!dia.esEntreno) {
-            item { AvisoDescanso() }
-        } else {
-            dia.ejercicios.forEachIndexed { i, ex ->
-                item {
-                    val total = ex.totalDescansos
-                    val hechos = descansosHechos(i)
-                    val listo = total != null && hechos >= total
-                    FilledTonalButton(
-                        onClick = { onAbrirEjercicio(i) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text((if (listo) "✓ " else "") + ex.nombreCorto, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        secondaryLabel = {
-                            Text(
-                                ex.esquemaConDescanso + (if (total != null) " · $hechos/$total" else ""),
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary,
-                            )
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AvisoDescanso() }
+            return@ScreenScaffold
+        }
+        val i = actual.coerceIn(0, dia.ejercicios.size - 1)
+        val ex = dia.ejercicios[i]
+        val total = ex.totalDescansos
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 18.dp),
+        ) {
+            Text(
+                ex.nombreCorto, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                ex.esquemaConDescanso + (if (total != null) " · $hechos/$total" else ""),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (modo == Modo.DETALLADO) ex.tecnica?.let {
+                Text(
+                    it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Button(
+                onClick = { onDescanso(i) },
+                enabled = ex.descansoSeg != null,
+                modifier = Modifier.padding(top = 6.dp).fillMaxWidth(0.9f).height(46.dp),
+                label = {
+                    Text(
+                        when {
+                            ex.descansoSeg == null -> "Sin descanso"
+                            activo -> "Ver descanso"
+                            else -> "Descanso"
                         },
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                     )
-                }
+                },
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = 4.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = { onCambiar(i - 1) }, enabled = i > 0,
+                    modifier = Modifier.size(width = 54.dp, height = 42.dp),
+                    contentPadding = PaddingValues(0.dp), label = { FlechaTexto("◀") },
+                )
+                Text("${i + 1}/${dia.ejercicios.size}", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilledTonalButton(
+                    onClick = { onCambiar(i + 1) }, enabled = i < dia.ejercicios.size - 1,
+                    modifier = Modifier.size(width = 54.dp, height = 42.dp),
+                    contentPadding = PaddingValues(0.dp), label = { FlechaTexto("▶") },
+                )
             }
         }
     }
@@ -433,22 +488,18 @@ fun SinPlan() {
 // ---------- Temporizador de descanso ----------
 
 /**
- * Solo el nombre del ejercicio y el tiempo. Botones grandes: iniciar/pausar y reiniciar.
- * Es "sin estado": el temporizador vive afuera (etapa 2: en un servicio en primer plano).
+ * Solo el tiempo y los botones grandes. Al terminar muestra 0:00 y sigue vibrando hasta tocar
+ * ↺ (otro descanso de inmediato) o ✓ (detener y volver al ejercicio).
  */
 @Composable
 fun Temporizador(
-    nombre: String,
-    descansosHechos: Int?,
-    totalDescansos: Int?,
-    onReiniciarDescansos: () -> Unit,
     totalSeg: Int?,
     restanteSeg: Int,
     corriendo: Boolean,
     terminado: Boolean,
     onIniciarPausar: () -> Unit,
     onReiniciar: () -> Unit,
-    onVolver: () -> Unit,
+    onListo: () -> Unit,
 ) {
     ScreenScaffold(timeText = {}) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -463,49 +514,31 @@ fun Temporizador(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             ) {
-                Text(
-                    nombre,
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                // Descansos hechos / total, para seguir las series. Mantener presionado lo deja en 0.
-                if (totalDescansos != null && descansosHechos != null) {
-                    Text(
-                        "Descansos $descansosHechos/$totalDescansos",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .combinedClickable(onClick = {}, onLongClick = onReiniciarDescansos),
-                    )
-                }
                 if (totalSeg == null) {
                     Text("Sin descanso en el plan", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(vertical = 10.dp))
-                    Button(onClick = onVolver, label = { Text("Volver") })
-                } else if (terminado) {
-                    Text("¡A la serie!", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = 10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // ↺ = otro descanso igual, de inmediato
-                        Button(onClick = onReiniciar, modifier = Modifier.size(width = 60.dp, height = 56.dp),
+                    Button(onClick = onListo, label = { Text("Volver") })
+                    return@Column
+                }
+                Text(
+                    formatoReloj(if (terminado) 0 else restanteSeg),
+                    fontSize = 58.sp, fontWeight = FontWeight.Bold,
+                    color = if (terminado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (terminado) {
+                        // Cualquiera de los dos detiene la vibración.
+                        FilledTonalButton(onClick = onReiniciar, modifier = Modifier.size(width = 64.dp, height = 58.dp),
                             label = { FlechaTexto("↺") })
-                        FilledTonalButton(onClick = onVolver, modifier = Modifier.size(width = 84.dp, height = 56.dp),
-                            label = { Text("Lista", maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) })
-                    }
-                } else {
-                    Text(formatoReloj(restanteSeg), fontSize = 46.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 2.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onReiniciar, modifier = Modifier.size(width = 60.dp, height = 56.dp),
+                        Button(onClick = onListo, modifier = Modifier.size(width = 84.dp, height = 58.dp),
+                            label = { FlechaTexto("✓") })
+                    } else {
+                        FilledTonalButton(onClick = onReiniciar, modifier = Modifier.size(width = 64.dp, height = 58.dp),
                             label = { FlechaTexto("↺") })
                         Button(
                             onClick = onIniciarPausar,
-                            modifier = Modifier.size(width = 84.dp, height = 56.dp),
-                            colors = ButtonDefaults.buttonColors(),
+                            modifier = Modifier.size(width = 84.dp, height = 58.dp),
                             label = { FlechaTexto(if (corriendo) "❚❚" else "▶") },
                         )
                     }

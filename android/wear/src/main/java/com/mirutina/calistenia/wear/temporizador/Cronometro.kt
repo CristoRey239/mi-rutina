@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.SystemClock
+import com.mirutina.calistenia.wear.ComplicacionHoy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -30,6 +31,8 @@ object Cronometro {
         val sonido: Boolean = false,
         /** Descansos de este ejercicio (series − 1); null si no se cuentan. */
         val totalDescansos: Int? = null,
+        /** Terminó y sigue vibrando (y sonando) hasta que se toque un botón. */
+        val alarma: Boolean = false,
     ) {
         fun restanteAhora(): Long = when (fase) {
             Fase.CORRIENDO -> (finElapsed - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
@@ -54,6 +57,7 @@ object Cronometro {
         if (e.clave == clave && (e.fase == Fase.CORRIENDO || e.fase == Fase.PAUSADO)) return
         detenerServicio(ctx)
         _estado.value = Estado(clave, nombre, totalSeg, Fase.LISTO, 0L, totalSeg * 1000L, e.sonido, totalDescansos)
+        if (e.fase != Fase.LISTO) avisarEsfera(ctx)
     }
 
     fun iniciar(ctx: Context, sonido: Boolean) {
@@ -67,8 +71,11 @@ object Cronometro {
             finElapsed = SystemClock.elapsedRealtime() + restante,
             restanteMs = restante,
             sonido = sonido,
+            alarma = false,
         )
+        // Si la alarma del descanso anterior sigue sonando, el servicio la apaga al recibir esto.
         ctx.startForegroundService(Intent(ctx, ServicioTemporizador::class.java))
+        avisarEsfera(ctx)
     }
 
     fun pausar(ctx: Context) {
@@ -76,6 +83,7 @@ object Cronometro {
         if (e.fase != Fase.CORRIENDO) return
         _estado.value = e.copy(fase = Fase.PAUSADO, restanteMs = e.restanteAhora())
         detenerServicio(ctx)
+        avisarEsfera(ctx)
     }
 
     fun reiniciar(ctx: Context) {
@@ -83,12 +91,27 @@ object Cronometro {
         // Cancelar un descanso que estaba en curso no lo cuenta.
         if (e.fase == Fase.CORRIENDO || e.fase == Fase.PAUSADO) sumarDescanso(ctx, e.clave, -1, e.totalDescansos)
         detenerServicio(ctx)
-        _estado.update { it.copy(fase = Fase.LISTO, restanteMs = it.totalSeg * 1000L) }
+        _estado.update { it.copy(fase = Fase.LISTO, restanteMs = it.totalSeg * 1000L, alarma = false) }
+        avisarEsfera(ctx)
+    }
+
+    /** Apaga la vibración y el sonido del fin del descanso (botones del temporizador o del aviso). */
+    fun detenerAlarma(ctx: Context) {
+        if (!_estado.value.alarma) return
+        _estado.update { it.copy(alarma = false) }
+        detenerServicio(ctx)
+        avisarEsfera(ctx)
     }
 
     /** Lo llama el servicio cuando se acaba el tiempo. */
-    internal fun marcarTerminado() {
-        _estado.update { if (it.fase == Fase.CORRIENDO) it.copy(fase = Fase.TERMINADO, restanteMs = 0L) else it }
+    internal fun marcarTerminado(ctx: Context) {
+        _estado.update { if (it.fase == Fase.CORRIENDO) it.copy(fase = Fase.TERMINADO, restanteMs = 0L, alarma = true) else it }
+        avisarEsfera(ctx)
+    }
+
+    /** El botón de la esfera muestra el tiempo del descanso: se le avisa cada vez que cambia. */
+    private fun avisarEsfera(ctx: Context) {
+        runCatching { ComplicacionHoy.actualizar(ctx.applicationContext) }
     }
 
     // ---------- Descansos hechos por ejercicio (para seguir las series) ----------
@@ -111,9 +134,6 @@ object Cronometro {
             _descansos.value = json.keys().asSequence().associateWith { json.optInt(it) }
         }
     }
-
-    /** Mantener presionado el contador lo deja en 0. */
-    fun reiniciarDescansos(ctx: Context, clave: String) = sumarDescanso(ctx, clave, -1000, null)
 
     private fun sumarDescanso(ctx: Context, clave: String, delta: Int, tope: Int?) {
         if (clave.isEmpty()) return
