@@ -57,7 +57,7 @@ Requiere Android Studio instalado (trae el JDK y el SDK).
 
 ```bash
 npm install          # solo la primera vez
-./build-apk.sh       # cap sync + gradlew assembleDebug + verifica firma/testOnly/16 KB → MiRutina.apk y MiRutina-Reloj.apk en la raíz y en el Escritorio
+./build-apk.sh       # cap sync + gradlew assembleDebug + verifica firma/testOnly/16 KB → MiRutina.apk y MiRutina-Reloj.apk en la raíz del proyecto
 ```
 
 `build-apk.ps1` es el equivalente antiguo de Windows. El APK para celulares reales sale de `build-apk.sh`, no del botón Run (Run marcaba `testOnly`; ahora `android.injected.testOnly=false` en `android/gradle.properties` lo evita). Después de cambiar `www/` siempre hay que volver a compilar el APK.

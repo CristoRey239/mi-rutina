@@ -32,10 +32,8 @@ revisar "$APK"
 revisar "$RELOJ"
 
 cp "$APK" MiRutina.apk
-cp "$APK" "$HOME/Desktop/MiRutina.apk"
 cp "$RELOJ" MiRutina-Reloj.apk
-cp "$RELOJ" "$HOME/Desktop/MiRutina-Reloj.apk"
 echo ""
-echo "Listo (también en el Escritorio; MB como los muestran el Mac y Android):"
+echo "Listo, en la carpeta del proyecto (MB como los muestran el Mac y Android):"
 echo "  MiRutina.apk        · $(mb MiRutina.apk)  → celular"
 echo "  MiRutina-Reloj.apk  · $(mb MiRutina-Reloj.apk)  → reloj (adb install, ver CLAUDE.md)"
