@@ -18,10 +18,17 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
 - `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
 - `google-sheets/Code.gs` — Apps Script receptor. Al cambiarlo, recordar al usuario que debe re-implementarlo ("Nueva versión") sin cambiar la URL /exec.
-- `android/` — proyecto Capacitor 8. Plugins nativos propios: `SharedPlanPlugin.java` (recibir plan) y `WearSyncPlugin.java` (enviar al reloj), en `android/app/src/main/java/com/mirutina/calistenia/`.
+- `android/` — proyecto Capacitor 8. Plugins nativos propios: `SharedPlanPlugin.java` (recibir plan), `WearSyncPlugin.java` (enviar al reloj) y `WidgetPlugin.java` (datos de los widgets), en `android/app/src/main/java/com/mirutina/calistenia/`.
 - `android/wear/` — **app del reloj** (Wear OS, Kotlin + Compose for Wear OS Material 3). Ver sección "Reloj".
 - Plugins Capacitor usados: Clipboard, Filesystem, LocalNotifications, Share.
 - `appId`: `com.mirutina.calistenia` · `appName`: "Mi Rutina" · minSdk 24.
+
+## Widgets del celular (Android, desde 2026-11-17)
+
+- Dos widgets de pantalla de inicio, en Java (`android/app`): **Qué llevar hoy** (`WidgetMaterial`, 2×2: `material` del día) y **Entrenamiento de hoy** (`WidgetEntreno`, 4×2 redimensionable: un ejercicio por línea con su esquema; si no caben, "+N más"). En días de descanso muestran el próximo entrenamiento; sin plan, "Carga tu plan…". Tocarlos abre la app.
+- Datos: `actualizarWidgets()` en `www/index.html` guarda con `WidgetPlugin` el mismo `planParaReloj()` + la fecha de inicio en SharedPreferences `widgets`; se llama desde `sincronizarReloj()` (mismos momentos). `WidgetsDatos` calcula el día (días desde la fecha de inicio, como `computeTodayIndex` y `Plan.kt`) sin abrir la app; `Widgets` arma las vistas.
+- Actualización: al guardar el plan, a medianoche (alarma no exacta `WIDGETS_MEDIANOCHE` → `WidgetsActualizador`, también con cambios de hora/zona), al reiniciar el celular y cada 3 h de respaldo.
+- Diseño en `res/layout/widget_*.xml` (los textos de ejemplo son la vista previa del selector) y `res/xml/widget_*_info.xml`. El iPhone no admite widgets de apps web.
 
 ## Reloj (Wear OS, desde 2026-11-14)
 
@@ -61,7 +68,7 @@ npm install          # solo la primera vez
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-11-11 (commit 956d424).
 
-## Historial resumido (hasta 2026-11-14)
+## Historial resumido (hasta 2026-11-17)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
 - 14-oct: rediseño negro + naranja.
@@ -73,6 +80,7 @@ npm install          # solo la primera vez
 - 10-nov (tarde): sesión de entrada completa según el prompt del usuario: aparece sola en Inicio y Registro mientras haya ficha sin sesión (`entradaPendiente`, `entradaPospuesta` si elige ver el plan); chequeo previo, calentamiento guiado a pantalla completa (`#seFull`), tests armados desde la ficha (`testsSesion`), descansos obligatorios, conteo de reps/inválidas/quiebre, cronómetro de holds, escalera de skills, dinámicos de bajo riesgo, molestias, adaptaciones por salud/equipamiento, Día A/B y `analisisEntrada`. Detalle en FORMATO_RUTINA.md §11. `FICHA_ATLETA.md` no está en el repo (quedó en el PC anterior).
 - 11-nov: fotos propias del Inicio por tipo de día (Ajustes → Fotos del Inicio; `LS_FOTOS`, JPEG de 1080 px, máx. 3 por tipo; `moodImg` las prefiere) y tarjeta del microciclo actual bajo la del mesociclo en modo Detallado (`microcicloHtml`, también en días de descanso; suma carga/foco de `manual.microciclo`).
 - 14-nov: app del reloj Wear OS (módulo `android/wear`) con temporizador de descanso en servicio y sincronización desde el celular (ver sección "Reloj").
+- 17-nov: widgets del celular "Qué llevar hoy" y "Entrenamiento de hoy" (ver sección "Widgets del celular").
 
 ## Notas para trabajar
 

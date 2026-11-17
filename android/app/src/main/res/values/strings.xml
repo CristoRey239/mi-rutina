@@ -4,4 +4,8 @@
     <string name="title_activity_main">Mi Rutina</string>
     <string name="package_name">com.mirutina.calistenia</string>
     <string name="custom_url_scheme">com.mirutina.calistenia</string>
+    <string name="widget_material">Qué llevar hoy</string>
+    <string name="widget_material_desc">El material que necesitas para el entrenamiento de hoy.</string>
+    <string name="widget_entreno">Entrenamiento de hoy</string>
+    <string name="widget_entreno_desc">Los ejercicios de hoy con sus series, repeticiones y descanso.</string>
 </resources>

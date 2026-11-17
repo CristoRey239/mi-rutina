@@ -39,6 +39,25 @@
             </intent-filter>
         </activity>
 
+        <!-- Widgets de la pantalla de inicio -->
+        <receiver android:name=".WidgetMaterial" android:label="@string/widget_material" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_material_info" />
+        </receiver>
+        <receiver android:name=".WidgetEntreno" android:label="@string/widget_entreno" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_entreno_info" />
+        </receiver>
+        <!-- Medianoche y cambios de hora: los widgets pasan al día que corresponde -->
+        <receiver android:name=".WidgetsActualizador" android:exported="false">
+            <intent-filter>
+                <action android:name="com.mirutina.calistenia.WIDGETS_MEDIANOCHE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

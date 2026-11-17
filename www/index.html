@@ -6315,7 +6315,15 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       }))
     };
   }
+  // Widgets de la pantalla de inicio (Android): guardan el mismo plan resumido que el reloj y calculan solos el día.
+  function actualizarWidgets(){
+    const W = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins.Widgets;
+    if(!W) return;
+    const plan = planParaReloj();
+    W.guardar({ plan: plan ? JSON.stringify(plan) : null, fechaInicio: localStorage.getItem(LS_START) || null }).catch(()=>{});
+  }
   async function sincronizarReloj(manual){
+    actualizarWidgets(); // mismos momentos: cambió el plan, la fecha, el modo o se abrió la app
     const WearSync = wearSync();
     if(!WearSync) return;
     if(manual) setStatus('relojStatus', 'Enviando…');
