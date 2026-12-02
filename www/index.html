@@ -647,11 +647,7 @@
   .esc-row b{ color:var(--text); }
   .cal-fase{ display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; color:var(--text-muted); }
   .cal-fase b{ color:var(--text); font-size:13.5px; }
-  .entrada-box .ses-txt{ font-size:13.5px; color:var(--text-muted); line-height:1.5; margin:0 0 4px; }
-  .entrada-box .hero-stats{ margin:12px 0; }
   .entrada-go{ margin:0 0 14px; }
-  .entrada-box .entrada-go{ margin:0; }
-  .entrada-primero{ margin-bottom:6px; }
   .welcome.con-entrada .w-top{ display:none; }
   .welcome .entrada-hero{ margin:0 -16px; }
   /* Pantalla completa: calentamiento, conteo de reps y cronómetro */
@@ -1425,8 +1421,9 @@
   function showTab(which){
     const cambia = which !== tabActual;
     if(which!=='dia') salirEntrada(); // al ir a otra pestaña se deja la sesión (queda el borrador)
-    // Con ficha y sin sesión de entrada, Registro la muestra sola, como el entrenamiento del día.
-    if(which==='dia' && !entradaActiva && !entradaPospuesta && entradaPendiente()) prepararEntrada();
+    // Con ficha, sin sesión de entrada y sin plan, Registro la muestra sola, como el entrenamiento del día.
+    // Con un plan cargado manda el plan: la sesión queda en Ajustes → Mi ficha.
+    if(which==='dia' && !entradaActiva && !entradaPospuesta && entradaPendiente() && !(routine && flatDays.length)) prepararEntrada();
     tabActual = which;
     el('tabDashboard').classList.toggle('active', which==='dashboard');
     el('tabDia').classList.toggle('active', which==='dia');
@@ -1450,7 +1447,7 @@
     el('appContent').style.display = !enAjustes && conPlan ? 'block' : 'none';
     el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
     if(!enAjustes && !conPlan){
-      const h = entradaInicioHtml(false);
+      const h = entradaInicioHtml();
       el('entradaEmpty').innerHTML = h;
       el('emptyState').classList.toggle('con-entrada', !!h);
     }
@@ -2194,8 +2191,7 @@
         </div>
       </div>${dayNavHtml()}${stats}`;
 
-    const entrada = entradaInicioHtml(true);
-    el("dashboardView").innerHTML = (entrada ? `<div class="entrada-primero">${entrada}</div>` : '') + heroHtml + sesionHtml(today);
+    el("dashboardView").innerHTML = heroHtml + sesionHtml(today);
     updateParallax();
   }
 
@@ -3311,6 +3307,7 @@
     try{ const b = JSON.parse(localStorage.getItem(LS_BACKUP)||'null'); return b && b.rutina ? b : null; }catch(e){ return null; }
   }
   function afterPlanChange(quedarse){
+    salirEntrada(); // si la sesión de entrada estaba abierta en Registro: queda su borrador y manda el plan
     routine = null; flatDays = [];
     loadFromStorage();
     viewIndex = computeFocusIndex();
@@ -5219,6 +5216,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(!getFicha()){ alert('Primero completa tu ficha en Ajustes → Mi ficha.'); return; }
     entradaPospuesta = false;
     if(entradaActiva && tabActual==='dia'){ renderEntradaDia(); return; }
+    if(!entradaActiva) prepararEntrada(); // a mano se abre aunque haya un plan cargado
     showTab('dia');
   }
   // Deja la sesión (el borrador queda guardado) y vuelve al registro normal.
@@ -5644,7 +5642,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   });
 
   // ---- Inicio: la sesión pendiente se muestra como el entrenamiento del día ----
-  function entradaInicioHtml(conPlan){
+  // Solo sin plan: con un plan cargado manda el plan y la sesión queda en Ajustes → Mi ficha.
+  function entradaInicioHtml(){
     const f = getFicha();
     if(!f || f.estado.sesionEntrada) return '';
     const s = se || cargarSe(f), pasos = pasosSesion(f, s);
@@ -5661,9 +5660,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <div class="stat"><div class="k">Minutos</div><div class="v">~${minutosSesion(f, s)}</div></div>
         <div class="stat"><div class="k">Completado</div><div class="v">${pct}%</div></div></div>`;
     const btn = `<button type="button" class="save-btn entrada-go" data-entrada="1">${empezada ? '▶ Seguir mi sesión de entrada' : '▶ Empezar en Registro'}</button>`;
-    const lista = `<div class="ses-card"><div class="ses-h">${conPlan ? 'Tu sesión de entrada' : 'Tu sesión de hoy'}${dia} <span class="count">${pasos.length} pasos</span></div>${filas}</div>`;
-    if(conPlan) return `<div class="ses-card entrada-box"><div class="ses-h">🏁 Primero: tu sesión de entrada${dia}</div>
-        <p class="ses-txt">Mide tus máximos, tu movilidad y tus skills. Con esos números tu plan calcula sus cargas desde tu nivel real.</p>${stats}${btn}</div>${lista}`;
+    const lista = `<div class="ses-card"><div class="ses-h">Tu sesión de hoy${dia} <span class="count">${pasos.length} pasos</span></div>${filas}</div>`;
     return `<div class="mood-hero entrada-hero"><div class="hero-media">${moodImg('intenso', 0)}</div>
         <div class="caption"><div class="label">Mi ficha · Test inicial${dia}</div><div class="title">Sesión de entrada</div>
         <div class="desc">Mide tus máximos, tu movilidad y tus skills. Con esos números tu primer plan parte de tu nivel real.</div></div></div>
@@ -5774,7 +5771,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
 
   // Se muestra una sola vez si no hay ficha (también a quien ya tenía plan y progreso al actualizar).
   function mostrarFichaSiCorresponde(){
-    if(getFicha() || getOnboarding().fichaMostrada) return false;
+    if(getFicha() || getOnboarding().fichaMostrada || (routine && flatDays.length)) return false;
     setOnboarding({fichaMostrada: true});
     openFichaWizard('crear');
     return true;
