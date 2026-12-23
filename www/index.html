@@ -851,6 +851,7 @@
   .pane, .settings-view.sheet.pane{ padding:calc(20px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)); }
   .pane.vecina{ position:absolute; left:0; width:100%; min-height:100vh; }
   .pane .save-bar{ margin-bottom:12px; }
+  body.deslizando{ -webkit-user-select:none; user-select:none; }
 
   /* Cabecera: volver, título, bajada e insignia con el kanji */
   .ph{ position:relative; padding-right:64px; margin-bottom:22px; min-height:50px; }
@@ -1508,7 +1509,7 @@
   // La pantalla sigue al dedo y la vecina entra por el lado. Solo mueve los .pane: el parallax mueve la foto, aparte.
   (function deslizarPestanas(){
     const pager = el('pager'), BORDE = 24, MS = 250;
-    let g = null; // {id, x, y, dx, fase: 0 decidiendo | 1 arrastrando | 2 terminando, vecina, puntos}
+    let g = null; // {id, x0 (donde se apoyó), x (desde donde sigue al dedo), y, fase: 0 decidiendo | 1 arrastrando | 2 terminando, vecina, puntos}
     const vistaDe = k => el(PANTALLAS[k].vista);
     // Campos, video y zonas que ya se desplazan de lado conservan su propio gesto.
     function ocupado(nodo){
@@ -1543,9 +1544,10 @@
       if(g.vecina) vistaDe(g.vecina).style.transform = `translate3d(${x + g.dir*pager.clientWidth}px, 0, 0)`;
     }
     pager.addEventListener('pointerdown', e=>{
-      if(g || !e.isPrimary || e.pointerType==='mouse' || !PRINCIPALES.includes(tabActual) || capaAbierta()) return;
+      if(g && g.fase===0) g = null; // un toque anterior que no avisó su final no bloquea los siguientes
+      if(g || !e.isPrimary || e.button > 0 || !PRINCIPALES.includes(tabActual) || capaAbierta()) return;
       if(e.clientX < BORDE || e.clientX > window.innerWidth - BORDE || ocupado(e.target)) return;
-      g = {id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, fase: 0, vecina: null, dir: 0, puntos: []};
+      g = {id: e.pointerId, x0: e.clientX, x: e.clientX, y: e.clientY, fase: 0, vecina: null, dir: 0, puntos: [[e.timeStamp, e.clientX]]};
     });
     pager.addEventListener('pointermove', e=>{
       if(!g || e.pointerId!==g.id || g.fase===2) return;
@@ -1555,21 +1557,25 @@
         if(Math.abs(dx) <= Math.abs(dy)*1.2){ g = null; return; } // más vertical que horizontal: solo se desplaza la página
         g.fase = 1;
         g.x = e.clientX;
+        document.body.classList.add('deslizando');
         try{ pager.setPointerCapture(g.id); }catch(err){}
         return;
       }
-      g.dx = dx;
-      g.puntos.push([e.timeStamp, dx]); if(g.puntos.length > 6) g.puntos.shift();
+      g.puntos.push([e.timeStamp, e.clientX]);
       if(dx) elegirVecina(dx < 0 ? 1 : -1);
       mover(g.vecina ? dx : dx*0.22); // en los extremos, tope suave
     });
     function terminar(e, cancelado){
       if(!g || e.pointerId!==g.id || g.fase===2) return;
       if(g.fase===0){ g = null; return; }
-      const ancho = pager.clientWidth, a = g.puntos[0], b = g.puntos[g.puntos.length-1];
-      const vel = a && b && e.timeStamp - a[0] > 0 ? (b[1]-a[1]) / (e.timeStamp - a[0]) : 0; // px por ms
-      const rapido = Math.abs(vel) > 0.45 && Math.abs(g.dx) > 30 && Math.sign(vel)===Math.sign(g.dx);
-      const cambia = !cancelado && !!g.vecina && (Math.abs(g.dx) > ancho*0.25 || rapido), destino = g.vecina;
+      document.body.classList.remove('deslizando');
+      // Cuenta hasta donde se soltó: el último movimiento puede llegar atrasado respecto del dedo.
+      const ancho = pager.clientWidth, total = e.clientX - g.x0;
+      if(!cancelado) elegirVecina(total < 0 ? 1 : -1);
+      const a = g.puntos.find(q=>e.timeStamp - q[0] <= 120) || g.puntos[g.puntos.length-1]; // rapidez de los últimos 120 ms
+      const vel = (e.clientX - a[1]) / Math.max(e.timeStamp - a[0], 16); // px por ms
+      const rapido = Math.abs(vel) > 0.3 && Math.abs(total) > 30 && Math.sign(vel)===Math.sign(total);
+      const cambia = !cancelado && !!g.vecina && (Math.abs(total) > ancho*0.25 || rapido), destino = g.vecina;
       g.fase = 2;
       const actual = vistaDe(tabActual), vistas = [actual].concat(destino ? vistaDe(destino) : []);
       const listo = ()=>{
