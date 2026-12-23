@@ -92,7 +92,7 @@ npm install          # solo la primera vez
 - Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-01 (commit 3d5e0b0).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-23 (rediseño, rama `rediseno-web`).
 
 ## Historial resumido (hasta 2026-12-23)
 
@@ -109,7 +109,7 @@ npm install          # solo la primera vez
 - 17-nov: widgets del celular "Qué llevar hoy" y "Entrenamiento de hoy" (ver sección "Widgets del celular").
 - 01-dic: con un plan cargado manda el plan: la sesión de entrada pendiente ya no aparece en Inicio ni se abre sola en Registro (solo desde Ajustes → Mi ficha), al cargar un plan se cierra si estaba abierta, y la ficha no se abre sola al iniciar.
 - 23-dic: ficha recortada, skills según la hoja de ruta, sin sesión de entrada (anula lo del 10-nov) y dos artículos nuevos en Aprende: IA y conceptos.
-- 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Sin publicar en Netlify ni compilar en APK.
+- 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Publicado en Netlify y compilado en APK el mismo día. En `MainActivity`, Atrás vuelve dentro de la app (usa el historial web de `ajustarAtras`) y desde el Inicio la deja en segundo plano.
 
 ## Notas para trabajar
 

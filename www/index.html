@@ -5368,6 +5368,19 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
     }
   }
+  // Abre el menú Compartir con la ficha en texto, para mandarla por WhatsApp o correo. Si no hay menú, la copia.
+  async function enviarFicha(){
+    const f = getFicha(); if(!f) return;
+    const text = textoFichaIA(f), title = 'Ficha de atleta', SH = isNative ? window.Capacitor.Plugins.Share : null;
+    try{
+      if(SH) await SH.share({title, text, dialogTitle: 'Enviar ficha a…'});
+      else if(navigator.share) await navigator.share({title, text});
+      else { await copiarTexto(text); setStatus('fichaStatus', 'Ficha copiada. Pégala en un chat o correo.'); }
+    }catch(e){
+      if((e && e.name==='AbortError') || /cancel/i.test(String(e && e.message))) return;
+      setStatus('fichaStatus', 'No se pudo enviar. Usa «Copiar ficha como texto».', false);
+    }
+  }
   async function exportarFicha(){
     const f = getFicha(); if(!f) return;
     const datos = {
@@ -5381,7 +5394,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const quien = (f.datos.nombre || 'atleta').split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '') || 'atleta';
     try{
       await compartirArchivo(`ficha-${quien}-${isoDate(new Date())}.json`, JSON.stringify(datos, null, 2), 'Ficha de atleta', 'Guardar ficha en…');
-      setStatus('fichaStatus', 'Ficha lista. Súbela a tu IA junto con FORMATO_RUTINA.md.');
+      setStatus('fichaStatus', 'Ficha lista. Envíala a quien arme tu plan.');
     }catch(e){
       if(/cancel/i.test(String(e && e.message))) setStatus('fichaStatus', 'Exportación cancelada.', false);
       else setStatus('fichaStatus', 'No se pudo exportar la ficha (' + (e && e.message || e) + ').', false);
@@ -5473,15 +5486,17 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
       <button class="file-btn" id="fbTests" style="margin-top:12px;">${ico('test')}Registrar nuevos tests</button>
       <button class="file-btn" id="fbEditar">${ico('lapiz')}Editar ficha</button>
-      <div class="wz-sec" style="margin-top:16px;">Trabajar tu ficha con una IA</div>
-      <p class="set-tip" style="margin:0 0 10px;">Incluye todo lo que respondiste y tus tests (los de la ficha y los de tus planes).</p>
+      <div class="wz-sec" style="margin-top:16px;">Compartir mi ficha</div>
+      <p class="set-tip" style="margin:0 0 10px;">Envíasela a quien arme tu plan, sea un entrenador o una IA. Incluye lo que respondiste y tus tests.</p>
+      <button class="file-btn" id="fbEnviar">${ico('compartir')}Enviar ficha</button>
       <button class="file-btn" id="fbExportar">${ico('compartir')}Exportar ficha (archivo)</button>
       <button class="file-btn" id="fbCopiar">${ico('copiar')}Copiar ficha como texto</button>
       <div class="set-status" id="fichaStatus"></div>`;
     el('fbEditar').addEventListener('click', ()=>openFichaWizard('editar'));
     el('fbExportar').addEventListener('click', exportarFicha);
+    el('fbEnviar').addEventListener('click', enviarFicha);
     el('fbCopiar').addEventListener('click', async ()=>{
-      try{ await copiarTexto(textoFichaIA(getFicha())); setStatus('fichaStatus', 'Ficha copiada. Pégala en tu IA.'); }
+      try{ await copiarTexto(textoFichaIA(getFicha())); setStatus('fichaStatus', 'Ficha copiada. Pégala en un chat, un correo o tu IA.'); }
       catch(e){ setStatus('fichaStatus', 'No se pudo copiar (' + (e && e.message || e) + ').', false); }
     });
     el('fbTests').addEventListener('click', openNuevosTests);

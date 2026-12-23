@@ -6,6 +6,9 @@
     "backgroundColor": "#0B0B0D"
   },
   "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    },
     "LocalNotifications": {
       "iconColor": "#FF6B1A"
     }

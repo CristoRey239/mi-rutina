@@ -423,6 +423,7 @@ Desde **Ajustes → Mi ficha**:
 
   `resumen` es la versión legible; `ficha` trae los datos completos; `testsDelPlan` son todos los
   máximos guardados, por `id`, etiqueta y fecha.
+- **Enviar ficha**: abre el menú Compartir (WhatsApp, correo…) con la misma ficha en texto.
 - **Copiar ficha como texto**: el mismo `resumen` más los tests, para pegarlo en un chat.
 - **Crea tu plan con IA** (Inicio): las instrucciones copiadas ya incluyen el resumen de la ficha y las
   preguntas que faltan.
