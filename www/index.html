@@ -603,56 +603,14 @@
   .sk-sel .wz-help{ margin:8px 0 0; }
   .mov-ico{ font-size:22px; line-height:1; }
   .sk-tag{ font-size:11.5px; font-weight:700; color:var(--accent-soft); flex-shrink:0; }
-  .entrada-card{ margin:14px 0 0; }
-  /* Sesión de entrada dentro de Registro: se ve como un entrenamiento */
-  .modo-entrada .mode-switch, .modo-entrada #btnCoach, .modo-entrada #btnAutoreg{ display:none !important; }
   .rh-later{ background:none; border:none; padding:0; font:inherit; font-weight:700; color:var(--accent-soft); text-decoration:underline; cursor:pointer; }
-  .se-intro .pv-box{ margin-bottom:10px; }
-  .se-intro .wz-help{ margin:0 0 8px; }
-  .se-intro .file-btn{ display:block; width:100%; min-height:44px; margin-top:4px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
-  .se-como{ font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:14px; }
-  .se-card .rest-btn{ margin-bottom:10px; }
-  .se-std{ font-size:13px; color:var(--text-muted); line-height:1.5; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
-  .se-std b{ color:var(--text); }
-  .se-res{ font-size:14px; color:var(--text-muted); margin:4px 0 12px; }
-  .se-res b{ color:var(--text); font-size:16px; }
-  .se-btn{ display:block; width:100%; min-height:52px; border-radius:14px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; margin:4px 0 8px; }
-  .se-btn.prim{ background:var(--grad); border-color:transparent; color:var(--accent-text); }
-  .se-acc{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; }
-  .se-acc .se-btn{ flex:1 1 140px; margin:0; }
-  .se-link{ display:block; background:none; border:none; padding:6px 0 10px; font-family:inherit; font-size:13px; font-weight:700; color:var(--accent-soft); text-decoration:underline; cursor:pointer; }
-  .se-res .se-link{ display:inline; padding:0 0 0 6px; }
-  .se-lock{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13.5px; color:var(--text-muted); margin:4px 0 12px; }
-  .se-lock b{ color:var(--text); font-variant-numeric:tabular-nums; }
-  .se-lock button{ flex-shrink:0; min-height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; font-weight:700; cursor:pointer; }
-  .se-card.omitida{ opacity:.65; }
-  .se-anota{ align-items:flex-end; }
-  .se-anota .se-btn{ flex:0 0 auto; width:auto; padding:0 18px; margin:0 0 16px; }
-  .se-ul{ margin:0 0 12px; padding-left:20px; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
   .esc-list{ margin:0 0 10px; }
   .esc-row{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13.5px; color:var(--text-muted); }
   .esc-row b{ color:var(--text); }
   .cal-fase{ display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; color:var(--text-muted); }
   .cal-fase b{ color:var(--text); font-size:13.5px; }
   /* Pantalla completa: calentamiento, conteo de reps y cronómetro */
-  .sf-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
-  .sf-fase{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--accent-soft); margin-top:18px; }
-  .sf-nombre{ font-size:24px; font-weight:800; margin:6px 0 6px; line-height:1.2; }
-  .sf-cue{ font-size:15px; color:var(--text-muted); margin:0 0 6px; line-height:1.5; }
-  .sf-big{ font-size:88px; font-weight:800; text-align:center; line-height:1; margin:22px 0 8px; font-variant-numeric:tabular-nums; }
-  .sf-u{ font-size:32px; color:var(--text-muted); margin-left:4px; }
-  .sf-sub{ text-align:center; color:var(--text-muted); font-size:14px; margin-bottom:18px; }
-  .sf-rep{ display:block; width:100%; min-height:120px; border-radius:24px; border:none; background:var(--grad); color:var(--accent-text); font-family:inherit; font-size:30px; font-weight:800; cursor:pointer; margin:8px 0 12px; touch-action:manipulation; }
-  .sf-rep.stop{ background:var(--danger); }
-  .sf-row{ display:flex; gap:10px; margin-bottom:10px; }
-  .sf-row button{ flex:1; min-height:54px; border-radius:14px; background:var(--surface); border:1.5px solid var(--border); color:var(--text); font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; touch-action:manipulation; }
-  .sf-row button.on{ border-color:var(--accent); color:var(--accent-soft); }
-  .sf-row button:disabled{ opacity:.4; }
-  .sf-sig{ text-align:center; font-size:13px; color:var(--text-faint); margin-top:12px; }
-  .sf-fin{ text-align:center; margin:40px 0 24px; }
-  .sf-ok{ width:72px; height:72px; border-radius:50%; background:var(--mint); color:var(--mint-text); font-size:38px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; }
   body.wz-open .rest-timer-bar{ z-index:90; }
-  .se-full{ padding-bottom:130px; }
   .sk-sel .sk-head + .sk-head{ margin-top:4px; }
   .sk-sel .wz-field{ margin:10px 0 0; }
   .sk-sel .pv-box{ margin:12px 0 0; }
@@ -931,7 +889,7 @@
   .mode-switch{ background:var(--hundido); border:none; border-radius:26px; box-shadow:var(--neu-hundido); margin-bottom:16px; }
   .reg-opt{ min-height:46px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:23px; color:var(--text); font-size:15px; font-weight:800; transition:none; }
   .reg-opt.on{ background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
-  #diaView:not(.modo-entrada) .reg-head{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; border:none; border-radius:0; background:none; }
+  #diaView.pane .reg-head{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; border:none; border-radius:0; background:none; }
   #diaView .reg-head:empty{ display:none !important; }
   .rh-dato{ display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 12px; border-radius:15px; background:var(--plano); color:var(--text); font-size:13.5px; font-weight:700; }
   .rh-dato .ico-l{ width:16px; height:16px; }
@@ -1129,7 +1087,7 @@
   .chip-opt:active{ box-shadow:var(--neu-hundido); }
   .chip-opt.on, .chip-opts.sm .chip-opt.on{ background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
   .chip-opt:disabled{ opacity:.45; cursor:default; }
-  .chip-opt:focus-visible, .wz-btn:focus-visible, .tj:focus-visible, .wz-index-btn:focus-visible, .se-btn:focus-visible{ outline:3px solid var(--text); outline-offset:3px; }
+  .chip-opt:focus-visible, .wz-btn:focus-visible, .tj:focus-visible, .wz-index-btn:focus-visible{ outline:3px solid var(--text); outline-offset:3px; }
   .sk-sel, .wz-consent{ padding:16px; border:none; border-radius:24px; box-shadow:var(--neu-oscuro); }
   .wz-consent{ font-size:15px; }
   .sk-head b{ font-size:17px; font-weight:800; }
@@ -1143,13 +1101,13 @@
   .wz-btn{ border:none; border-radius:27px; font-weight:800; }
   .wz-btn.ghost{ flex:1; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); }
   .wz-btn.primary{ background:var(--accent); box-shadow:var(--neu-naranjo); }
-  .wz-btn:active, .se-btn:active, .sf-row button:active{ box-shadow:var(--neu-hundido); }
+  .wz-btn:active{ box-shadow:var(--neu-hundido); }
   .wizard .wz-foot{ gap:12px; padding:20px max(16px, calc(50% - 280px)) calc(20px + env(safe-area-inset-bottom, 0px)); }
   .wz-index{ gap:14px; }
   .wz-index-btn{ min-height:60px; border:none; border-radius:22px; box-shadow:var(--neu-oscuro); font-size:16px; }
   .wz-index-btn .ok{ display:flex; color:var(--mint-on-dark); }
   .wz-index-btn .pend{ font-size:14px; }
-  .wizard .file-btn, .se-intro .file-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:none; border-radius:25px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-size:15px; font-weight:750; }
+  .wizard .file-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:none; border-radius:25px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-size:15px; font-weight:750; }
   .band-del{ width:46px; height:46px; margin-top:31px; border:none; border-radius:50%; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); display:flex; align-items:center; justify-content:center; }
   .wizard .pv-box, .sheet .pv-box{ border-radius:18px; font-size:14px; }
   .wizard .pv-box h3{ font-size:15px; }
@@ -1260,6 +1218,7 @@
   .det-recs{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px 8px; margin-top:10px; } .det-recs b{ font-size:19px; }
   .det-rep{ display:grid; grid-template-columns:52px minmax(0, 1fr) 48px; gap:10px; align-items:center; min-height:38px; font-size:15px; } .det-rep b{ text-align:right; }
   .det-rep > i{ height:18px; border-radius:9px; background:#1C191F; } .det-rep i i{ display:block; height:18px; border-radius:9px; background:var(--mint); }
+  .sk-var > summary{ display:flex; align-items:center; gap:6px; min-height:44px; font-size:15px; font-weight:700; cursor:pointer; }
   .det-h{ margin-bottom:16px; padding:0 !important; border:none !important; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); } .det-h > summary{ display:flex; align-items:center; gap:12px; min-height:64px; padding:10px 18px; list-style:none; cursor:pointer; font-size:17px; font-weight:750; }
   .det-hc .det-tec{ font-size:13px; color:var(--text-muted); }
   .det-h summary > b{ flex:none; font-size:18px; font-weight:850; font-stretch:112%; }
@@ -1283,6 +1242,8 @@
   .art-fila dl{ margin:4px 0 0; } .art-fila dl > div{ margin-top:4px; }
   .art-fila dt{ display:inline; font-size:14px; color:var(--text-muted); } .art-fila dt::after{ content:": "; }
   .art-fila dd{ display:inline; margin:0; font-size:15px; }
+  .cop{ margin-bottom:14px; } .cop .art-btn{ display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 8px; } .cop .set-status:empty{ display:none; }
+  .cop pre{ margin:0; max-height:55vh; overflow:auto; padding:12px 14px; border-radius:16px; background:var(--surface-2); font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
   .art-datos{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:4px 0 12px; }
   .art-datos b, .gtg-res b{ display:block; font-size:25px; line-height:29px; font-weight:850; font-stretch:112%; color:var(--accent); }
   .art-datos b{ font-size:22px; white-space:nowrap; }
@@ -1346,22 +1307,11 @@
   .foto-th, .foto-add{ border-radius:16px; } .foto-th .quitar .ico-l{ width:16px; height:16px; } .foto-add .ico-l{ width:24px; height:24px; color:var(--accent); }
   .foto-th .tag{ font-size:12px; }
 
-  /* Sesión de entrada */
-  .modo-entrada .reg-head{ padding:16px 18px; border:none; border-radius:24px; box-shadow:var(--neu-oscuro); margin-bottom:16px; }
   .rh-week{ font-size:13px; letter-spacing:0; text-transform:none; color:var(--text-muted); }
   .rh-rel{ padding:4px 12px; font-size:13px; color:var(--negro); }
   .rh-name{ font-size:24px; line-height:28px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
   .rh-date{ display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; font-size:14px; }
   .rh-later{ min-height:44px; }
-  .se-intro{ padding:0; border:none; background:none; margin-bottom:18px; }
-  .se-intro .pv-box{ margin-bottom:16px; padding:16px 18px; border:none; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); font-size:14px; }
-  .se-intro .pv-box h3{ font-size:17px; font-weight:800; }
-  .se-intro li{ font-size:14px; }
-  .se-intro .wz-help{ margin:0 2px 14px; }
-  .se-crit{ list-style:none; }
-  .sheet .se-crit{ padding:0; }
-  .se-crit li{ display:flex; align-items:center; gap:7px; }
-  .se-crit .ico-l{ width:16px; height:16px; }
   .exercise.ej.omitida{ opacity:1; background:#CFCBC4; }
   .ej .chip-opt, .ej .chip-opts.sm .chip-opt{ border:2px solid #A9A49D; background:#FFF; color:var(--negro); box-shadow:none; }
   .ej .chip-opt.on, .ej .chip-opts.sm .chip-opt.on{ border-color:var(--negro); background:var(--accent); box-shadow:none; }
@@ -1369,39 +1319,11 @@
   .ej .wz-input:focus-within{ border-color:var(--negro); outline:3px solid var(--accent); }
   .ej .sk-sel{ border-radius:18px; background:rgba(11,11,13,.07); box-shadow:none; }
   .ej .mov-ico{ color:var(--negro); }
-  .ej .pv-box, .ej .se-std{ border:none; border-radius:16px; background:rgba(11,11,13,.07); font-size:14px; color:var(--negro); }
+  .ej .pv-box{ border:none; border-radius:16px; background:rgba(11,11,13,.07); font-size:14px; color:var(--negro); }
   .ej .pv-box.warn{ background:#F6DDA6; }
-  .ej .se-res{ font-size:15px; color:var(--text); }
-  .ej .se-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; margin:4px 0 12px; border:none; border-radius:25px; background:#F3F1ED; color:var(--negro); font-weight:750; box-shadow:4px 4px 9px rgba(0,0,0,.24), -3px -3px 7px rgba(255,255,255,.8); }
-  .ej .se-btn.prim{ background:var(--negro); color:#F4F2EE; }
-  .ej .se-btn.prim .ico-l{ color:var(--accent); }
-  .ej .se-btn:active{ box-shadow:inset 2px 2px 0 rgba(0,0,0,.2); }
-  .ej .se-acc{ gap:12px; }
-  .ej .se-acc .se-btn{ margin:0; }
-  .ej .se-anota .se-btn{ margin:0 0 20px; }
-  .se-link{ min-height:44px; font-size:14px; }
-  .ej > .ex-body .se-link:has(.ico-l){ display:flex; align-items:center; gap:7px; }
-  .ej .se-lock{ border:none; border-radius:18px; background:rgba(11,11,13,.09); font-size:14px; color:var(--text); }
-  .ej .se-lock button{ min-height:44px; padding:0 16px; border:none; border-radius:22px; background:var(--negro); color:#F4F2EE; }
   .ej .esc-row, .ej .cal-fase{ border-bottom-color:rgba(11,11,13,.16); font-size:14px; color:var(--text); }
   .ej .cal-fase b{ font-size:15px; }
-  .se-card .done-btn .ico-l{ margin-right:7px; vertical-align:-4px; }
 
-  .sf-fase{ font-size:14px; letter-spacing:0; text-transform:none; }
-  .sf-nombre{ font-size:30px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
-  .sf-cue{ font-size:16px; }
-  .sf-big{ font-size:96px; font-weight:850; }
-  .sf-sub{ font-size:15px; }
-  .wizard .se-std{ border:none; border-radius:18px; background:var(--surface); box-shadow:var(--neu-oscuro); padding:14px 16px; font-size:14px; }
-  .sf-rep{ border-radius:28px; background:var(--accent); box-shadow:var(--neu-naranjo); font-weight:850; margin:8px auto 18px; }
-  .sf-rep:active{ transform:scale(.985); }
-  .se-full .save-btn{ margin-bottom:18px; }
-  .sf-row{ gap:14px; margin-bottom:16px; }
-  .sf-row button{ display:flex; align-items:center; justify-content:center; gap:7px; border:none; border-radius:27px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:15px; }
-  .sf-row button.on{ background:var(--accent); color:var(--negro); }
-  .sf-row .ico-l{ color:var(--accent); }
-  .sf-sig{ font-size:14px; color:var(--text-muted); }
-  .sf-ok .ico-l{ width:38px; height:38px; stroke-width:3; }
 
   @media (max-width:374px){
     .nav-btn.active{ padding:0 18px; }
@@ -1556,7 +1478,7 @@
         <summary>Cómo conectar tu Google Sheet</summary>
         <div class="help">
           1. Crea una hoja de cálculo nueva en Google Sheets.<br>
-          2. Ve a <code>Extensiones → Apps Script</code> y pega el código de <code>google-sheets/Code.gs</code>.<br>
+          2. Ve a <code>Extensiones → Apps Script</code> y pega el código que está en <b>Aprende → Crea tu entrenamiento con IA</b>.<br>
           3. <code>Implementar → Nueva implementación → Aplicación web</code>.<br>
           4. "Quién tiene acceso": <code>Cualquier usuario</code>. "Ejecutar como": tu cuenta.<br>
           5. Copia la URL que termina en <code>/exec</code> y pégala arriba.
@@ -1664,7 +1586,6 @@
   <div class="tour-pop" id="tourPop"></div>
 </div>
 
-<div class="wizard se-full" id="seFull" role="dialog" aria-modal="true" aria-label="Sesión de entrada"></div>
 
 <div class="overlay" id="infoOverlay">
   <div class="sheet" id="infoSheet"></div>
@@ -1801,7 +1722,6 @@
     ].join('');
   }
   function updateSaveBar(){
-    if(entradaActiva) return;
     avisosDia();
     const d = flatDays[viewIndex];
     el('btnSave').textContent = 'Guardar entrenamiento';
@@ -1912,22 +1832,16 @@
     articulo: {vista: 'articuloView', boton: 'tabAprende', padre: 'aprende', pinta: ()=>renderArticulo()}
   };
   let tabActual = 'dashboard';
-  let entradaActiva = false; // la sesión de entrada (test inicial) se está haciendo en Tu sesión
   const scrollDe = {}; // hasta dónde estaba desplazada cada pantalla principal
   function showTab(which, pintada){
     if(!PANTALLAS[which]) which = 'dashboard';
     const cambia = which !== tabActual, p = PANTALLAS[which];
     if(cambia && (PRINCIPALES.includes(tabActual) || tabActual==='articulo')) scrollDe[tabActual] = window.scrollY;
     if(cambia && tabActual==='detector') detAlSalir();
-    if(which!=='dia') salirEntrada(); // al ir a otra pantalla se deja la sesión (queda el borrador)
     tabActual = which;
     applyTabVisibility();
     if(cambia) pararMetro();
     if(p.pinta && !pintada) p.pinta();
-    if(which==='dia' && entradaActiva){
-      renderEntradaDia();
-      if(seTourPendiente){ seTourPendiente = false; setTimeout(()=>{ if(entradaActiva && !tour) startTour('entrada'); }, 450); }
-    }
     if(cambia) window.scrollTo(0, p.padre && which!=='articulo' ? 0 : scrollDe[which] || 0);
     if(which==='dashboard') updateParallax();
     ajustarAtras();
@@ -1947,7 +1861,7 @@
   }
   ['click', 'change'].forEach(k=>document.addEventListener(k, prepararLuego)); // por si ese toque cambió sus datos
   function applyTabVisibility(){
-    const conPlan = !!(routine && flatDays.length) || entradaActiva;
+    const conPlan = !!(routine && flatDays.length);
     const yo = PRINCIPALES.indexOf(tabActual), ancho = el('pager').clientWidth;
     Object.keys(PANTALLAS).forEach(k=>{
       const v = el(PANTALLAS[k].vista), lado = PRINCIPALES.indexOf(k) - yo;
@@ -1966,7 +1880,6 @@
     });
     marcarBoton(tabActual);
     document.body.classList.toggle('principal', PRINCIPALES.includes(tabActual));
-    el('diaView').classList.toggle('modo-entrada', entradaActiva);
     el('diaContenido').style.display = conPlan ? 'block' : 'none';
     el('emptyState').style.display = conPlan ? 'none' : 'block';
     el('bottomNav').style.display = 'flex';
@@ -1986,7 +1899,7 @@
   // ---------- Botón atrás del celular ----------
   // Mientras no se esté en Inicio (o haya una ventana abierta) hay una entrada extra en el historial: "atrás" la
   // consume y aquí se decide qué hacer: cerrar la ventana, volver a la pantalla de origen o ir a Inicio.
-  const CAPAS = ['infoOverlay','previewOverlay','fichaWizard','modoChooser','seFull','tour'];
+  const CAPAS = ['infoOverlay','previewOverlay','fichaWizard','modoChooser','tour'];
   const capaAbierta = () => CAPAS.find(id=>el(id).classList.contains('show')) || null;
   if('scrollRestoration' in history) history.scrollRestoration = 'manual'; // la posición de cada pestaña la maneja showTab
   let guardiaAtras = !!(history.state && history.state.miRutina), ignorarPop = false, atrasTimer = null;
@@ -2645,7 +2558,7 @@
       Object.entries(isObj(porFecha) ? porFecha : {}).forEach(([fecha, r])=>{ if(isObj(r)) sumar(id, r.nombre, r.unidad || 'reps', fecha, r.valor); })));
     const f = getFicha();
     arr(f && f.tests).filter(t=>isObj(t) && t.etiqueta!=='entrada').forEach(t=>{
-      TESTS_CAMPOS.forEach(([k])=>{ const b = TESTS_BASE.find(x=>x.campo===k); if(b) sumar(b.testId, b.t, b.unidad, t.fecha, t[k]); });
+      TESTS_CAMPOS.forEach(([k, , u])=>sumar(TEST_BASE[k][0], TEST_BASE[k][1], u, t.fecha, t[k]));
       Object.entries(isObj(t.skills) ? t.skills : {}).forEach(([k, v])=>{
         const id = V1_SKILL_OBJ[k]; if(!id || !v || !v.nivel) return;
         sumar('skill-'+id, `${catSkill(id).t} ${nivelSkillTxt(id, nivelV1aV2(k, v)).toLowerCase()}`, 's', t.fecha, v.seg);
@@ -2664,8 +2577,8 @@
     const delPlan = pend ? `<details class="antes"><summary>Tests de tu plan</summary>${pend}</details>` : '';
     if(!series.length){
       ponerHtml(el('progresoBody'), `<div class="vacio pr-vacio"><b>Aún no hay resultados</b><p>Aquí verás un gráfico por elemento, desde tu primer test (T0). Para sumar el primero:</p>
-        <ul><li>${getFicha() ? 'Haz' : 'Completa tu ficha y haz'} la sesión de entrada: mide tus máximos de reps y tus skills.</li><li>O completa un día de test de tu plan en Tu sesión, con Registro activado.</li></ul>
-        <button type="button" class="wz-btn" data-prog-entrada>${getFicha() ? 'Hacer la sesión de entrada' : 'Crear mi ficha'}</button></div>${delPlan}`);
+        <ul><li>${getFicha() ? 'Registra' : 'Completa tu ficha y registra'} tus tests: máximos de reps y segundos en tus skills.</li><li>O completa un día de test de tu plan en Tu sesión, con Registro activado.</li></ul>
+        <button type="button" class="wz-btn" data-prog-tests>${getFicha() ? 'Registrar mis tests' : 'Crear mi ficha'}</button></div>${delPlan}`);
       return;
     }
     const s = series.find(x=>x.clave===progresoSel) || series[0], pts = s.puntos, prim = pts[0], ult = pts[pts.length-1];
@@ -2683,7 +2596,7 @@
       <div class="pr-lista">${series.map(x=>`<button type="button" class="tj pr-el${x===s ? ' naranjo' : ''}" data-prog="${escapeHtml(x.clave)}" aria-pressed="${x===s}"><b>${md(x.nombre)}</b><span>${valorCL(x.puntos[x.puntos.length-1].valor, x.unidad)}</span></button>`).join('')}</div>${delPlan}`);
   }
   el('progresoBody').addEventListener('click', e=>{
-    if(e.target.closest('[data-prog-entrada]')){ if(getFicha()) abrirEntrada(); else openFichaWizard('crear'); return; }
+    if(e.target.closest('[data-prog-tests]')){ if(getFicha()) openNuevosTests(); else openFichaWizard('crear'); return; }
     const b = e.target.closest('[data-prog]'); if(!b) return;
     progresoSel = b.dataset.prog; renderProgreso();
     const n = [...el('progresoBody').querySelectorAll('[data-prog]')].find(x=>x.dataset.prog===progresoSel);
@@ -3061,6 +2974,26 @@
     const sem = semanaActual(), f = fases.find(x=>arr(x.semanas).includes(sem));
     return f ? `Hoy estás en **${txt(f.nombre)}** · ${textoSemana(flatDays[rawTodayOffset()]).toLowerCase()}.` : 'Hoy estás fuera de las fechas de tu plan.';
   }
+  // Textos largos de los artículos: se copian con un botón y se pueden leer desplegándolos.
+  const COPIABLES = {prompt: ['Copiar el prompt', 'Leer el prompt'], ejemplo: ['Copiar el JSON de ejemplo', 'Ver el JSON de ejemplo'],
+    script: ['Copiar el código', 'Ver el código'], ajuste: ['Copiar el prompt de ajuste', 'Leer el prompt de ajuste']};
+  let codigoHoja = ''; // hoja-google.txt: se pide al abrir el artículo, para que copiar sea inmediato
+  const textoCopiable = k => k==='prompt' ? promptIA() : k==='script' ? codigoHoja || 'No se pudo cargar el código. Revisa tu conexión y vuelve a abrir este artículo.' : window.PLAN_IA[k];
+  async function cargarCodigoHoja(){
+    if(codigoHoja) return;
+    try{ const r = await fetch('hoja-google.txt'); if(!r.ok) return; codigoHoja = await r.text(); }catch(e){ return; }
+    const b = document.querySelector('#articuloBody [data-copiar="script"]'); if(b) b.parentNode.querySelector('pre').textContent = codigoHoja;
+  }
+  el('articuloBody').addEventListener('click', async e=>{
+    const b = e.target.closest('[data-copiar]'); if(!b) return;
+    const k = b.dataset.copiar, caja = b.parentNode, st = caja.querySelector('.set-status');
+    if(k==='script' && !codigoHoja){ st.textContent = textoCopiable(k); cargarCodigoHoja(); return; }
+    try{ await copiarTexto(textoCopiable(k)); st.textContent = 'Copiado. Ya puedes pegarlo.'; }
+    catch(err){
+      const pre = caja.querySelector('pre'); caja.querySelector('details').open = true; getSelection().selectAllChildren(pre);
+      st.textContent = 'No se pudo copiar solo. Lo dejamos seleccionado: cópialo a mano.';
+    }
+  });
   function artBloque(b, malo){
     if(typeof b==='string') return `<p>${artTxt(b)}</p>`;
     if(b.lista) return `<ul class="${malo ? 'malo' : ''}">${b.lista.map(x=>`<li>${malo ? ico('equis') : ''}<span>${artTxt(x)}</span></li>`).join('')}</ul>`;
@@ -3069,6 +3002,11 @@
     if(b.cita) return `<blockquote>${artTxt(b.cita)}</blockquote>`;
     if(b.datos) return `<div class="art-datos">${b.datos.map(([v, k])=>`<div><b>${escapeHtml(v)}</b><span>${escapeHtml(k)}</span></div>`).join('')}</div>`;
     if(b.preguntas) return b.preguntas.map(([q, r])=>`<details class="art-preg"><summary>${artTxt(q)}</summary><p>${artTxt(r)}</p></details>`).join('');
+    if(b.copiar){
+      const [t, ver] = COPIABLES[b.copiar];
+      return `<div class="cop"><button type="button" class="art-btn" data-copiar="${b.copiar}">${ico('copiar')}${t}</button><div class="set-status" role="status"></div>
+        <details class="art-preg"><summary>${ver}</summary><pre tabindex="0">${escapeHtml(textoCopiable(b.copiar))}</pre></details></div>`;
+    }
     if(b.faseActual) return `<p>${artTxt(faseActualTxt())}</p>`;
     if(b.calculadora==='gtg') return `<div class="gtg"><label>Tu máximo<input type="text" inputmode="numeric" maxlength="3" id="gtgMax" value="10" autocomplete="off"></label><label>Series al día<input type="text" inputmode="numeric" maxlength="2" id="gtgSeries" value="6" autocomplete="off"></label></div><div class="gtg-res" id="gtgRes" aria-live="polite">${gtgRes('10', '6')}</div>`;
     return '';
@@ -3081,6 +3019,7 @@
   }
   function renderArticulo(){
     const a = articuloActual; if(!a){ showTab('aprende'); return; }
+    if(a.id==='ia') cargarCodigoHoja();
     el('artTitulo').textContent = a.titulo; el('artSub').textContent = a.bajada;
     ponerHtml(el('articuloBody'), `<section class="art-simple"><h2>En simple</h2><p>${artTxt(a.simple)}</p></section>` + a.secciones.map(s=>{
         const cuerpo = `<div class="art">${s.contenido.map(b=>artBloque(b, /^Errores/.test(s.titulo))).join('')}</div>`;
@@ -3401,7 +3340,6 @@
     return cuerpo ? `<details class="antes" open><summary>${d.descanso || !arr(d.ejercicios).length ? 'Para este día' : 'Antes de empezar'}</summary>${cuerpo}</details>` : '';
   }
   function renderDay(){
-    if(entradaActiva){ renderEntradaDia(); return; }
     pararMetro();
     programarRecordatorios();
     applyTabVisibility();
@@ -3985,6 +3923,15 @@
     el('rtTime').textContent = fmtMMSS(remaining);
     if(restAviso30 && remaining <= 30){ restAviso30 = false; beepCorto(); }
   }
+  function beepCorto(){
+    try{
+      const ctx = ensureAudioCtx(), now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.0001;
+      g.gain.exponentialRampToValueAtTime(0.25, now+0.02); g.gain.exponentialRampToValueAtTime(0.0001, now+0.25);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+0.3);
+    }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+  }
   el('rtCancel').addEventListener('click', ()=>{
     if(restInterval) clearInterval(restInterval);
     restInterval = null;
@@ -4461,7 +4408,6 @@
   }
   function afterPlanChange(quedarse){
     scrollDe.dashboard = 0;
-    salirEntrada(); // si la sesión de entrada estaba abierta en Registro: queda su borrador y manda el plan
     routine = null; flatDays = [];
     loadFromStorage();
     viewIndex = computeFocusIndex();
@@ -4487,74 +4433,17 @@
 
   // ---------- Crear un plan con IA ----------
   // Instrucciones para pegar en ChatGPT / Claude / Gemini: pregunta lo necesario y responde con el JSON que la app valida.
-  const PROMPT_IA = `Actúa como mi entrenador de calistenia. Quiero un plan de entrenamiento para cargarlo en la app «Mi Rutina».
-
-PRIMERO hazme, en un solo mensaje, las preguntas que necesites: nivel y tiempo entrenando, objetivos (fuerza, hipertrofia, skills como muscle-up, front lever, handstand o planche, resistencia, salud), días por semana y minutos por sesión, dónde entreno y qué equipamiento tengo (barra, paralelas, anillas, bandas, lastre), lesiones o molestias, mis máximos actuales (dominadas, flexiones, fondos, segundos de plancha), cuántas semanas quiero y la fecha de inicio.
-
-DESPUÉS de mis respuestas, responde SOLO con el JSON (sin texto antes ni después, sin comentarios), con este formato exacto:
-
-{
-  "programa": "Nombre del plan",
-  "fechaInicio": "AAAA-MM-DD",
-  "semanas": [
-    {
-      "semana": 1,
-      "fase": "Adaptación",
-      "tipo": "carga",
-      "objetivo": "Objetivo corto de la semana",
-      "dias": [
-        {
-          "dia": 1,
-          "nombre": "Lunes — Empuje",
-          "intensidad": "alta",
-          "objetivo": "Objetivo corto del día",
-          "duracionEstimada": "50 min",
-          "material": ["Paralelas"],
-          "calentamiento": ["Movilidad de hombro — 5 min"],
-          "ejercicios": [
-            {
-              "nombre": "Fondos en paralelas",
-              "series": 4,
-              "repeticiones": "6-8",
-              "descansoEntreSeries": "2 min",
-              "rir": 2,
-              "descripcion": "Frase corta (menos de 70 caracteres)",
-              "tecnica": "Indicaciones técnicas",
-              "categoria": "fuerza-base"
-            }
-          ]
-        },
-        { "dia": 2, "nombre": "Martes", "descanso": true }
-      ]
-    }
-  ]
-}
-
-REGLAS:
-1. Cada semana tiene 7 días seguidos, de lunes a domingo, incluidos los de descanso ("descanso": true, sin ejercicios). El día 1 de la semana 1 es la fecha de inicio.
-2. "dia" es un número entero (puede ser correlativo en todo el plan).
-3. "intensidad" en cada día de entrenamiento: "alta", "media" o "baja" (en minúsculas). Descargas, tests y días técnicos son "media" o "baja".
-4. En cada ejercicio van siempre "series" (entero, o null si no tiene series fijas), "repeticiones" (texto: "8-10", "30s", "6 por lado", "máx"), "descansoEntreSeries" con unidad ("90s", "2 min", o "-" si no hay) y "rir" (número, rango como "1-2", o null).
-5. "categoria": "especifico", "fuerza-base" o "complementario" (minúsculas, sin tilde).
-6. "tipo" de semana: "carga", "descarga", "test", "realizacion", "taper", "competencia" o "transicion".
-7. Números y true/false sin comillas; comillas dobles; sin comas finales. Revisa que el JSON sea válido antes de responder.`;
-
-  // Si hay ficha, las instrucciones ya llevan los datos del atleta (la IA solo pregunta lo que falte).
+  // Los textos están en articulos.js (PLAN_IA). Con ficha, el prompt ya lleva los datos y no vuelve a preguntarlos.
   function promptIA(){
-    const f = getFicha();
-    if(!f) return PROMPT_IA;
-    const lt = testsFichaTexto(f);
-    const tests = lt.length ? 'MIS TESTS:\n' + lt.join('\n') + '\n' : '';
-    const entrada = f.estado.sesionEntrada
-      ? 'Mis máximos de la sesión de entrada ya están guardados en la app: para las reps objetivo con metrónomo usa "testRef" (dominadas-max, fondos-max, flexiones-max, pike-max, mu-max, hollow-max, lsit-max, sentadillas-max o skill-<id> para mis skills) con "etiquetaRef": "entrada". Los tests omitidos en la sesión hay que medirlos en el plan.\n'
-      : 'Aún no hago la sesión de entrada: parte el plan con una semana de test.\n';
-    const datos = `MIS DATOS (${f.datos.nombre}):
-${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}
-${tests}${entrada}
-Si falta algo importante para armar el plan (por ejemplo cuántas semanas quiero o la fecha de inicio), pregúntamelo primero en un solo mensaje.
-
-Cuando tengas todo, responde SOLO con el JSON`;
-    return PROMPT_IA.replace(/PRIMERO hazme[\s\S]*?DESPUÉS de mis respuestas, responde SOLO con el JSON/, ()=>datos);
+    const P = window.PLAN_IA, f = getFicha(), partes = [P.inicio];
+    if(f){
+      const lt = testsFichaTexto(f);
+      partes.push(`MIS DATOS (${f.datos.nombre})\n${resumenFicha(f).map(([k, v])=>`- ${k}: ${v}`).join('\n')}${lt.length ? '\n\nMIS TESTS\n' + lt.join('\n') : ''}`);
+      if(f.estado.sesionEntrada) partes.push('Los máximos con etiqueta "entrada" ya están guardados en la app: para calcular repeticiones con metrónomo desde ellos usa "testRef" (dominadas-max, fondos-max, flexiones-max, pike-max, mu-max, hollow-max, lsit-max, sentadillas-max o skill-<id>) con "etiquetaRef": "entrada".');
+    }
+    partes.push(`PREGUNTAS DEL PASO 1\nHazlas en un solo mensaje, numeradas y agrupadas por tema. ${f ? 'No repitas lo que ya sale en mis datos. ' : ''}Si una respuesta es vaga o se contradice con otra, vuelve a preguntar antes de seguir.\n\n${f ? '' : P.preguntasBase + '\n\n'}${P.preguntas}`,
+      P.criterios, P.formato, P.ejemplo, P.reglas);
+    return partes.join('\n\n');
   }
 
   async function copiarTexto(texto){
@@ -4565,17 +4454,18 @@ Cuando tengas todo, responde SOLO con el JSON`;
   function openPlanIA(){
     openInfoSheet('Crea tu plan con IA', `
       <p class="sub" style="margin-top:4px;">Una IA como ChatGPT, Claude o Gemini puede armar tu plan en el formato de la app. Solo necesitas copiar y pegar:</p>
-      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): objetivo, skills, días, equipamiento, salud y tests.</div>` : ''}
+      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): objetivo, skills, días, equipamiento y tests.</div>` : ''}
       <ol class="how">
         <li>Toca <b>Copiar instrucciones</b>.</li>
-        <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (nivel, objetivos, días, equipamiento…).</li>
-        <li>Cuando te responda con el plan, <b>copia todo el texto del plan</b>.</li>
+        <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (salud, máximos, cómo entrenas hoy…).</li>
+        <li>Revisa el resumen que te muestra. Si te gusta, escribe «dale» y <b>copia todo el JSON</b> que te entregue.</li>
         <li>Vuelve aquí y toca <b>Pegar plan</b>: verás una vista previa antes de cargarlo.</li>
       </ol>
       <button class="save-btn" id="iaCopy" style="margin-top:14px;">${ico('copiar')}Copiar instrucciones</button>
       <div class="set-status" id="iaStatus" style="text-align:center;"></div>
       <button class="file-btn" id="iaPaste" style="margin-top:8px;min-height:48px;border-style:solid;color:var(--text);font-weight:700;">Pegar plan</button>
-      <p class="set-tip">Si ya tienes un plan en un documento (Word o PDF), pégale el contenido a la IA junto con las instrucciones y pídele que lo convierta.</p>`);
+      <p class="set-tip">Si ya tienes un plan en un documento (Word o PDF), pégale el contenido a la IA junto con las instrucciones y pídele que lo convierta.</p>
+      <p class="set-tip">La guía completa está en <b>Aprende → Crea tu entrenamiento con IA</b>.</p>`);
     el('iaCopy').addEventListener('click', async ()=>{
       try{ await copiarTexto(promptIA()); setStatus('iaStatus', 'Instrucciones copiadas. Pégalas en tu IA.'); }
       catch(e){ setStatus('iaStatus', 'No se pudo copiar. Intenta de nuevo.', false); }
@@ -4591,7 +4481,6 @@ Cuando tengas todo, responde SOLO con el JSON`;
   // poder enviarla más adelante a una Google Sheet; por ahora NO se envía.
   const LS_FICHA = 'calistenia_ficha', LS_ONBOARDING = 'calistenia_onboarding';
   const FICHA_VERSION = 2;
-  const CONSENT_TXT = 'Acepto que mis datos de la ficha y de mis entrenamientos se usen para analizar mi progreso y ajustar mi plan.';
   const OPC = {
     tiempo: [['<6m','Menos de 6 meses'],['6-12m','6 a 12 meses'],['1-2a','1 a 2 años'],['2-4a','2 a 4 años'],['4+a','Más de 4 años']],
     nivel: [['principiante','Principiante'],['intermedio','Intermedio'],['intermedio-resistencia','Intermedio en resistencia'],['avanzado','Avanzado']],
@@ -4599,12 +4488,10 @@ Cuando tengas todo, responde SOLO con el JSON`;
     lugar: [['parque','Parque'],['casa','Casa'],['gimnasio','Gimnasio']],
     sexo: [['mujer','Mujer'],['hombre','Hombre'],['no-dice','Prefiero no decir']],
     tipos: [['competencia-reps','Competir en repeticiones'],['competencia-freestyle','Competir en freestyle o power freestyle'],['competencia-lastre','Competir con lastre / streetlifting'],
-      ['skills','Aprender skills o trucos'],['fuerza','Ganar fuerza o masa muscular'],['resistencia','Mejorar mi resistencia'],['salud','Salud y condición general']],
+      ['skills','Aprender skills o trucos'],['fuerza','Ganar fuerza o masa muscular'],['resistencia','Mejorar mi resistencia'],['salud','Salud y condición general'],['otro','Otra']],
     equipo: [['barra-alta','Barra alta'],['barra-baja','Barra baja (altura de cadera)'],['paralelas','Paralelas'],['paralelas-piso','Paralelas de piso'],['anillas','Anillas'],
       ['barra-puerta','Barra de puerta'],['barra-vertical','Barra vertical o espaldera'],['bandas','Bandas elásticas'],['lastre','Lastre'],['mancuernas','Mancuernas'],['ninguno','Ninguno']],
-    molestia: [['no','No'],['si','Sí']],
     zonas: [['muneca','Muñeca'],['codo','Codo'],['hombro','Hombro'],['espalda-baja','Espalda baja'],['rodilla','Rodilla'],['otra','Otra']],
-    sueno: [['<6','Menos de 6 h'],['6-7','6 a 7 h'],['7-8','7 a 8 h'],['8+','Más de 8 h']],
     sino: [['si','Sí'],['no','No']],
     sinoNs: [['si','Sí'],['no','No'],['no-se','No sé']],
     repsEj: [['dominadas','Dominadas'],['fondos','Fondos'],['muscle-up','Muscle up'],['flexiones','Flexiones'],['sentadillas','Sentadillas'],['otro','Otro']],
@@ -4619,23 +4506,13 @@ Cuando tengas todo, responde SOLO con el JSON`;
     lastreFormato: [['1rm','Máximo peso a 1 rep'],['reps-peso-fijo','Repeticiones con peso fijo'],['no-se','No sé']],
     lastreTipo: [['fijo','Fijo'],['ajustable','Ajustable']],
     fisico: [['fuerza','Más fuerza'],['masa','Más masa muscular'],['repeticiones','Más repeticiones'],['bienestar','Sentirme bien y moverme mejor']],
-    rir: [['si','Sí'],['mas-o-menos','Más o menos'],['no','No']],
-    piernaCore: [['pierna','Pierna'],['core','Core'],['ambos','Ambos'],['ninguno','Ninguno']],
-    incluirPierna: [['si','Sí'],['no','No'],['aparte','Ya la entreno aparte']],
-    lado: [['izquierdo','Izquierdo'],['derecho','Derecho'],['ambos','Ambos']],
-    desde: [['<2s','Menos de 2 semanas'],['2s-3m','2 semanas a 3 meses'],['3m+','Más de 3 meses']],
-    condiciones: [['hipertension','Hipertensión'],['asma','Asma'],['diabetes','Diabetes'],['cardiacos','Problemas cardíacos'],['espalda','Problemas de espalda (hernia, escoliosis…)'],
-      ['artrosis','Artrosis o artritis'],['osteoporosis','Osteoporosis'],['embarazo','Embarazo o posparto reciente'],['otra','Otra'],['ninguna','Ninguna']],
     horario: [['manana','Mañana'],['tarde','Tarde'],['noche','Noche'],['varia','Varía']],
-    actividad: [['oficina','Trabajo de oficina'],['fisico','Trabajo físico'],['estudio','Estudio'],['turnos','Turnos'],['deporte','Otro deporte'],['ninguna','Ninguna de esas']],
-    estres: [['1','1'],['2','2'],['3','3'],['4','4'],['5','5']],
-    faltas: [['casi-nunca','Casi nunca'],['a-veces','A veces'],['seguido','Seguido']],
-    formato: [['series','Series tradicionales'],['circuitos','Circuitos o EMOM'],['igual','Me da igual']],
     movilidad: [['si','Sí'],['a-medias','A medias'],['no','No']],
     lsitVar: [['tuck','Tuck'],['una-pierna','Una pierna'],['completo','Completo'],['ninguna','Aún no lo sostengo']],
     videoQue: [['serie-maxima','Una serie máxima'],['skill','El intento de mi skill principal']]
   };
   const TESTS_CAMPOS = [['dominadas','Dominadas','reps'],['flexiones','Flexiones','reps'],['fondos','Fondos','reps']];
+  const TEST_BASE = {dominadas: ['dominadas-max','Dominadas'], flexiones: ['flexiones-max','Flexiones'], fondos: ['fondos-max','Fondos en paralelas']};
   // Skills por nivel: la mejor progresión que se logra y cuántos segundos se sostiene. Si no se tiene, se omite.
   const SKILLS = [
     {k:'planche', t:'Planche', niveles:[['lean','Lean'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['straddle','Straddle'],['full','Full']]},
@@ -4704,29 +4581,68 @@ Cuando tengas todo, responde SOLO con el JSON`;
   const LUGARES = ['parque','casa','gimnasio'];
   const EN_LUGAR = {parque: 'en el parque', casa: 'en casa', gimnasio: 'en el gimnasio'};
   const DIAS_SEM = [['lunes','Lun','Lunes'],['martes','Mar','Martes'],['miercoles','Mié','Miércoles'],['jueves','Jue','Jueves'],['viernes','Vie','Viernes'],['sabado','Sáb','Sábado'],['domingo','Dom','Domingo']];
+  // ---- Skills: salen de la hoja de ruta de elementos (12 hojas). "niveles" es el camino principal, de más fácil a más
+  // difícil; "ramas", las variantes de cada elemento ([id, título, opciones, varias]). Con "varias" no hay un orden.
+  // No cambiar los id: están guardados en las fichas.
+  const POS = {tuck: 'Tuck', 'adv-tuck': 'Advanced tuck', 'super-adv-tuck': 'Super advanced tuck', 'una-pierna': 'One leg', straddle: 'Straddle', 'half-lay': 'Half lay', full: 'Full'};
+  const pos = ids => ids.split(' ').map(id=>[id, POS[id]]);
   const CAT_SKILLS = [
-    {id:'handstand', t:'Handstand', niveles:[['puntal','Puntal (headstand)'],['pared','Contra la pared'],['salidas','Salidas o intentos libres'],['libre-10','Libre menos de 10 s'],['libre-10-30','Libre 10-30 s'],['libre-30','Libre más de 30 s'],['una-mano','A una mano']]},
-    {id:'muscle-up', t:'Muscle up', niveles:[['negativo','Negativo'],['salto','Con salto'],['banda','Con banda'],['kipping','Con kipping'],['estricto-1-2','Estricto 1-2 reps'],['estricto-3-5','Estricto 3-5 reps'],['estricto-6','Estricto 6 o más']]},
-    {id:'front-lever', t:'Front lever', niveles:[['skin-the-cat','Skin the cat'],['mastil','Mástil (colgado invertido)'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
-    {id:'back-lever', t:'Back lever', niveles:[['skin-the-cat','Skin the cat'],['mastil','Mástil'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
-    {id:'planche', t:'Planche', niveles:[['lean','Lean'],['rana','Rana (frogstand)'],['tuck','Tuck'],['adv-tuck','Advanced tuck'],['straddle','Straddle'],['full','Full']]},
-    {id:'victorian', t:'Victorian', niveles:[['antebrazos','Apoyo de antebrazos'],['45','A 45°'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
-    {id:'lsit', t:'L-sit, V-sit o Manna', niveles:[['tuck','Tuck'],['una-pierna','Una pierna'],['lsit','L-sit'],['vsit','V-sit'],['manna','Manna']]},
-    {id:'human-flag', t:'Human flag', niveles:[['vertical','Vertical'],['negativas','Negativas'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
-    {id:'dragon-flag', t:'Dragon flag', niveles:[['rodillas','Con rodillas flexionadas'],['negativas','Negativas'],['tuck','Tuck'],['una-pierna','Una pierna'],['straddle','Straddle'],['full','Full']]},
-    {id:'hspu', t:'HSPU', niveles:[['pike','Pike'],['pike-elevado','Pike con pies elevados'],['pared-parcial','Contra la pared parcial'],['pared-completa','Contra la pared completa'],['libre','Libre'],['90','A 90°']]},
-    {id:'press-handstand', t:'Press a handstand', niveles:[['pared','Contra la pared'],['libre-abiertas','Libre con piernas abiertas'],['libre-juntas','Libre con piernas juntas']]},
-    {id:'dominada-una-mano', t:'Dominada a una mano', niveles:[['arquera','Arquera'],['asistida','Asistida'],['negativa','Negativa'],['completa','Completa']]},
-    {id:'flexion-un-brazo', t:'Flexión a un brazo', niveles:[['arquera','Arquera'],['inclinada','Inclinada'],['negativa','Negativa'],['completa','Completa']]},
-    {id:'pistol', t:'Pistol squat', niveles:[['bulgara','Búlgara'],['cossack','Cossack'],['asistida','Pistol asistida'],['negativa','Negativa'],['completa','Completa']]}
+    {id:'front-lever', g:'Palancas', t:'Front lever', niveles:[['skin-the-cat','Skin the cat'], ...pos('tuck adv-tuck super-adv-tuck una-pierna straddle half-lay full')], ramas:[
+      ['raises','Raises',pos('tuck adv-tuck super-adv-tuck una-pierna straddle half-lay full')],
+      ['pullups','Pull-ups',[...pos('tuck adv-tuck super-adv-tuck una-pierna straddle half-lay full'), ['arquera','Arquera'], ['una-mano','A una mano']]],
+      ['touch','Touch',pos('tuck adv-tuck super-adv-tuck straddle half-lay full')],
+      ['una-mano','A una mano',pos('tuck adv-tuck straddle full')],
+      ['trucos','Supertrucos',[['vuelta-al-mundo','Vuelta al mundo'],['ice-cream-maker','Ice cream maker']],true]]},
+    {id:'victorian', g:'Palancas', t:'Victorian', niveles:pos('tuck adv-tuck straddle half-lay full')},
+    {id:'back-lever', g:'Palancas', t:'Back lever', niveles:[['german-hang','German hang'], ...pos('tuck adv-tuck straddle half-lay full')], ramas:[
+      ['raises','Raises',pos('tuck straddle full')], ['una-mano','A una mano',pos('tuck straddle full')]]},
+    {id:'planche', g:'Palancas', t:'Planche', niveles:[['lean','Lean'],['rana','Frog stand'], ...pos('tuck adv-tuck straddle half-lay full')], ramas:[
+      ['pushups','Push-ups',[['pseudo','Pseudo planche'], ...pos('tuck adv-tuck straddle half-lay full')]],
+      ['press','Press a handstand',pos('tuck adv-tuck straddle full')],
+      ['una-mano','A una mano',[['dedos','Con apoyo de dedos'], ...pos('straddle full')]],
+      ['trucos','Supertrucos',[['maltese','Maltese']],true]]},
+    {id:'human-flag', g:'Palancas', t:'Bandera (human flag)', niveles:[['vertical','Vertical'], ...pos('tuck straddle full')], ramas:[['raises','Raises',pos('straddle full')]]},
+    {id:'handstand', g:'Equilibrio', t:'Handstand', niveles:[['pike-hold','Pike hold'],['pared','Contra la pared'],['salidas','Entradas con patada (kick-up)'],['libre-10','Libre menos de 10 s'],['libre-10-30','Libre 10-30 s'],['libre-30','Libre más de 30 s']], ramas:[
+      ['formas','Formas',[['barra','En barra'],['straddle','Straddle'],['tuck','Tuck'],['caminata','Caminata'],['pirueta','Pirueta'],['hollowback','Hollowback']],true]]},
+    {id:'oahs', g:'Equilibrio', t:'Handstand a una mano (OAHS)', niveles:[['cambio-peso','Cambio de peso en straddle'],['dedos','Con apoyo de dedos'],['straddle','En straddle'],['vela','En vela'],['paralelas','En paralelas']], ramas:[
+      ['formas','Formas',[['figura','Figura'],['tuck','Tuck'],['bandera','Bandera']],true]]},
+    {id:'press-handstand', g:'Equilibrio', t:'Press a handstand', niveles:[['pies-elevados','Con pies elevados'],['libre-abiertas','Straddle press'],['libre-juntas','Pike press'],['barra','Subida en barra'],['desde-lsit','Desde L-sit']], ramas:[
+      ['fuerza','Press a fuerza',[['frog','Desde frog stand'],['straddle','Straddle'],['tuck','Tuck'],['tiger-bend','Tiger bend'],['elbow-lever','Desde elbow lever']],true]]},
+    {id:'hspu', g:'Equilibrio', t:'HSPU', niveles:[['pike','Pike'],['pike-elevado','Pike con pies elevados'],['pared-completa','En pared'],['libre','Libre'],['profunda','Profunda en paralelas'],['barra','En barra']], ramas:[
+      ['90','A 90°',[['hold','90° hold'],['hspu','HSPU a 90°'],['profunda','Profunda'],['agarres','En distintos agarres']]],
+      ['90-barra','A 90° en barra',[['hold','90° hold'],['hspu','HSPU a 90°'],['hold-supino','90° hold supino'],['hspu-supina','HSPU a 90° supina']]]]},
+    {id:'muscle-up', g:'Tirón y empuje', t:'Muscle up', niveles:[['pecho-barra','Dominada pecho a barra'],['fondos-barra','Fondos en barra recta'],['negativo','Negativo'],['kipping','Muscle up (con impulso)'],['estricto','Estricto'],['lento','Lento'],['lastrado','Lastrado'],['a-handstand','A handstand en barra']], ramas:[
+      ['anillas','En anillas',[['normal','Muscle up'],['estricto','Estricto']]],
+      ['freestyle','Freestyle',[['explosivo','Explosivo'],['360','360']],true]]},
+    {id:'dominada-una-mano', g:'Tirón y empuje', t:'Dominadas', niveles:[['dominada','Dominada'],['lastrada','Lastrada'],['typewriter','Typewriter'],['arquera','Arquera'],['asistida','A una mano asistida'],['completa','A una mano']], ramas:[
+      ['remos','Remo australiano',[['normal','Normal'],['pies-elevados','Con pies elevados'],['una-mano','A una mano']]]]},
+    {id:'flexion-un-brazo', g:'Tirón y empuje', t:'Flexiones', niveles:[['flexion','Flexión'],['diamante','Diamante'],['arquera','Arquera'],['completa','A una mano']]},
+    {id:'fondos', g:'Tirón y empuje', t:'Fondos', niveles:[['paralelas','En paralelas'],['lastrados','Lastrados'],['coreanos','Coreanos'],['anillas','En anillas']]},
+    {id:'hefesto', g:'Tirón y empuje', t:'Hefesto', niveles:[['dislocaciones','Dislocaciones con palo o banda'],['pies','Con apoyo de pies'],['banda','Con banda'],['negativo','Negativo'],['completo','Hefesto'],['back-lever','Desde back lever'],['abierto','Abierto']]},
+    {id:'entrada-angel', g:'Tirón y empuje', t:'Entrada de ángel', niveles:[['dislocacion','Dominada con dislocación'],['banda','Con banda'],['completa','Entrada de ángel']]},
+    {id:'lsit', g:'Core y pierna', t:'L-sit, V-sit o manna', niveles:[['compresion','Elevaciones en pike'],['tuck','Tuck'],['una-pierna','Una pierna'],['lsit','L-sit'],['vsit','V-sit'],['manna','Manna']]},
+    {id:'dragon-flag', g:'Core y pierna', t:'Dragon flag', niveles:[['hollow','Hollow body'],['negativas','Negativo'],['full','Dragon flag']]},
+    {id:'core-colgado', g:'Core y pierna', t:'Core colgado', niveles:[['rodillas','Elevación de rodillas'],['toes-to-bar','Toes to bar'],['limpiaparabrisas','Limpiaparabrisas']]},
+    {id:'pistol', g:'Core y pierna', t:'Pierna', niveles:[['sentadilla','Sentadilla'],['bulgara','Búlgara'],['completa','Pistol squat'],['shrimp','Shrimp squat']], ramas:[
+      ['posterior','Cadena posterior',[['hip-thrust','Hip thrust a una pierna'],['peso-muerto','Peso muerto rumano a una pierna'],['nordic','Nordic curl']],true],
+      ['gemelo','Gemelo',[['dos-pies','A dos pies'],['un-pie','A un pie']]]]}
   ];
+  // Niveles que ya no se ofrecen, pero pueden estar guardados en una ficha o en un test.
+  const NIVELES_ANTES = {'handstand:puntal': 'Puntal (headstand)', 'handstand:una-mano': 'A una mano', 'muscle-up:salto': 'Con salto', 'muscle-up:banda': 'Con banda',
+    'muscle-up:estricto-1-2': 'Estricto 1-2 reps', 'muscle-up:estricto-3-5': 'Estricto 3-5 reps', 'muscle-up:estricto-6': 'Estricto 6 o más', 'front-lever:mastil': 'Mástil (colgado invertido)',
+    'back-lever:skin-the-cat': 'Skin the cat', 'back-lever:mastil': 'Mástil', 'back-lever:una-pierna': 'Una pierna', 'victorian:antebrazos': 'Apoyo de antebrazos', 'victorian:45': 'A 45°',
+    'victorian:una-pierna': 'Una pierna', 'human-flag:negativas': 'Negativas', 'human-flag:una-pierna': 'Una pierna', 'dragon-flag:rodillas': 'Con rodillas flexionadas', 'dragon-flag:tuck': 'Tuck',
+    'dragon-flag:una-pierna': 'Una pierna', 'dragon-flag:straddle': 'Straddle', 'hspu:pared-parcial': 'Contra la pared parcial', 'hspu:90': 'A 90°', 'press-handstand:pared': 'Contra la pared',
+    'dominada-una-mano:negativa': 'A una mano negativa', 'flexion-un-brazo:inclinada': 'Inclinada', 'flexion-un-brazo:negativa': 'Negativa', 'pistol:cossack': 'Cossack', 'pistol:asistida': 'Pistol asistida', 'pistol:negativa': 'Negativa'};
   const PRERREQ = {
-    'front-lever': 'skin the cat controlado y mástil', 'back-lever': 'skin the cat controlado y mástil',
-    'muscle-up': '10 dominadas y 15 fondos (para el estricto)', planche: '15 flexiones de pica', hspu: '15 flexiones de pica',
-    'press-handstand': 'handstand libre de 10 s y L-sit completo', 'human-flag': '10 dominadas y barra vertical disponible'
+    'front-lever': 'scapula pull-ups', victorian: 'straddle front lever', 'back-lever': 'german hang', planche: 'planche lean y frog stand', 'human-flag': 'bandera vertical',
+    oahs: 'straddle handstand', 'press-handstand': 'press con pies elevados', hspu: 'pike push-up elevado', 'muscle-up': 'muscle up negativo',
+    hefesto: 'hefesto negativo, muscle up y tuck back lever', 'entrada-angel': 'dislocaciones y dominadas', 'dragon-flag': 'hollow body'
   };
   const catSkill = id => CAT_SKILLS.find(s=>s.id===id);
-  const nivelSkillTxt = (id, v) => v==='no-tengo' ? 'No lo tengo' : v==='no-se' ? 'No sé' : ((catSkill(id) || {niveles:[]}).niveles.find(n=>n[0]===v) || [v, v])[1];
+  const nivelSkillTxt = (id, v) => v==='no-tengo' ? 'No lo tengo' : v==='no-se' ? 'No sé' : ((catSkill(id) || {niveles:[]}).niveles.find(n=>n[0]===v) || [v, NIVELES_ANTES[id+':'+v] || v])[1];
+  // "raises full, touch half lay": las variantes marcadas de una skill.
+  const variantesTxt = (id, va) => arr((catSkill(id) || {}).ramas).map(([r, t, ops])=>{ const v = [].concat((va || {})[r] || []); return v.length ? `${t.toLowerCase()}: ${v.map(x=>((ops.find(o=>o[0]===x) || [x, x])[1]).toLowerCase()).join(', ')}` : ''; }).filter(Boolean).join('; ');
   const diaTxt = d => (DIAS_SEM.find(x=>x[0]===d) || [d, d, d])[2];
 
   // ---- Estructura v2 y migración desde la v1 (no se pierde nada: la v1 queda copiada en LS_FICHA_V1) ----
@@ -4734,7 +4650,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     return {version: 2, creada: null, actualizada: null,
       estado: {inicio: null, completa: null, tarjetas: {}, sesionEntrada: null},
       datos: {nombre: '', edad: null, pesoKg: null, estaturaCm: null, sexo: null},
-      objetivo: {tipos: [], principal: null, fechaLimite: null, competenciaReps: null, competenciaLastre: null, freestyle: null, skills: [], skillsOtras: null, objetivoFisico: null},
+      objetivo: {tipos: [], otro: null, principal: null, fechaLimite: null, competenciaReps: null, competenciaLastre: null, freestyle: null, skills: [], skillsOtras: null, objetivoFisico: null},
       experiencia: {tiempoEntrenando: null, nivel: null, skillsActuales: [], historial: null, deporteAnterior: null, entrenaPiernaCore: null, incluirPierna: null},
       salud: {molestias: null, lesionesPrevias: null, condiciones: null, condicionOtra: null},
       disponibilidad: {dias: null, diasPorSemana: null, minutosPorSesion: null, incluyeCalentamiento: null, horario: null, lugares: [], equipamiento: [],
@@ -4822,41 +4738,31 @@ Cuando tengas todo, responde SOLO con el JSON`;
   // Borrador que edita el formulario (strings y listas; se convierte a la ficha al guardar).
   function fichaToDraft(f){
     f = f || fichaVacia();
-    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad, sa = f.salud, r = f.recuperacion, pr = f.preferencias, sg = f.seguimiento;
+    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad;
     const cr = o.competenciaReps || {}, fs = o.freestyle || {}, cl = o.competenciaLastre || {};
     const dias = {};
     arr(di.dias).forEach(z=>{ if(z && z.dia) dias[z.dia] = z.lugar || ''; });
     const equipo = {};
     LUGARES.forEach(l=>{ equipo[l] = arr(di.equipamientoPorLugar && di.equipamientoPorLugar[l]).slice(); });
-    const det = {};
-    arr(sa.molestias).forEach(m=>{ if(m && m.zona) det[m.zona] = {cual: m.cual || '', lado: m.lado || '', ejercicio: m.ejercicio || '', desde: m.desde || '', persiste: aSino(m.persiste), causa: m.causaPercibida || ''}; });
     const dinamicos = {};
     arr(fs.dinamicos).forEach(z=>{ if(z && z.id) dinamicos[z.id] = z.estado || 'no-tengo'; });
     const max = {};
     arr(cl.maximos).forEach(m=>{ if(m && m.ejercicio) max[m.ejercicio] = {kg: s0(m.kg).replace('.', ','), reps: s0(m.reps)}; });
-    const sc = di.sesionesCortasCasa;
     return {
       nombre: d.nombre || '', edad: s0(d.edad), peso: s0(d.pesoKg).replace('.', ','), estatura: s0(d.estaturaCm), sexo: d.sexo || '',
-      tipos: arr(o.tipos).slice(), principal: o.principal || '', fecha: o.fechaLimite || '',
+      tipos: arr(o.tipos).slice(), tipoOtro: o.otro || '', principal: o.principal || '', fecha: o.fechaLimite || '',
       reps: {fechaFin: cr.fechaFin || '', ejercicios: arr(cr.ejercicios).slice(), otro: cr.otro || '', formato: cr.formato || '', tiempoSeg: s0(cr.tiempoLimiteSeg),
         cadencia: cr.metronomo || '', estandar: cr.estandar || '', pausas: cr.pausas || '', descanso: cr.descansoCategorias || '', reglamento: cr.reglamento || ''},
-      fs: {categoria: fs.categoria || '', estilos: arr(fs.estilos).slice(), dinamicos, acro: fs.experienciaAcrobatica || '', rutina: fs.rutinaYTrucos || '', duracion: s0(fs.duracionRutinaSeg)},
+      fs: {categoria: fs.categoria || '', estilos: arr(fs.estilos).slice(), dinamicos, acro: fs.experienciaAcrobatica || '', duracion: s0(fs.duracionRutinaSeg)},
       lastre: {ejercicios: arr(cl.ejercicios).slice(), otro: cl.otro || '', formato: cl.formato || '', pesoFijo: s0(cl.pesoFijoKg).replace('.', ','), categoriaPeso: cl.categoriaPeso || '', max},
       skills: arr(o.skills).slice().sort((a,b)=>(a.prioridad||0)-(b.prioridad||0)).map(s=>({id: s.id, nivel: s.nivel || ''})),
-      skillsTengo: arr(x.skillsActuales).map(s=>({id: s.id, nivel: s.nivel || ''})), skillsOtras: o.skillsOtras || '',
+      skillsTengo: arr(x.skillsActuales).map(s=>({id: s.id, nivel: s.nivel || '', va: Object.assign({}, s.variantes)})), skillsOtras: o.skillsOtras || '',
       fisico: o.objetivoFisico || '',
-      exp: {tiempo: x.tiempoEntrenando || '', rir: sg.experienciaRIR || '', deporte: x.deporteAnterior || '', historial: x.historial || '',
-        piernaCore: x.entrenaPiernaCore || '', incluirPierna: x.incluirPierna || ''},
-      salud: {molestia: sa.molestias==null ? '' : (sa.molestias.length ? 'si' : 'no'), zonas: Object.keys(det), det,
-        lesiones: sa.lesionesPrevias || '', condiciones: arr(sa.condiciones).slice(), condOtra: sa.condicionOtra || ''},
-      dias, ultimoLugar: '', minutos: s0(di.minutosPorSesion), calentamiento: aSino(di.incluyeCalentamiento), horario: di.horario || '',
-      cortas: sc ? aSino(sc.puede) : '', cortasN: sc ? s0(sc.porSemana) : '',
+      exp: {tiempo: x.tiempoEntrenando || ''},
+      dias, ultimoLugar: '', minutos: s0(di.minutosPorSesion), horario: di.horario || '',
       equipo, caida: aSino(di.zonaCaidaBlanda),
       bandas: arr(di.bandas).map(b=>({color: (b && b.color) || '', kg: s0(b && b.resistenciaKg).replace('.', ',')})),
       lastreKg: di.lastre ? s0(di.lastre.kg).replace('.', ',') : '', lastreTipo: di.lastre ? di.lastre.tipo || '' : '',
-      rec: {sueno: r.suenoHoras || '', actividad: arr(r.cargaExterna).slice(), estres: s0(r.estres), epoca: r.epocaPesada || '', faltas: r.frecuenciaFaltas || ''},
-      pref: {disfruta: pr.disfruta || '', evita: pr.evita || '', formato: pr.formato || '', videos: aSino(sg.puedeEnviarVideos)},
-      consentimiento: !!(f.consentimiento && f.consentimiento.aceptado)
     };
   }
   const pideSkills = d => d.tipos.includes('skills') || d.tipos.includes('competencia-freestyle');
@@ -4880,7 +4786,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const tipos = ordenOpc('tipos', dr.tipos);
     const r = dr.reps, fs = dr.fs, la = dr.lastre;
     Object.assign(f.objetivo, {
-      tipos, principal: tipos.includes(dr.principal) ? dr.principal : tipos[0], fechaLimite: dr.fecha || null,
+      tipos, otro: tiene('otro') ? txtN(dr.tipoOtro) : null, principal: tipos.includes(dr.principal) ? dr.principal : tipos[0], fechaLimite: dr.fecha || null,
       competenciaReps: tiene('competencia-reps') ? {fecha: dr.fecha || null, fechaFin: r.fechaFin || null, ejercicios: r.ejercicios.slice(),
         otro: r.ejercicios.includes('otro') ? txtN(r.otro) : null, formato: r.formato,
         tiempoLimiteSeg: r.formato==='tiempo' ? numN(r.tiempoSeg) : null, metronomo: r.formato==='metronomo' ? txtN(r.cadencia) : null,
@@ -4888,7 +4794,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
       freestyle: tiene('competencia-freestyle') ? {categoria: fs.categoria, estilos: ordenOpc('fsEstilos', fs.estilos),
         dinamicos: conDinamicos(dr) ? DIN_TODOS.map(x=>x[0]).filter(id=>id in fs.dinamicos).map(id=>({id, estado: fs.dinamicos[id]})) : [],
         experienciaAcrobatica: fs.estilos.includes('dinamicos-barra') ? fs.acro || null : null,
-        rutinaYTrucos: txtN(fs.rutina), duracionRutinaSeg: numN(fs.duracion)} : null,
+        rutinaYTrucos: (previa && previa.objetivo.freestyle || {}).rutinaYTrucos || null, duracionRutinaSeg: numN(fs.duracion)} : null,
       competenciaLastre: tiene('competencia-lastre') ? {fecha: dr.fecha || null, ejercicios: ordenOpc('lastreEj', la.ejercicios),
         otro: la.ejercicios.includes('otro') ? txtN(la.otro) : null, formato: la.formato,
         pesoFijoKg: la.formato==='reps-peso-fijo' ? numN(la.pesoFijo) : null, categoriaPeso: txtN(la.categoriaPeso),
@@ -4898,34 +4804,21 @@ Cuando tengas todo, responde SOLO con el JSON`;
       skillsOtras: txtN(dr.skillsOtras),
       objetivoFisico: aplicaFisico(dr) ? dr.fisico || null : null
     });
-    Object.assign(f.experiencia, {skillsActuales: dr.skillsTengo.map(s=>({id: s.id, nivel: s.nivel})), tiempoEntrenando: dr.exp.tiempo, historial: txtN(dr.exp.historial), deporteAnterior: txtN(dr.exp.deporte),
-      entrenaPiernaCore: dr.exp.piernaCore || null, incluirPierna: dr.exp.incluirPierna || null});
-    const sa = dr.salud;
-    Object.assign(f.salud, {
-      molestias: sa.molestia==='si' ? ordenOpc('zonas', sa.zonas).map(z=>{
-        const m = sa.det[z] || {};
-        return {zona: z, cual: z==='otra' ? txtN(m.cual) : null, lado: m.lado || null, ejercicio: txtN(m.ejercicio), desde: m.desde || null,
-          persiste: sinoA(m.persiste), causaPercibida: txtN(m.causa)};
-      }) : [],
-      lesionesPrevias: txtN(sa.lesiones), condiciones: ordenOpc('condiciones', sa.condiciones),
-      condicionOtra: sa.condiciones.includes('otra') ? txtN(sa.condOtra) : null});
+    Object.assign(f.experiencia, {skillsActuales: dr.skillsTengo.map(s=>{
+      const va = {}; Object.entries(s.va || {}).forEach(([k, v])=>{ if(v && v.length) va[k] = v; });
+      return Object.assign({id: s.id, nivel: s.nivel}, Object.keys(va).length ? {variantes: va} : {});
+    }), tiempoEntrenando: dr.exp.tiempo});
     const dias = DIAS_SEM.map(x=>x[0]).filter(x=>x in dr.dias).map(x=>({dia: x, lugar: dr.dias[x]}));
     const lugares = LUGARES.filter(l=>dias.some(x=>x.lugar===l));
     const porLugar = {parque: null, casa: null, gimnasio: null};
     lugares.forEach(l=>{ porLugar[l] = ordenOpc('equipo', arr(dr.equipo[l])); });
     const equipamiento = OPC.equipo.map(e=>e[0]).filter(e=>e!=='ninguno' && lugares.some(l=>porLugar[l].includes(e)));
     Object.assign(f.disponibilidad, {dias, diasPorSemana: dias.length, minutosPorSesion: +dr.minutos,
-      incluyeCalentamiento: sinoA(dr.calentamiento), horario: dr.horario || null,
-      sesionesCortasCasa: dr.cortas ? {puede: dr.cortas==='si', porSemana: dr.cortas==='si' ? numN(dr.cortasN) : null} : null,
+      horario: dr.horario || null,
       lugares, equipamiento, equipamientoPorLugar: porLugar,
       zonaCaidaBlanda: conDinamicos(dr) ? sinoA(dr.caida) : null,
       bandas: equipamiento.includes('bandas') ? dr.bandas.filter(b=>String(b.color).trim() || String(b.kg).trim()).map(b=>({color: txtN(b.color), resistenciaKg: numN(b.kg)})) : null,
       lastre: equipamiento.includes('lastre') && (String(dr.lastreKg).trim() || dr.lastreTipo) ? {kg: numN(dr.lastreKg), tipo: dr.lastreTipo || null} : null});
-    Object.assign(f.recuperacion, {suenoHoras: dr.rec.sueno, cargaExterna: ordenOpc('actividad', dr.rec.actividad), estres: numN(dr.rec.estres),
-      epocaPesada: txtN(dr.rec.epoca), frecuenciaFaltas: dr.rec.faltas || null});
-    Object.assign(f.preferencias, {disfruta: txtN(dr.pref.disfruta), evita: txtN(dr.pref.evita), formato: dr.pref.formato || null});
-    Object.assign(f.seguimiento, {experienciaRIR: dr.exp.rir || null, puedeEnviarVideos: sinoA(dr.pref.videos)});
-    f.consentimiento = {aceptado: true, fecha: (f.consentimiento && f.consentimiento.fecha) || ahora, texto: CONSENT_TXT};
     return f;
   }
 
@@ -4955,6 +4848,13 @@ Cuando tengas todo, responde SOLO con el JSON`;
       ${chipsGrupo(k, o.opciones || OPC[o.opc || k.split('.').pop()], o.sel!==undefined ? o.sel : getPath(wz.draft, k), multi, o.cls, o.opcional, o.max)}${o.extra || ''}
       <div class="wz-err" id="err_${f}"></div></div>`;
   }
+  // Skills agrupadas por familia: son muchas para una sola lista.
+  function campoSkills(k, label, sel, o){
+    const grupos = [...new Set(CAT_SKILLS.map(s=>s.g))];
+    return `<div class="wz-field" data-f="${k}"><label>${label}${optTxt(o)}</label><div class="wz-help">${o.ayuda}</div>${o.porQue ? porQue(o.porQue) : ''}
+      ${grupos.map(g=>`<div class="wz-help" style="margin:12px 0 6px;">${g}</div>${chipsGrupo(k, CAT_SKILLS.filter(s=>s.g===g).map(s=>[s.id, (o.numerar && sel.includes(s.id) ? (sel.indexOf(s.id)+1)+'. ' : '') + s.t]), sel, true, 'sm')}`).join('')}
+      <div class="wz-err" id="err_${k}"></div></div>`;
+  }
   // Lista ordenable con ↑ ↓ (ejercicios de competencia, skills).
   function filaOrden(lista, i, total, nombre){
     return `<div class="sk-head"><span class="sk-num">${i+1}</span><b>${nombre}</b>
@@ -4980,6 +4880,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
         const n = d.tipos.length;
         let h = campoChips('tipos', '¿Qué quieres lograr?', true, {max: MAX_OBJETIVOS,
           ayuda: `<span class="wz-cuenta"><b>Escoge máximo ${MAX_OBJETIVOS}</b><b class="n" aria-live="polite">${n > MAX_OBJETIVOS ? `Tienes ${n}: quita ${n - MAX_OBJETIVOS}` : `${n} de ${MAX_OBJETIVOS}`}</b></span>`});
+        if(d.tipos.includes('otro')) h += campoTexto('tipoOtro', '¿Cuál es tu objetivo?', {placeholder: 'Escríbelo con tus palabras'});
         if(d.tipos.length > 1) h += campoChips('principal', 'De esas, ¿cuál es la más importante?', false,
           {opciones: OPC.tipos.filter(t=>d.tipos.includes(t[0])), porQue: 'Un plan tiene un objetivo dominante. Los demás se trabajan en segundo plano.'});
         const comp = esCompetencia(d);
@@ -4996,6 +4897,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
         if(!d.tipos.length) e.tipos = 'Elige al menos una opción.';
         else if(enPaso && d.tipos.length > MAX_OBJETIVOS) e.tipos = `Escoge máximo ${MAX_OBJETIVOS}: quita ${d.tipos.length - MAX_OBJETIVOS} para seguir.`;
         else if(!d.tipos.includes(d.principal)) e.principal = 'Elige cuál es la más importante.';
+        if(d.tipos.includes('otro') && !d.tipoOtro.trim()) e.tipoOtro = 'Escribe cuál es.';
         if(esCompetencia(d)){
           if(!isValidIsoDate(d.fecha)) e.fecha = 'Elige la fecha de la competencia.';
           else if(d.fecha < isoDate(new Date())) e.fecha = 'Esa fecha ya pasó.';
@@ -5045,7 +4947,6 @@ Cuando tengas todo, responde SOLO con el JSON`;
             porQue: 'Los dinámicos con sueltas o mortales se enseñan distinto si nunca has girado en el aire: primero en suelo blando y con ayuda.'});
           if(fs.acro==='ninguna' && DIN_SUELTAS.some(id=>id in fs.dinamicos)) h += aviso('Las sueltas, suicidas y salidas con mortal solo se programan con algo de experiencia acrobática y una zona de caída blanda. Tu plan partirá por la base para llegar a ellas.');
         }
-        h += campoArea('fs.rutina', 'Tu rutina y trucos', {opcional: true, placeholder: 'Si ya tienes una rutina armada, cómo es, y trucos que no estén en la lista.'});
         h += campoTexto('fs.duracion', 'Duración de la rutina de competencia', {opcional: true, inputmode: 'numeric', sufijo: 's', placeholder: 'Ej: 90'});
         return h;
       },
@@ -5083,24 +4984,28 @@ Cuando tengas todo, responde SOLO con el JSON`;
     {id: 'skills', t: 'Tus skills', sub: 'Las que ya dominas y las que quieres lograr o perfeccionar.',
       html: d => {
         const tengo = d.skillsTengo.map(s=>s.id), sel = d.skills.map(s=>s.id);
-        let h = campoChips('tengoSel', '¿Qué skills ya dominas?', true, {sel: tengo, opcional: true, opciones: CAT_SKILLS.map(s=>[s.id, s.t]),
-          ayuda: 'Marca las que ya te salen, aunque sea en una progresión (tuck, contra la pared…). Si aún no tienes ninguna, déjalo vacío.'});
+        const antes = (id, v) => v && NIVELES_ANTES[id+':'+v] ? `<div class="wz-help" style="margin:0 0 8px;">Antes marcaste «${NIVELES_ANTES[id+':'+v]}». Elige el que más se acerque o déjalo así.</div>` : '';
+        let h = campoSkills('tengoSel', '¿Qué skills ya dominas?', tengo, {opcional: true,
+          ayuda: 'Marca las que ya te salen, aunque sea en una progresión. Si aún no tienes ninguna, déjalo vacío.'});
+        if(d.skillsTengo.length) h += `<p class="wz-help">Cuenta como tuyo un estático que sostienes 3 s limpios, o una repetición limpia si es de movimiento.</p>`;
         d.skillsTengo.forEach((s, i)=>{
           const c = catSkill(s.id); if(!c) return;
+          const va = s.va || {}, n = Object.values(va).filter(v=>v && v.length).length;
           h += `<div class="wz-field sk-sel" data-f="skillsTengo.${i}.nivel"><div class="sk-head"><b>${c.t}</b></div>
-            <div class="wz-help" style="margin:0 0 8px;">Tu mejor nivel hoy</div>
+            <div class="wz-help" style="margin:0 0 8px;">Tu mejor nivel hoy</div>${antes(s.id, s.nivel)}
             ${chipsGrupo(`skillsTengo.${i}.nivel`, c.niveles, s.nivel, false, 'sm')}
-            <div class="wz-err" id="err_skillsTengo.${i}.nivel"></div></div>`;
+            <div class="wz-err" id="err_skillsTengo.${i}.nivel"></div>
+            ${c.ramas ? `<details class="sk-var" data-sk="${s.id}"${wz.varAbierta===s.id ? ' open' : ''}><summary>Otras variantes que te salen${n ? ` (${n})` : ''} <span class="opt">(opcional)</span></summary>${c.ramas.map(([r, t, ops, varias])=>
+              `<div class="wz-help" style="margin:12px 0 6px;">${t}${varias ? '' : ' · tu mejor nivel'}</div>${chipsGrupo(`skillsTengo.${i}.va.${r}`, ops, va[r] || (varias ? [] : ''), !!varias, 'sm', true)}`).join('')}</details>` : ''}</div>`;
         });
         if(pideSkills(d)){
-          h += campoChips('skillsSel', '¿Cuáles quieres lograr o perfeccionar?', true, {sel,
-            opciones: CAT_SKILLS.map(s=>[s.id, (sel.includes(s.id) ? (sel.indexOf(s.id)+1)+'. ' : '') + s.t]),
+          h += campoSkills('skillsSel', '¿Cuáles quieres lograr o perfeccionar?', sel, {numerar: true,
             ayuda: 'Máximo 3. Puede ser una nueva o una que ya tienes y quieres llevar al siguiente nivel.' + (d.tipos.includes('competencia-freestyle') ? ' Los dinámicos se eligen en la pantalla de freestyle.' : ''),
             porQue: 'Con más de 3 a la vez, el avance se reparte y ninguna progresa.'});
-          if(d.skills.length) h += `<div class="wz-sec">Prioridad y nivel actual <span class="opt">· los segundos o reps se miden en la sesión de entrada</span></div>`;
+          if(d.skills.length) h += `<div class="wz-sec">Prioridad y nivel actual</div>`;
           d.skills.forEach((s, i)=>{
             const c = catSkill(s.id); if(!c) return;
-            h += `<div class="wz-field sk-sel" data-f="skills.${i}.nivel">${filaOrden('skills', i, d.skills.length, c.t)}
+            h += `<div class="wz-field sk-sel" data-f="skills.${i}.nivel">${filaOrden('skills', i, d.skills.length, c.t)}${antes(s.id, s.nivel)}
               ${chipsGrupo(`skills.${i}.nivel`, [['no-tengo','No lo tengo']].concat(c.niveles, [['no-se','No sé']]), s.nivel, false, 'sm')}
               ${PRERREQ[s.id] ? `<div class="wz-help">Requisito previo: ${PRERREQ[s.id]}. Si aún no lo tienes, tu plan partirá construyendo esa base.</div>` : ''}
               <div class="wz-err" id="err_skills.${i}.nivel"></div></div>`;
@@ -5116,63 +5021,20 @@ Cuando tengas todo, responde SOLO con el JSON`;
           d.skills.forEach((s, i)=>{ if(!s.nivel) e[`skills.${i}.nivel`] = 'Elige tu nivel actual (o «No sé»).'; });
         }
       }},
-    {id: 'experiencia', t: 'Tu experiencia', sub: 'De dónde vienes y cómo entrenas hoy.',
+    {id: 'experiencia', t: 'Tu experiencia', sub: 'Desde dónde partes.',
       html: d => {
         let h = aplicaFisico(d) ? campoChips('fisico', '¿Qué te importa más?', false, {opcional: true}) : '';
         h += campoChips('exp.tiempo', '¿Cuánto tiempo llevas entrenando calistenia?', false, {opc: 'tiempo'});
-        h += campoChips('exp.rir', '¿Has entrenado con RIR o con un plan estructurado?', false, {opc: 'rir', opcional: true,
-          porQue: 'Si nunca lo hiciste, el plan parte más conservador y te explica el RIR y los descansos.'});
-        if(d.exp.rir==='no' || d.exp.rir==='mas-o-menos') h += aviso('<b>RIR</b> son las repeticiones que te quedan "en el tanque" al terminar una serie. <b>RIR 2</b> = podrías haber hecho 2 más con buena técnica.', 'info');
-        h += campoTexto('exp.deporte', '¿Vienes de otro deporte?', {opcional: true, placeholder: 'Gimnasio, escalada, gimnasia, fútbol…'});
-        h += campoArea('exp.historial', '¿Cómo entrenas hoy?', {opcional: true, placeholder: 'Días, ejercicios típicos, series y reps aproximadas.'});
-        h += campoChips('exp.piernaCore', '¿Entrenas pierna y core?', false, {opc: 'piernaCore', opcional: true});
-        h += campoChips('exp.incluirPierna', '¿Quieres incluir pierna en el plan?', false, {opc: 'incluirPierna', opcional: true});
         return h;
       },
       val: (d, e) => { if(!d.exp.tiempo) e['exp.tiempo'] = 'Elige cuánto tiempo llevas entrenando.'; }},
-    {id: 'salud', t: 'Tu salud', sub: 'Para cuidar tu cuerpo: el plan se adapta a lo que marques.',
-      html: d => {
-        const sa = d.salud;
-        let h = campoChips('salud.molestia', '¿Tienes alguna molestia o dolor al entrenar?', false, {opc: 'molestia'});
-        if(sa.molestia==='si'){
-          h += campoChips('salud.zonas', '¿Dónde?', true, {opc: 'zonas', ayuda: 'Puedes marcar varias.'});
-          ordenOpc('zonas', sa.zonas).forEach(z=>{
-            const p = `salud.det.${z}`, m = sa.det[z] || {};
-            h += `<div class="wz-field sk-sel"><div class="sk-head"><b>${etiquetaOpc('zonas', z)}</b></div>
-              ${z==='otra' ? campoTexto(p+'.cual', '¿Qué zona?') : ''}
-              ${campoChips(p+'.lado', 'Lado', false, {opc: 'lado', cls: 'sm', opcional: true})}
-              ${campoTexto(p+'.ejercicio', '¿En qué ejercicio aparece?', {opcional: true, placeholder: 'Ej: fondos, handstand'})}
-              ${campoChips(p+'.desde', '¿Desde cuándo?', false, {opc: 'desde', cls: 'sm', opcional: true})}
-              ${campoChips(p+'.persiste', '¿Sigue al día siguiente?', false, {opc: 'sino', cls: 'sm', opcional: true})}
-              ${campoTexto(p+'.causa', '¿A qué crees que se debe?', {opcional: true})}
-              ${m.persiste==='si' || m.desde==='3m+' ? aviso('Si el dolor sigue al día siguiente o lleva más de 3 meses, te recomendamos consultar a un profesional antes de empezar.') : ''}</div>`;
-          });
-        }
-        h += campoArea('salud.lesiones', 'Lesiones anteriores u otra cosa de tu salud', {opcional: true, rows: 2, placeholder: 'Zona, cuándo y si está rehabilitada.'});
-        h += campoChips('salud.condiciones', '¿Tienes alguna de estas condiciones?', true, {opc: 'condiciones',
-          porQue: 'Ninguna impide entrenar, pero varias cambian cosas concretas: con hipertensión se evitan las apneas largas en isométricos; en embarazo o posparto se adaptan el core y las inversiones.'});
-        if(sa.condiciones.includes('otra')) h += campoTexto('salud.condOtra', '¿Cuál?');
-        return h;
-      },
-      val: (d, e) => {
-        const sa = d.salud;
-        if(!sa.molestia) e['salud.molestia'] = 'Responde Sí o No.';
-        else if(sa.molestia==='si' && !sa.zonas.length) e['salud.zonas'] = 'Elige al menos una zona.';
-        if(sa.molestia==='si' && sa.zonas.includes('otra') && !String((sa.det.otra || {}).cual || '').trim()) e['salud.det.otra.cual'] = 'Escribe qué zona.';
-        if(!sa.condiciones.length) e['salud.condiciones'] = 'Marca las que tengas, o «Ninguna».';
-        if(sa.condiciones.includes('otra') && !sa.condOtra.trim()) e['salud.condOtra'] = 'Escribe cuál.';
-      }},
     {id: 'dias', t: 'Tu disponibilidad', sub: 'Cuándo y dónde puedes entrenar.',
       html: d => {
         const filas = DIAS_SEM.filter(x=>x[0] in d.dias).map(x=>`<div class="dia-row"><span>${x[2]}</span>${chipsGrupo('dias.'+x[0], OPC.lugar, d.dias[x[0]], false, 'sm')}</div>`).join('');
         let h = campoChips('diasSel', '¿Qué días puedes entrenar?', true, {f: 'dias', sel: Object.keys(d.dias),
           opciones: DIAS_SEM.map(x=>[x[0], x[1]]), ayuda: 'Marca los días y elige dónde entrenas cada uno.', extra: filas});
         h += campoTexto('minutos', 'Minutos por sesión', {inputmode: 'numeric', sufijo: 'min', placeholder: 'Ej: 60'});
-        h += campoChips('calentamiento', '¿Ese tiempo incluye el calentamiento?', false, {opc: 'sino', opcional: true});
         h += campoChips('horario', '¿A qué hora entrenas normalmente?', false, {opcional: true});
-        h += campoChips('cortas', '¿Podrías sumar sesiones cortas en casa (15-30 min)?', false, {opc: 'sino', opcional: true,
-          porQue: 'Para resistencia y skills, practicar seguido y corto suele rendir más que pocas sesiones largas.'});
-        if(d.cortas==='si') h += campoTexto('cortasN', '¿Cuántas por semana?', {inputmode: 'numeric', placeholder: 'Ej: 2'});
         return h;
       },
       val: (d, e) => {
@@ -5180,7 +5042,6 @@ Cuando tengas todo, responde SOLO con el JSON`;
         if(!dias.length) e.dias = 'Marca al menos un día.';
         else if(dias.some(x=>!d.dias[x])) e.dias = 'Elige dónde entrenas cada día marcado.';
         if(!esEntero(d.minutos, 10, 240)) e.minutos = 'Entre 10 y 240 minutos.';
-        if(d.cortas==='si' && !esEntero(d.cortasN, 1, 14)) e.cortasN = 'Escribe cuántas (1 a 14).';
       }},
     {id: 'equipo', t: 'Tu equipamiento', sub: 'Qué tienes en cada lugar donde entrenas.',
       html: d => {
@@ -5212,27 +5073,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
         if(conDinamicos(d) && !d.caida) e.caida = 'Responde Sí o No.';
         if(equipoDraft(d).includes('bandas')) d.bandas.forEach((b, i)=>{ if(String(b.kg).trim() && !esDecimal(b.kg, 1, 150)) e[`bandas.${i}.kg`] = 'Número en kg.'; });
         if(equipoDraft(d).includes('lastre') && String(d.lastreKg).trim() && !esDecimal(d.lastreKg, 1, 200)) e.lastreKg = 'Número en kg.';
-      }},
-    {id: 'semana', t: 'Tu semana', sub: 'Cuánto puedes recuperar depende de todo lo que haces, no solo del entreno.',
-      html: d => campoChips('rec.sueno', '¿Cuántas horas duermes en promedio?', false, {opc: 'sueno'})
-        + campoChips('rec.actividad', '¿Qué más haces en la semana?', true, {opc: 'actividad', ayuda: 'Puedes marcar varias.'})
-        + campoChips('rec.estres', 'Nivel de estrés actual', false, {opc: 'estres', opcional: true, ayuda: '1 = muy tranquilo · 5 = muy estresado'})
-        + campoTexto('rec.epoca', '¿Se viene alguna época pesada?', {opcional: true, placeholder: 'Exámenes, viajes, cierres de mes…'})
-        + campoChips('rec.faltas', '¿Qué tan seguido crees que faltarías a un entreno?', false, {opc: 'faltas', opcional: true,
-          porQue: 'Si faltas seguido, el plan se arma con sesiones que se pueden mover de día sin romper la semana.'})
-        + porQue('Más volumen del que recuperas no te hace avanzar más rápido: te estanca.'),
-      val: (d, e) => {
-        if(!d.rec.sueno) e['rec.sueno'] = 'Elige cuántas horas duermes.';
-        if(!d.rec.actividad.length) e['rec.actividad'] = 'Marca al menos una (o «Ninguna de esas»).';
-      }},
-    {id: 'final', t: 'Preferencias y seguimiento', sub: 'Lo último: qué te gusta y cómo seguimos tu avance.',
-      html: d => campoArea('pref.disfruta', 'Ejercicios que disfrutas', {opcional: true, rows: 2})
-        + campoArea('pref.evita', 'Ejercicios que no quieres hacer', {opcional: true, rows: 2})
-        + campoChips('pref.formato', '¿Qué formato te motiva más?', false, {opc: 'formato', opcional: true})
-        + campoChips('pref.videos', '¿Puedes enviar videos de vez en cuando para revisar tu técnica?', false, {opc: 'sino', opcional: true})
-        + `<label class="wz-consent"><input type="checkbox" id="wz_consent" ${d.consentimiento ? 'checked' : ''}><span>${CONSENT_TXT}</span></label>
-          <div class="wz-err" id="err_consentimiento"></div>`,
-      val: (d, e) => { if(!d.consentimiento) e.consentimiento = 'Debes aceptar para guardar tu ficha.'; }}
+      }}
   ];
   const pasosActivos = d => PASOS.filter(p=>!p.si || p.si(d));
   const erroresPaso = (p, d, enPaso) => { const e = {}; p.val(d, e, enPaso); return e; };
@@ -5276,7 +5117,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
       </div>
       ${crear ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.round((p+1)/total*100)}%"></div></div>` : ''}
       <h2 class="wz-title" id="wzTitle">${paso.t}</h2>
-      <p class="wz-sub">${paso.sub}${p===0 && crear ? ' Son entre 8 y 12 pantallas cortas según tus objetivos (7 a 10 minutos). Si lo dejas a medias, tu avance queda guardado; tus datos quedan solo en este celular.' : ''}</p>
+      <p class="wz-sub">${paso.sub}${p===0 && crear ? ' Son de 6 a 9 pantallas cortas según tus objetivos. Si lo dejas a medias, tu avance queda guardado; tus datos quedan solo en este celular.' : ''}</p>
       <div class="wz-body">${paso.html(wz.draft)}</div>
       <div class="wz-foot">
         ${crear && p===0 ? '' : `<button type="button" class="wz-btn ghost" id="wzBack">${crear ? 'Atrás' : 'Volver'}</button>`}
@@ -5302,6 +5143,8 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const borrador = modoWz==='crear' ? leerJSON(LS_FICHA_BORRADOR, null) : null;
     if(borrador && isObj(borrador.draft)){ wz = {modo: 'crear', paso: +borrador.paso || 0, draft: Object.assign(fichaToDraft(null), borrador.draft)};
       if(arr(wz.draft.tipos).length > MAX_OBJETIVOS) wz.paso = Math.min(wz.paso, 1); // borrador anterior al máximo: vuelve a ese paso
+      const falta = pasosActivos(wz.draft).findIndex(p=>Object.keys(erroresPaso(p, wz.draft)).length); // borrador de una ficha con otros pasos: no saltarse nada obligatorio
+      if(falta >= 0) wz.paso = Math.min(wz.paso, falta);
     } else wz = {modo: modoWz, paso: modoWz==='editar' ? -1 : 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
     renderWizard();
     el('fichaWizard').classList.add('show');
@@ -5323,26 +5166,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     localStorage.removeItem(LS_FICHA_BORRADOR);
     setOnboarding({fichaMostrada: true, fichaCompletada: ficha.actualizada});
     const nombre = ficha.datos.nombre.split(' ')[0];
-    if(wz.modo==='crear' && !ficha.estado.sesionEntrada){ ofrecerEntrada(nombre); return; }
     closeFichaWizard(wz.modo==='crear' ? `¡Listo, ${nombre}! Tu ficha quedó guardada. Puedes verla y editarla en Ajustes → Mi ficha.` : null);
-  }
-  // Último paso del registro: hacer ahora la sesión de entrada o dejarla para el parque.
-  function ofrecerEntrada(nombre){
-    wz.oferta = nombre;
-    el('fichaWizard').innerHTML = `
-      <div class="mc-hello">¡Listo, ${escapeHtml(nombre)}! Tu ficha quedó guardada.</div>
-      <h2 class="wz-title" id="wzTitle" style="margin-top:6px;">¿Haces ahora la sesión de entrada?</h2>
-      <p class="wz-sub">Es el último paso: medir tus máximos, tu movilidad y tus skills (unos 40 minutos). Con esos números tu plan parte de tu nivel real; sin ellos, parte con una semana de test.</p>
-      <div class="pv-box info"><h3>Para hacerla necesitas</h3><ul>
-        <li>Estar en el parque (o donde tengas barra y paralelas).</li>
-        <li>Llegar descansado y calentar antes.</li>
-        <li>Tu celular para cronometrar y anotar.</li></ul></div>
-      <p class="wz-help">Si no es buen momento, la encuentras en Ajustes → Mi ficha. Puedes dejarla a medias y seguir después.</p>
-      <div class="wz-foot">
-        <button type="button" class="wz-btn ghost" id="wzOfLuego">Más tarde</button>
-        <button type="button" class="wz-btn primary" id="wzOfAhora">Empezar ahora</button>
-      </div>`;
-    el('fichaWizard').scrollTop = 0;
   }
   const alternar = (lista, v) => lista.includes(v) ? lista.filter(x=>x!==v) : lista.concat(v);
   function elegirChip(k, v, multi, opcional){
@@ -5361,7 +5185,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     }
     if(k==='tengoSel'){
       const i = d.skillsTengo.findIndex(s=>s.id===v);
-      if(i >= 0) d.skillsTengo.splice(i, 1); else d.skillsTengo.push({id: v, nivel: ''});
+      if(i >= 0) d.skillsTengo.splice(i, 1); else d.skillsTengo.push({id: v, nivel: '', va: {}});
       return;
     }
     if(k==='dinSel'){ if(v in d.fs.dinamicos) delete d.fs.dinamicos[v]; else d.fs.dinamicos[v] = 'no-tengo'; return; }
@@ -5382,19 +5206,16 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const k = e.target.dataset && e.target.dataset.k;
     if(k && wz){ setPath(wz.draft, k, e.target.value); guardarBorrador(); }
   });
+  el('fichaWizard').addEventListener('toggle', e=>{
+    const id = wz && e.target.isConnected && e.target.dataset.sk; if(!id) return;
+    if(e.target.open) wz.varAbierta = id; else if(wz.varAbierta===id) wz.varAbierta = null;
+  }, true);
   el('fichaWizard').addEventListener('change', e=>{
     if(!wz) return;
-    if(e.target.id==='wz_consent'){ wz.draft.consentimiento = e.target.checked; guardarBorrador(); }
     if(e.target.type==='date' && e.target.dataset.k){ setPath(wz.draft, e.target.dataset.k, e.target.value); renderWizard(true); }
   });
   el('fichaWizard').addEventListener('click', e=>{
     if(!wz) return;
-    if(e.target.closest('#wzOfAhora')){ closeFichaWizard(null, true); abrirEntrada(); return; }
-    if(e.target.closest('#wzOfLuego')){
-      closeFichaWizard(`¡Listo, ${wz.oferta}! Tu ficha quedó guardada. Haz la sesión de entrada cuando vayas al parque: la encuentras en Ajustes → Mi ficha.`);
-      return;
-    }
-    if(wz.oferta) return;
     const chip = e.target.closest('.chip-opt');
     if(chip){
       const grupo = chip.closest('.chip-opts');
@@ -5452,12 +5273,13 @@ Cuando tengas todo, responde SOLO con el JSON`;
     const et = etiquetaOpc, lista = (k, vals) => arr(vals).map(v=>et(k, v)).join(', ');
     const min = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
     const fecha = v => v && isValidIsoDate(v) ? fmtDate(parseDate(v)) : '';
-    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad, sa = f.salud, r = f.recuperacion, pr = f.preferencias, sg = f.seguimiento;
-    add('Sesión de entrada', f.estado.sesionEntrada ? fecha(f.estado.sesionEntrada.slice(0, 10)) : 'No realizada: el plan debe partir con una semana de test');
+    const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad;
+    if(f.estado.sesionEntrada) add('Sesión de entrada', fecha(f.estado.sesionEntrada.slice(0, 10)));
     if(isObj(f.movilidad)) add('Movilidad', MOVILIDAD.filter(m=>f.movilidad[m.k]).map(m=>`${m.t.toLowerCase()} ${et('movilidad', f.movilidad[m.k]).toLowerCase()}`).join(', '));
     add('Datos', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm${d.sexo && d.sexo!=='no-dice' ? ' · ' + min(et('sexo', d.sexo)) : ''}`);
-    add('Objetivo principal', o.principal ? et('tipos', o.principal) : 'Sin definir');
-    add('También', lista('tipos', o.tipos.filter(t=>t!==o.principal)));
+    const objTxt = t => t==='otro' && o.otro ? o.otro : et('tipos', t);
+    add('Objetivo principal', o.principal ? objTxt(o.principal) : 'Sin definir');
+    add('También', o.tipos.filter(t=>t!==o.principal).map(objTxt).join(', '));
     add(o.tipos.some(t=>t.startsWith('competencia')) ? 'Fecha de la competencia' : 'Fecha límite',
       fecha(o.fechaLimite) + (o.competenciaReps && o.competenciaReps.fechaFin ? ' al ' + fecha(o.competenciaReps.fechaFin) : ''));
     const cr = o.competenciaReps;
@@ -5473,7 +5295,6 @@ Cuando tengas todo, responde SOLO con el JSON`;
       add('Freestyle', [et('fsCategoria', fs.categoria), lista('fsEstilos', fs.estilos)].filter(Boolean).join(' · '));
       add('Dinámicos', arr(fs.dinamicos).map(z=>`${dinTxt(z.id)} (${min(et('dinEstado', z.estado))})`).join(', '));
       add('Experiencia acrobática', fs.experienciaAcrobatica ? et('acro', fs.experienciaAcrobatica) : '');
-      add('Rutina y trucos', fs.rutinaYTrucos);
       add('Duración de la rutina', fs.duracionRutinaSeg ? fs.duracionRutinaSeg + ' s' : '');
     }
     const cl = o.competenciaLastre;
@@ -5483,41 +5304,19 @@ Cuando tengas todo, responde SOLO con el JSON`;
       add('Máximos con lastre', arr(cl.maximos).map(m=>`${m.ejercicio==='otro' ? (cl.otro || 'otro') : et('lastreEj', m.ejercicio)} +${m.kg ?? '?'} kg × ${m.reps ?? '?'}`).join(', '));
       add('Categoría de peso', cl.categoriaPeso);
     }
-    add('Skills que ya domina', arr(x.skillsActuales).map(s=>`${(catSkill(s.id) || {t: s.id}).t} (${min(nivelSkillTxt(s.id, s.nivel))})`).join(', '));
+    add('Skills que ya domina', arr(x.skillsActuales).map(s=>`${(catSkill(s.id) || {t: s.id}).t} (${min(nivelSkillTxt(s.id, s.nivel))}${s.variantes ? '; ' + variantesTxt(s.id, s.variantes) : ''})`).join(', '));
     add('Skills a lograr o perfeccionar', o.skills.map(s=>`${s.prioridad}. ${(catSkill(s.id) || {t: s.id}).t} (${min(nivelSkillTxt(s.id, s.nivel))})`).join('; '));
     add('Otras skills', o.skillsOtras);
     add('Lo que más le importa', o.objetivoFisico ? et('fisico', o.objetivoFisico) : '');
     add('Experiencia', (x.tiempoEntrenando ? et('tiempo', x.tiempoEntrenando) + ' entrenando calistenia' : '')
       + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : x.nivelFuente==='sesion-entrada' ? ' (calculado en la sesión de entrada)' : ''}` : ''));
-    add('RIR o plan estructurado', sg.experienciaRIR ? et('rir', sg.experienciaRIR) : '');
-    add('Viene de', x.deporteAnterior);
-    add('Cómo entrena hoy', x.historial);
-    add('Entrena pierna y core', x.entrenaPiernaCore ? et('piernaCore', x.entrenaPiernaCore) : '');
-    add('Incluir pierna', x.incluirPierna ? et('incluirPierna', x.incluirPierna) : '');
-    add('Molestias al entrenar', sa.molestias==null ? 'Sin responder' : !sa.molestias.length ? 'Ninguna' : sa.molestias.map(m=>{
-      const det = [m.lado ? min(et('lado', m.lado)) : '', m.ejercicio ? 'en ' + m.ejercicio : '', m.desde ? min(et('desde', m.desde)) : '',
-        m.persiste===true ? 'sigue al día siguiente' : m.persiste===false ? 'no sigue al día siguiente' : '', m.causaPercibida ? 'causa: ' + m.causaPercibida : ''].filter(Boolean).join(', ');
-      return (m.zona==='otra' ? (m.cual || 'otra zona') : et('zonas', m.zona)) + (det ? ` (${det})` : '');
-    }).join('; '));
-    add('Lesiones anteriores', sa.lesionesPrevias);
-    add('Condiciones de salud', arr(sa.condiciones).map(c=>c==='otra' ? (sa.condicionOtra || 'otra') : et('condiciones', c)).join(', '));
     add('Días', arr(di.dias).length ? di.dias.map(z=>`${diaTxt(z.dia)} (${min(et('lugar', z.lugar))})`).join(', ') : (di.diasPorSemana ? `${di.diasPorSemana} por semana` : ''));
-    add('Minutos por sesión', di.minutosPorSesion ? di.minutosPorSesion + ' min' + (di.incluyeCalentamiento===true ? ', con calentamiento incluido' : di.incluyeCalentamiento===false ? ', sin contar el calentamiento' : '') : '');
+    add('Minutos por sesión', di.minutosPorSesion ? di.minutosPorSesion + ' min' : '');
     add('Horario', di.horario ? et('horario', di.horario) : '');
-    add('Sesiones cortas en casa', di.sesionesCortasCasa ? (di.sesionesCortasCasa.puede ? `Sí${di.sesionesCortasCasa.porSemana ? ', ' + di.sesionesCortasCasa.porSemana + ' por semana' : ''}` : 'No') : '');
     LUGARES.filter(l=>di.equipamientoPorLugar && di.equipamientoPorLugar[l]).forEach(l=>add('Equipamiento ' + EN_LUGAR[l], lista('equipo', di.equipamientoPorLugar[l])));
     add('Zona de caída blanda', di.zonaCaidaBlanda===true ? 'Sí' : di.zonaCaidaBlanda===false ? 'No' : '');
     add('Bandas', arr(di.bandas).map(b=>[b.color, b.resistenciaKg!=null ? String(b.resistenciaKg).replace('.', ',') + ' kg' : ''].filter(Boolean).join(' ')).join(', '));
     add('Lastre', di.lastre ? [di.lastre.kg!=null ? String(di.lastre.kg).replace('.', ',') + ' kg' : '', di.lastre.tipo ? min(et('lastreTipo', di.lastre.tipo)) : ''].filter(Boolean).join(', ') : '');
-    add('Sueño', r.suenoHoras ? et('sueno', r.suenoHoras) + ' por noche' : '');
-    add('Además en la semana', lista('actividad', r.cargaExterna));
-    add('Estrés (1-5)', r.estres);
-    add('Época pesada', r.epocaPesada);
-    add('Faltaría a un entreno', r.frecuenciaFaltas ? et('faltas', r.frecuenciaFaltas) : '');
-    add('Disfruta', pr.disfruta);
-    add('No quiere hacer', pr.evita);
-    add('Formato que lo motiva', pr.formato ? et('formato', pr.formato) : '');
-    add('Puede enviar videos', sg.puedeEnviarVideos===true ? 'Sí' : sg.puedeEnviarVideos===false ? 'No' : '');
     return L;
   }
 
@@ -5589,455 +5388,15 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     }
   }
 
-  // ---------- Sesión de entrada (fase 3 de la ficha) ----------
-  // El test inicial del atleta: mide su nivel real, deja los máximos para el primer plan y calcula
-  // indicadores para armarlo. Mientras haya ficha y no esté hecha, aparece en Inicio y en Registro como
-  // el entrenamiento del día. Se guarda en ficha.tests (etiqueta "entrada"), la movilidad en
-  // ficha.movilidad, el nivel en ficha.experiencia.nivel y los máximos en el almacén de tests de los
-  // planes (LS_TESTS) con la etiqueta "entrada", para que un plan use "etiquetaRef": "entrada".
-  const LS_ENTRADA_BORRADOR = 'calistenia_entrada_borrador';
-  const MOVILIDAD = [
-    {k: 'hombros', ico: 'hombros', t: 'Hombros', d: 'De espalda contra la pared, lleva los brazos estirados sobre la cabeza hasta tocar la pared sin despegar la zona lumbar.'},
-    {k: 'compresion', ico: 'compresion', t: 'Compresión', d: 'Sentado con las piernas estiradas, toca tus pies sin doblar las rodillas.'},
-    {k: 'munecas', ico: 'munecas', t: 'Muñecas', d: 'En cuadrupedia, lleva los hombros por delante de las manos sin sentir dolor.'}
-  ];
-  const usaPierna = f => f.experiencia.incluirPierna==='si' || f.objetivo.skills.some(s=>s.id==='pistol') || arr(f.experiencia.skillsActuales).some(s=>s.id==='pistol');
-  const REGLA_SERIE = 'La serie termina si te sueltas o apoyas los pies, si pausas más de 3 s abajo (arriba, con los codos bloqueados, sí puedes pausar) o tras 2 reps inválidas seguidas. Una inválida aislada no suma, pero no corta la serie.';
-  // Tests base en el orden en que se hacen (las skills y los dinámicos van antes).
-  const TESTS_BASE = [
-    {k: 'mu', t: 'Muscle up', tipo: 'reps', campo: 'muscleUp', testId: 'mu-max', unidad: 'reps', noTengo: true, patron: 'tiron', zonas: ['codo','hombro'], equipo: 'barra-alta', si: f => aplicaMu(f),
-      como: 'Desde colgado, sube y pasa por encima de la barra sin patada de piernas, hasta bloquear los codos arriba.'},
-    {k: 'dominadas', t: 'Dominadas', tipo: 'reps', campo: 'dominadas', testId: 'dominadas-max', unidad: 'reps', patron: 'tiron', zonas: [], equipo: 'barra',
-      como: 'Agarre prono al ancho de los hombros. Brazos completamente extendidos abajo y mentón sobre la barra, sin balanceo.',
-      alt: [['australianas', 'Australianas', 'reps'], ['dominadaNegativaSeg', 'Dominada negativa', 's de bajada'], ['colgadoSeg', 'Colgado pasivo', 's']]},
-    {k: 'fondos', t: 'Fondos en paralelas', tipo: 'reps', campo: 'fondos', testId: 'fondos-max', unidad: 'reps', patron: 'empuje', zonas: ['muneca','codo','hombro'], equipo: 'paralelas',
-      como: 'Baja hasta que el codo quede a 90° o más abajo y sube hasta bloquear los codos.',
-      alt: [['fondosBanco', 'Fondos en banco con piernas estiradas', 'reps'], ['fondoNegativoSeg', 'Fondo negativo', 's de bajada']]},
-    {k: 'pike', t: 'Flexiones de pica', tipo: 'reps', campo: 'pikePushUps', testId: 'pike-max', unidad: 'reps', patron: 'empuje', zonas: ['muneca','hombro'],
-      como: 'Cadera alta y pies en el suelo. Baja hasta que la cabeza toque el suelo por delante de las manos y sube hasta estirar los brazos.'},
-    {k: 'flexiones', t: 'Flexiones', tipo: 'reps', campo: 'flexiones', testId: 'flexiones-max', unidad: 'reps', patron: 'empuje', zonas: ['muneca','codo'],
-      como: 'Cuerpo recto de la cabeza a los talones, pecho a menos de un puño del suelo y codos bloqueados arriba.',
-      alt: [['flexionesRodillas', 'Flexiones con rodillas apoyadas o inclinadas', 'reps']]},
-    {k: 'sentadillas', t: 'Sentadillas', tipo: 'reps', campo: 'sentadillas', testId: 'sentadillas-max', unidad: 'reps', patron: 'pierna', zonas: ['rodilla'], si: usaPierna,
-      como: 'Baja hasta que la cadera quede por debajo de las rodillas, con los talones apoyados, y sube hasta estirar las piernas.'},
-    {k: 'hollow', t: 'Hollow body hold', tipo: 'seg', campo: 'hollowSeg', testId: 'hollow-max', unidad: 's', patron: 'core', zonas: ['espalda-baja'], embarazo: true,
-      como: 'Boca arriba, brazos y piernas estirados y despegados. Cuenta mientras la zona lumbar esté pegada al suelo.'},
-    {k: 'lsit', t: 'L-sit', tipo: 'lsit', campo: 'lsit', testId: 'lsit-max', unidad: 's', patron: 'core', zonas: ['espalda-baja'],
-      como: 'Elige la variante que puedes sostener. Cuenta mientras las piernas no bajen de la posición y la cadera no toque.'}
-  ];
-  const ALT_TXT = TESTS_BASE.flatMap(b=>b.alt || []);
-  const COMP_A_BASE = {dominadas: 'dominadas', fondos: 'fondos', 'muscle-up': 'mu', flexiones: 'flexiones', sentadillas: 'sentadillas'};
-  const ID_OMITIDO = {mu: 'muscle-up'};
-  const SK_ESTATICAS = ['handstand','front-lever','back-lever','planche','victorian','lsit','human-flag'];
-  const SK_AVANZADAS = ['planche','front-lever','back-lever','victorian','human-flag','dragon-flag','press-handstand','dominada-una-mano','flexion-un-brazo','hspu'];
-  // Niveles de skill que por sí solos ubican al atleta como avanzado.
-  const NIVEL_AVANZADO = {planche: ['straddle','full'], 'front-lever': ['straddle','full'], 'back-lever': ['straddle','full'], victorian: ['una-pierna','straddle','full'], 'human-flag': ['full'],
-    hspu: ['libre','90'], handstand: ['libre-30','una-mano'], 'press-handstand': ['libre-juntas'], 'dominada-una-mano': ['completa'], 'flexion-un-brazo': ['completa'], 'muscle-up': ['estricto-6']};
-  // Zonas que carga cada skill, patrón de movimiento y material que necesita.
-  const ZONAS_SKILL = {planche: ['muneca','codo','hombro'], handstand: ['muneca','hombro'], hspu: ['muneca','hombro'], 'press-handstand': ['muneca','hombro'],
-    'back-lever': ['hombro','espalda-baja'], 'front-lever': ['espalda-baja'], 'dragon-flag': ['espalda-baja'], lsit: ['espalda-baja'], pistol: ['rodilla']};
-  const INVERSIONES = ['handstand','hspu','press-handstand'];
-  const PATRON_SKILL = {planche: 'empuje', handstand: 'empuje', hspu: 'empuje', 'press-handstand': 'empuje', 'flexion-un-brazo': 'empuje',
-    'front-lever': 'tiron', 'back-lever': 'tiron', 'dominada-una-mano': 'tiron', 'human-flag': 'tiron', victorian: 'tiron', 'dragon-flag': 'core', lsit: 'core', pistol: 'pierna'};
-  const EQUIPO_SKILL = {'front-lever': 'barra', 'back-lever': 'barra', 'dominada-una-mano': 'barra', 'human-flag': 'barra-vertical'};
-  // Dinámicos de freestyle que se verifican (solo los de bajo riesgo) y el material que piden.
-  const DIN_VERIF = {'pull-over': 'barra', barspin: 'barra', 'pasa-vallas': 'barra', '180': 'barra', 'fondos-180': 'paralelas', 'flexion-palmada': null};
-  const DIN_PATRON = {'fondos-180': 'empuje', 'flexion-palmada': 'empuje'};
+  // ---------- Resultados de la antigua sesión de entrada ----------
+  // La sesión ya no existe; quien la hizo conserva sus resultados en la ficha, en Progreso y en los planes
+  // ("etiquetaRef": "entrada"). Aquí solo se muestran.
+  const MOVILIDAD = [{k: 'hombros', t: 'Hombros'}, {k: 'compresion', t: 'Compresión'}, {k: 'munecas', t: 'Muñecas'}];
+  const ALT_TXT = [['australianas', 'Australianas', 'reps'], ['dominadaNegativaSeg', 'Dominada negativa', 's de bajada'], ['colgadoSeg', 'Colgado pasivo', 's'], ['fondosBanco', 'Fondos en banco con piernas estiradas', 'reps'], ['fondoNegativoSeg', 'Fondo negativo', 's de bajada'], ['flexionesRodillas', 'Flexiones con rodillas apoyadas o inclinadas', 'reps']];
   const MOTIVO_TXT = {dolor: 'dolor de hoy', molestia: 'molestia durante la sesión', 'sin-equipamiento': 'sin el material', salud: 'por tu condición de salud', 'no-aplica': 'no aplica'};
   const ZONA_TXT = z => etiquetaOpc('zonas', z).toLowerCase();
   const VARIANTE_TXT = {sillas: 'Fondos en dos sillas firmes (no tienes paralelas)', 'paralelas-piso': 'Fondos en paralelas de piso (no tienes paralelas altas)',
     'muneca-neutra': 'Con muñeca neutra: puños o paralelas de piso', suelo: 'En el suelo (no tienes paralelas)'};
-  const unidadSkill = (id, nivel) => !nivel || nivel==='no-tengo' ? null : /negativ/.test(nivel) ? 'bajada' : SK_ESTATICAS.includes(id) ? 's' : 'reps';
-  const nombreComp = (f, e) => e==='otro' ? ((f.objetivo.competenciaReps || {}).otro || 'Otro ejercicio') : etiquetaOpc('repsEj', e);
-  const compDe = f => arr((f.objetivo.competenciaReps || {}).ejercicios);
-  const nivelesDe = id => (catSkill(id) || {niveles: []}).niveles.map(n=>n[0]);
-
-  function aplicaMu(f){
-    const orden = nivelesDe('muscle-up'), desde = orden.indexOf('kipping');
-    const declarado = [...arr(f.experiencia.skillsActuales), ...arr(f.objetivo.skills)].find(s=>s.id==='muscle-up');
-    return f.objetivo.skills.some(s=>s.id==='muscle-up') || compDe(f).includes('muscle-up') || (!!declarado && orden.indexOf(declarado.nivel) >= desde);
-  }
-  // Material: lo declarado en la ficha (todas las listas). Si la ficha no lo dice, se asume que hay de todo.
-  function equipoDe(f){
-    const di = f.disponibilidad || {}, s = new Set(arr(di.equipamiento));
-    Object.values(isObj(di.equipamientoPorLugar) ? di.equipamientoPorLugar : {}).forEach(l=>arr(l).forEach(x=>s.add(x)));
-    return {declarado: s.size > 0, s};
-  }
-  function tieneEq(eq, req){
-    if(!req || !eq.declarado) return true;
-    if(req==='barra') return eq.s.has('barra-alta') || eq.s.has('barra-puerta');
-    return eq.s.has(req);
-  }
-  const condSalud = f => { const c = arr(f.salud.condiciones); return {presion: c.includes('hipertension') || c.includes('cardiacos'), embarazo: c.includes('embarazo')}; };
-  // Pregunta previa a las dominadas para quien recién parte.
-  const pidePrefiltro = f => f.experiencia.tiempoEntrenando==='<6m' || arr(f.tests).some(t=>t && t.dominadas===0);
-
-  // Skills que se miden con la escalera de nivel: las elegidas como meta (por prioridad). El muscle up se
-  // mide como test de reps y el L-sit con su test, salvo que la meta ya pase del L-sit (V-sit, manna).
-  function skillsEscalera(f){
-    return arr(f.objetivo.skills).slice().sort((a,b)=>(a.prioridad||0)-(b.prioridad||0))
-      .filter(s=>catSkill(s.id) && s.id!=='muscle-up' && !(s.id==='lsit' && !['vsit','manna'].includes(s.nivel)));
-  }
-  const dinamicosSesion = f => arr((f.objetivo.freestyle || {}).dinamicos).filter(d=>d && (d.id in DIN_VERIF) && ['lo-tengo','en-proceso'].includes(d.estado));
-
-  // Lista de tests armada desde la ficha: competencia (en su orden) → skills → dinámicos → tests base.
-  function testsSesion(f){
-    const comp = compDe(f), reemplazados = comp.map(e=>COMP_A_BASE[e]).filter(Boolean), out = [];
-    comp.forEach((e, i)=>{ const b = TESTS_BASE.find(x=>x.k===COMP_A_BASE[e]) || null;
-      out.push({id: 'c:'+e, tipo: 'comp', e, i, n: comp.length, b, patron: b ? b.patron : 'otro', zonas: b ? b.zonas : []}); });
-    skillsEscalera(f).forEach(s=>out.push({id: 's:'+s.id, tipo: 'skill', sk: s, patron: PATRON_SKILL[s.id] || 'skill', zonas: ZONAS_SKILL[s.id] || []}));
-    dinamicosSesion(f).forEach(d=>out.push({id: 'd:'+d.id, tipo: 'din', din: d, patron: DIN_PATRON[d.id] || 'tiron', zonas: DIN_PATRON[d.id] ? ['muneca'] : []}));
-    TESTS_BASE.filter(b=>(!b.si || b.si(f)) && !reemplazados.includes(b.k)).forEach(b=>out.push({id: 't:'+b.k, tipo: 'base', b, patron: b.patron, zonas: b.zonas}));
-    return out;
-  }
-  const MIN_TEST = {comp: 5, base: 4, skill: 9, din: 3};
-  const minutosSesion = (f, s) => Math.round(15.5 + testsSesion(f).reduce((m, p)=>m + MIN_TEST[p.tipo], 0) + 2);
-  const enDiaB = p => p.tipo==='skill' || p.tipo==='din' || p.id==='video';
-  function pasosSesion(f, s){
-    let p = [{id: 'chequeo'}, {id: 'calentamiento'}, {id: 'movilidad'}].concat(testsSesion(f), [{id: 'video'}]);
-    if(s && s.draft.division==='si' && testsSesion(f).some(enDiaB)) p = p.filter(x=>['chequeo','calentamiento'].includes(x.id) || (s.dia==='B') === enDiaB(x));
-    return p;
-  }
-
-  // Estado de la sesión (borrador): se guarda después de cada paso para retomarla donde quedó.
-  function seVacio(f){
-    const d = {chequeo: {entrenoAyer: '', sueno: '', dolor: '', zonas: [], int: {}}, division: '', mov: {}, t: {}, alt: {}, comp: {}, video: {link: '', que: ''}, prefiltro: ''};
-    TESTS_BASE.forEach(b=>{ d.t[b.k] = {reps: '', quiebre: '', invalidas: '', seg: '', variante: '', noTengo: ''}; });
-    compDe(f).forEach(e=>{ d.comp[e] = {reps: '', quiebre: '', invalidas: ''}; });
-    const esc = {};
-    skillsEscalera(f).forEach(s=>{ esc[s.id] = {declarado: s.nivel || null, nivel: s.nivel && s.nivel!=='no-se' && s.nivel!=='no-tengo' ? s.nivel : '', probados: [], fin: false}; });
-    const din = {};
-    dinamicosSesion(f).forEach(x=>{ din[x.id] = {intentos: 0, limpios: 0}; });
-    return {v: 2, draft: d, hechos: {}, esc, din, manual: {}, neutra: {}, omitManual: {}, molestias: [], zonasCerradas: [], munecaLeve: false,
-      calent: null, descanso: null, inicio: null, ultima: null, dia: 'A', diaAFin: null, chequeoA: null, minA: 0};
-  }
-  // Mezcla el borrador guardado con uno vacío (por si la ficha cambió). Acepta los borradores de versiones anteriores.
-  function cargarSe(f){
-    const s = seVacio(f), b = leerJSON(LS_ENTRADA_BORRADOR, null);
-    if(!isObj(b) || !isObj(b.draft)) return s;
-    const d = b.draft;
-    ['mov','alt','video'].forEach(k=>{ if(isObj(d[k])) Object.assign(s.draft[k], d[k]); });
-    ['t','comp'].forEach(k=>{ if(isObj(d[k])) Object.keys(s.draft[k]).forEach(x=>{ if(isObj(d[k][x])) Object.assign(s.draft[k][x], d[k][x]); }); });
-    if(isObj(d.chequeo)) Object.assign(s.draft.chequeo, d.chequeo);
-    ['division','prefiltro'].forEach(k=>{ if(typeof d[k]==='string') s.draft[k] = d[k]; });
-    if(b.v===2){
-      ['hechos','manual','neutra','omitManual'].forEach(k=>{ if(isObj(b[k])) s[k] = b[k]; });
-      ['molestias','zonasCerradas'].forEach(k=>{ if(Array.isArray(b[k])) s[k] = b[k]; });
-      Object.keys(s.esc).forEach(id=>{ if(isObj(b.esc) && isObj(b.esc[id])) Object.assign(s.esc[id], b.esc[id]); });
-      Object.keys(s.din).forEach(id=>{ if(isObj(b.din) && isObj(b.din[id])) Object.assign(s.din[id], b.din[id]); });
-      ['munecaLeve','calent','descanso','inicio','ultima','dia','diaAFin','chequeoA','minA','calIdx','calSaltados','avisoCalent'].forEach(k=>{ if(b[k]!==undefined) s[k] = b[k]; });
-    } else {
-      // Borradores anteriores: lo ya anotado de movilidad y tests base cuenta como hecho.
-      const viejo = isObj(b.hechos) ? Object.keys(b.hechos) : [];
-      if(!viejo.length && +b.paso > 1) ['movilidad'].concat(TESTS_BASE.map(x=>'t:'+x.k)).forEach(id=>viejo.push(id));
-      viejo.filter(id=>id==='movilidad' || /^[tc]:/.test(id)).forEach(id=>{
-        const s2 = Object.assign({}, s, {hechos: {}});
-        const p = pasosSesion(f, s2).find(x=>x.id===id);
-        if(p && !Object.keys(validarPaso(p, f, s)).length) s.hechos[id] = true;
-      });
-    }
-    return s;
-  }
-
-  // Nivel con que se prueba hoy una skill (el de la escalera) y si está en "skin the cat" (carga hombro, es inversión).
-  const nivelEsc = (p, s) => (s.esc[p.sk.id] || {}).nivel || p.sk.nivel || '';
-  const esSkinTheCat = (p, s) => p.tipo==='skill' && ['front-lever','back-lever'].includes(p.sk.id) && nivelEsc(p, s)==='skin-the-cat';
-  function zonasDe(p, f, s){
-    const z = p.zonas.slice();
-    if(p.id==='t:lsit' && varianteEq(p, f)==='suelo') z.push('muneca');
-    if(esSkinTheCat(p, s)) z.push('hombro');
-    return z;
-  }
-  // Variante forzada por el material (fondos sin paralelas, L-sit en el suelo).
-  function varianteEq(p, f){
-    const eq = equipoDe(f);
-    if(!eq.declarado) return null;
-    const k = p.b ? p.b.k : null;
-    if(k==='fondos' && !eq.s.has('paralelas')) return eq.s.has('paralelas-piso') ? 'paralelas-piso' : 'sillas';
-    if(k==='lsit' && !eq.s.has('paralelas') && !eq.s.has('paralelas-piso')) return 'suelo';
-    return null;
-  }
-  // Situación de un test hoy: si se omite (y por qué), con qué variante y si hay que ofrecer la de muñeca neutra.
-  function situacion(p, f, s){
-    if(!p.tipo) return {};
-    if(s.omitManual[p.id]) return {omitido: s.omitManual[p.id]};
-    const sal = condSalud(f), ch = s.draft.chequeo;
-    if(sal.embarazo && (p.id==='t:hollow' || (p.tipo==='skill' && (['dragon-flag', ...INVERSIONES].includes(p.sk.id) || esSkinTheCat(p, s))))) return {omitido: 'salud'};
-    const req = p.b ? p.b.equipo : p.tipo==='skill' ? EQUIPO_SKILL[p.sk.id] : p.tipo==='din' ? DIN_VERIF[p.din.id] : null;
-    const variante = varianteEq(p, f);
-    if(req && !tieneEq(equipoDe(f), req) && !variante) return {omitido: 'sin-equipamiento'};
-    const zonas = zonasDe(p, f, s), dolorHoy = ch.dolor==='si' ? arr(ch.zonas) : [];
-    const leve = z => z==='muneca' && (dolorHoy.includes(z) ? ch.int[z]==='leve' : s.munecaLeve);
-    // Primero el dolor del chequeo (conserva su motivo), después las molestias fuertes durante la sesión.
-    const duele = zonas.find(z=>dolorHoy.includes(z) && !leve(z));
-    if(duele) return {omitido: 'dolor', zona: duele};
-    const munecaLeve = zonas.includes('muneca') && (leve('muneca') || s.munecaLeve);
-    // El handstand no tiene variante con muñeca neutra.
-    if(munecaLeve && ((p.tipo==='skill' && p.sk.id==='handstand') || s.neutra[p.id]==='omitir')) return {omitido: 'dolor', zona: 'muneca'};
-    const cerrada = zonas.find(z=>s.zonasCerradas.includes(z));
-    if(cerrada) return {omitido: 'molestia', zona: cerrada};
-    if(munecaLeve) return s.neutra[p.id]==='si' ? {variante: 'muneca-neutra'} : {variante, ofrecerNeutra: true};
-    return {variante};
-  }
-  const omitido = (p, f, s) => !s.hechos[p.id] && !!situacion(p, f, s).omitido;
-  const cerrado = (p, f, s) => !!s.hechos[p.id] || omitido(p, f, s);
-
-  // Descanso antes del siguiente test: 5 min si repite el patrón (tirón tras tirón, empuje tras empuje), 3 si cambia.
-  // Entre la competencia y lo demás, 5 min; entre ejercicios de la competencia, el descanso de su reglamento.
-  function descansoEntre(prev, next, f){
-    if(prev.tipo==='comp' && next.tipo==='comp'){
-      const r = (f.objetivo.competenciaReps || {}).descansoCategorias;
-      return r==='<5' ? 180 : r==='15+' ? 900 : 300;
-    }
-    if(prev.tipo==='comp') return 300;
-    return prev.patron===next.patron && prev.patron!=='otro' ? 300 : 180;
-  }
-  const bloqueado = s => !!(s.descanso && s.descanso.hasta > Date.now());
-
-  // ---- Calentamiento general (12-14 min): de lo general a lo específico ----
-  function calentItems(f){
-    const eq = equipoDe(f), barra = tieneEq(eq, 'barra'), paralelas = tieneEq(eq, 'paralelas');
-    const sinDom = pidePrefiltro(f) && !arr(f.tests).some(t=>t && t.dominadas>0);
-    const metas = skillsEscalera(f);
-    const POS_FACIL = {handstand: '10 s de handstand contra la pared', 'front-lever': '5 s de tuck front lever', 'back-lever': '5 s de tuck back lever', planche: '5 s de planche lean',
-      hspu: '3 flexiones de pica', 'press-handstand': '10 s de handstand contra la pared', victorian: '5 s de apoyo de antebrazos', 'human-flag': '5 s de bandera vertical',
-      'dragon-flag': '3 dragon flag con rodillas flexionadas', lsit: '5 s de L-sit en tuck', pistol: '3 sentadillas búlgaras por lado', 'dominada-una-mano': '2 dominadas arqueras por lado', 'flexion-un-brazo': '3 flexiones arqueras por lado'};
-    const it = (fase, n, cue, o) => Object.assign({fase, n, cue}, o);
-    const F = ['Subir la temperatura', 'Movilidad articular', 'Activación de escápulas y core', 'Aproximación'];
-    const l = [
-      it(F[0], 'Jumping jacks', 'Brazos y piernas a la vez, a ritmo constante.', {seg: 60}),
-      it(F[0], 'Skipping suave en el lugar', 'Rodillas hacia la cadera, sin apurarte.', {seg: 45}),
-      it(F[0], 'Sentadillas a ritmo cómodo', 'Talones apoyados y espalda recta.', {reps: '15 reps'}),
-      it(F[0], 'Bear crawl adelante y atrás', 'Rodillas a un palmo del suelo y espalda plana.', {seg: 30}),
-      it(F[1], 'Círculos de brazos', 'Amplios y controlados.', {reps: '10 adelante + 10 atrás'}),
-      it(F[1], 'Rotaciones de tronco', 'Brazos sueltos, la cadera mira al frente.', {reps: '10 por lado'}),
-      it(F[1], 'Gato-camello en cuadrupedia', 'Redondea y arquea la espalda lentamente.', {reps: '8 reps'}),
-      it(F[1], 'Muñecas: círculos con dedos entrelazados', 'En ambos sentidos.', {seg: 30}),
-      it(F[1], 'Muñecas: balanceos sobre las palmas', 'En cuadrupedia, dedos hacia adelante.', {seg: 30}),
-      it(F[1], 'Muñecas: balanceos sobre el dorso', 'En cuadrupedia, sobre el dorso de las manos y suave.', {seg: 20}),
-      it(F[1], 'Muñecas: dedos hacia las rodillas', 'En cuadrupedia, balancea hacia atrás.', {seg: 30}),
-      it(F[1], 'Círculos de cadera de pie', 'Manos en la cintura.', {reps: '8 por lado'}),
-      it(F[2], 'Flexiones escapulares', 'Brazos rectos: solo se mueven las escápulas.', {reps: '10 reps'}),
-      barra ? it(F[2], 'Dominada escapular (colgado activo)', 'Brazos rectos, baja los hombros lejos de las orejas.', {reps: '2 × 6'})
-        : it(F[2], 'Remo escapular', 'Con banda o bajo una mesa firme. Brazos rectos, junta las escápulas.', {reps: '2 × 6'}),
-      it(F[2], paralelas ? 'Apoyo en paralelas con hombros abajo' : 'Apoyo en dos sillas firmes o paralelas de piso', 'Brazos rectos, hombros lejos de las orejas.', {reps: '2 × 10 s'}),
-      it(F[2], 'Hollow body', 'Zona lumbar pegada al suelo.', {seg: 20}),
-      it(F[2], 'Superman (arch)', 'Boca abajo, brazos y piernas despegados.', {seg: 20}),
-      it(F[3], barra && !sinDom ? '3 dominadas fáciles' : barra || tieneEq(eq, 'barra-baja') ? '5 australianas' : '5 remos con banda', 'Al 30-40% del esfuerzo: fácil, sin cansarte.', {reps: '1 serie'}),
-      it(F[3], '5 flexiones inclinadas o normales', 'Al 30-40% del esfuerzo.', {reps: '1 serie'}),
-      it(F[3], paralelas ? '3 fondos en paralelas' : '5 fondos en banco', 'Al 30-40% del esfuerzo.', {reps: '1 serie'})
-    ];
-    if(metas.length) l.push(it(F[3], 'Entrada suave a tu skill', POS_FACIL[metas[0].id] || '5-10 s en la posición más fácil de tu skill.', {reps: '1 intento'}));
-    return l;
-  }
-  const minCalent = items => Math.round(items.reduce((m, x)=>m + (x.seg || 35), 0) / 60);
-
-  // ---- Validación de cada paso ----
-  function validarPaso(p, f, s){
-    const d = s.draft, e = {};
-    const ent = (k, min, max, msg) => { if(!esEntero(getPath(d, k), min, max)) e[k] = msg; };
-    const repsYQuiebre = pre => {
-      ent(pre+'.reps', 0, 300, 'Anota las reps (0 si no te sale ninguna).');
-      const q = getPath(d, pre+'.quiebre'), inv = getPath(d, pre+'.invalidas');
-      if(String(q || '').trim()){
-        if(!esEntero(q, 1, 300)) e[pre+'.quiebre'] = 'Número entero, o déjalo vacío.';
-        else if(esEntero(getPath(d, pre+'.reps'), 0, 300) && +q > +getPath(d, pre+'.reps')) e[pre+'.quiebre'] = 'No puede ser mayor que las reps totales. ¿Error de tipeo?';
-      }
-      if(String(inv || '').trim() && !esEntero(inv, 0, 100)) e[pre+'.invalidas'] = 'Número entero, o déjalo vacío.';
-    };
-    if(p.id==='chequeo'){
-      const c = d.chequeo;
-      if(!c.entrenoAyer) e['chequeo.entrenoAyer'] = 'Elige Sí o No.';
-      if(!c.sueno) e['chequeo.sueno'] = 'Elige una opción.';
-      if(!c.dolor) e['chequeo.dolor'] = 'Elige Sí o No.';
-      if(c.dolor==='si'){
-        if(!arr(c.zonas).length) e['chequeo.zonas'] = 'Marca dónde te duele.';
-        arr(c.zonas).filter(z=>z!=='otra').forEach(z=>{ if(!c.int[z]) e['chequeo.int.'+z] = 'Elige si es leve o fuerte.'; });
-      }
-      if(s.dia!=='B' && minutosSesion(f, s) > 60 && testsSesion(f).some(enDiaB) && !d.division) e.division = 'Elige si la divides o la haces completa.';
-    }
-    if(p.id==='movilidad') MOVILIDAD.forEach(m=>{ if(!d.mov[m.k]) e['mov.'+m.k] = 'Elige Sí, A medias o No.'; });
-    if(p.tipo==='base' || p.tipo==='comp'){
-      const b = p.b, pre = p.tipo==='comp' ? 'comp.'+p.e : 't.'+b.k, sd = getPath(d, pre) || {};
-      const sit = situacion(p, f, s);
-      if(sit.ofrecerNeutra) e.neutra = 'Elige cómo lo haces.';
-      else if(!b || b.tipo==='reps'){
-        if(!(b && b.noTengo && sd.noTengo==='si')){
-          repsYQuiebre(pre);
-          if(b && b.alt && String(sd.reps).trim()==='0' && p.tipo==='base'){
-            const llenas = b.alt.filter(([k])=>String(d.alt[k] || '').trim());
-            b.alt.forEach(([k])=>{ if(String(d.alt[k] || '').trim() && !esEntero(d.alt[k], 0, 600)) e['alt.'+k] = 'Número entero.'; });
-            if(!llenas.length) e.alt = 'Mide al menos una de las alternativas.';
-          }
-        }
-      } else if(b.tipo==='seg') ent(pre+'.seg', 0, 600, 'Anota los segundos.');
-      else {
-        if(!sd.variante) e[pre+'.variante'] = 'Elige la variante (o «Aún no lo sostengo»).';
-        else if(sd.variante!=='ninguna') ent(pre+'.seg', 0, 600, 'Anota los segundos.');
-      }
-    }
-    if(p.tipo==='skill'){
-      const x = s.esc[p.sk.id];
-      if(!x.nivel) e['esc.'+p.sk.id] = 'Elige desde qué nivel partimos.';
-      else if(!x.probados.length) e['esc.'+p.sk.id] = 'Haz al menos un intento.';
-    }
-    if(p.tipo==='din' && !s.din[p.din.id].intentos) e['din.'+p.din.id] = 'Haz al menos un intento.';
-    if(p.id==='video' && d.video.link.trim() && !/^https?:\/\/\S+$/i.test(d.video.link.trim())) e['video.link'] = 'Pega un enlace que empiece con https://';
-    return e;
-  }
-
-  // ---- Escalera de nivel de una skill ----
-  // Umbrales: 10 s (o 5 reps) para ofrecer el nivel siguiente; menos de 3 s (o 0 reps) para bajar uno.
-  // Máximo 2 intentos por nivel y 3 en total. Confirmado = el nivel más alto donde sostuvo 3 s o más (o 1 rep).
-  const valIntento = x => x.seg!=null ? x.seg : x.reps;
-  function escalera(id, x){
-    const niv = nivelesDe(id), ult = x.probados[x.probados.length-1];
-    const ok = y => valIntento(y) >= (unidadSkill(id, y.nivel)==='reps' ? 1 : 3);
-    const conf = x.probados.filter(ok).map(y=>niv.indexOf(y.nivel)).sort((a,b)=>b-a)[0];
-    const r = {confirmado: conf==null ? 'no-tengo' : niv[conf], opciones: []};
-    if(!ult || x.fin || x.probados.length>=3) return r;
-    const i = niv.indexOf(ult.nivel), dyn = unidadSkill(id, ult.nivel)==='reps', v = valIntento(ult);
-    if(v >= (dyn ? 5 : 10) && i < niv.length-1) r.opciones.push(['subir', niv[i+1]]);
-    if(v < (dyn ? 1 : 3) && i > 0) r.opciones.push(['bajar', niv[i-1]]);
-    if(x.probados.filter(y=>y.nivel===ult.nivel).length < 2) r.opciones.push(['repetir', ult.nivel]);
-    return r;
-  }
-
-  // ---- Resultado: el test que se guarda en ficha.tests ----
-  function construirTest(f, s){
-    const d = s.draft, num = v => String(v==null ? '' : v).trim()==='' ? null : +v;
-    const todos = testsSesion(f), comp = compDe(f);
-    const pasoBase = k => todos.find(p=>(p.tipo==='base' && p.b.k===k) || (p.tipo==='comp' && COMP_A_BASE[p.e]===k));
-    const fuente = k => { const e = comp.find(x=>COMP_A_BASE[x]===k); return e ? d.comp[e] : d.t[k]; };
-    const ahora = new Date(), t = {fecha: isoDate(ahora), etiqueta: 'entrada'}, quiebre = {}, invalidas = {}, omitidos = [], variantes = [];
-    const hecho = p => p && s.hechos[p.id];
-    TESTS_BASE.forEach(b=>{
-      const p = pasoBase(b.k), sd = fuente(b.k) || {}, sit = p ? situacion(p, f, s) : {};
-      const nombre = ID_OMITIDO[b.k] || b.k;
-      if(!p){ t[b.campo] = null; omitidos.push({test: nombre, motivo: 'no-aplica'}); return; }
-      if(!hecho(p)){ t[b.campo] = null; omitidos.push({test: nombre, motivo: sit.omitido || 'molestia'}); return; }
-      const v = sit.variante || (p.b ? varianteEq(p, f) : null);
-      if(v) variantes.push({test: nombre, variante: v});
-      if(b.tipo==='reps'){
-        if(b.noTengo && sd.noTengo==='si'){ t[b.campo] = 0; quiebre[b.campo] = null; invalidas[b.campo] = null; }
-        else { t[b.campo] = num(sd.reps); quiebre[b.campo] = num(sd.quiebre); invalidas[b.campo] = num(sd.invalidas) ?? 0; }
-      }
-      else if(b.tipo==='seg') t[b.campo] = num(sd.seg);
-      else t[b.campo] = sd.variante ? {variante: sd.variante, seg: sd.variante==='ninguna' ? null : num(sd.seg)} : null;
-    });
-    t.quiebre = quiebre;
-    t.invalidas = invalidas;
-    const alt = {};
-    TESTS_BASE.filter(b=>b.alt && t[b.campo]===0).forEach(b=>b.alt.forEach(([k])=>{ if(num(d.alt[k])!=null) alt[k] = num(d.alt[k]); }));
-    t.alternativas = Object.keys(alt).length ? alt : null;
-    t.competencia = comp.length ? comp.map(e=>({ejercicio: e==='otro' ? nombreComp(f, e) : e, reps: num(d.comp[e].reps), quiebre: num(d.comp[e].quiebre), invalidas: num(d.comp[e].invalidas)})) : null;
-    // Skills: escalera y nivel confirmado.
-    t.skills = {};
-    t.skillsEscalera = [];
-    todos.filter(p=>p.tipo==='skill').forEach(p=>{
-      const id = p.sk.id, x = s.esc[id], sit = situacion(p, f, s);
-      if(!hecho(p)){ omitidos.push({test: id, motivo: sit.omitido || 'molestia'}); return; }
-      const conf = escalera(id, x).confirmado, u = unidadSkill(id, conf);
-      const mejor = x.probados.filter(y=>y.nivel===conf).map(valIntento).sort((a,b)=>b-a)[0];
-      t.skills[id] = u==='reps' ? {nivel: conf, reps: mejor ?? null} : u ? {nivel: conf, seg: mejor ?? null, unidad: u==='bajada' ? 's de bajada' : 's'} : {nivel: conf};
-      t.skillsEscalera.push({id, declarado: x.declarado, probados: x.probados.map(y=>Object.assign({}, y)), confirmado: conf});
-    });
-    // El muscle up y el L-sit confirman su nivel de skill con su propio test.
-    const muMeta = f.objetivo.skills.find(x=>x.id==='muscle-up');
-    if(muMeta && t.muscleUp>0) t.skills['muscle-up'] = {nivel: t.muscleUp>=6 ? 'estricto-6' : t.muscleUp>=3 ? 'estricto-3-5' : 'estricto-1-2', reps: t.muscleUp};
-    const lsMeta = f.objetivo.skills.find(x=>x.id==='lsit');
-    if(lsMeta && !t.skills.lsit && t.lsit && t.lsit.variante!=='ninguna') t.skills.lsit = {nivel: {tuck: 'tuck', 'una-pierna': 'una-pierna', completo: 'lsit'}[t.lsit.variante], seg: t.lsit.seg, unidad: 's'};
-    t.dinamicosVerificados = todos.filter(p=>p.tipo==='din').map(p=>{
-      if(!hecho(p)){ omitidos.push({test: p.din.id, motivo: situacion(p, f, s).omitido || 'molestia'}); return null; }
-      return {id: p.din.id, limpios: s.din[p.din.id].limpios, intentos: s.din[p.din.id].intentos};
-    }).filter(Boolean);
-    const ch = c => c && c.entrenoAyer ? {entrenoAyer: c.entrenoAyer==='si', sueno: c.sueno || null,
-      dolorHoy: c.dolor==='si' ? arr(c.zonas).map(z=>({zona: z, intensidad: z==='otra' ? null : c.int[z] || null})) : null} : null;
-    t.chequeo = ch(s.chequeoA || d.chequeo);
-    if(s.chequeoA) t.chequeoDiaB = ch(d.chequeo);
-    const ini = s.inicio ? new Date(s.inicio) : ahora;
-    t.condiciones = {hora: `${String(ini.getHours()).padStart(2,'0')}:${String(ini.getMinutes()).padStart(2,'0')}`,
-      duracionMin: Math.max(1, Math.round((s.minA || 0) + (ahora - ini)/60000)), dividida: d.division==='si', notas: ''};
-    t.calentamientoCompleto = !!(s.calent && s.calent.completo);
-    t.omitidos = omitidos;
-    t.variantes = variantes;
-    t.molestias = s.molestias.slice();
-    t.video = d.video.link.trim() ? {link: d.video.link.trim(), que: d.video.que || null} : null;
-    t.analisisEntrada = analizarEntrada(t, f, d.mov);
-    return t;
-  }
-
-  // Nivel calculado (siempre con los tests de hoy; las skills confirmadas o declaradas pueden subirlo a avanzado).
-  function nivelCalculado(t, f){
-    const n = k => t[k] || 0;
-    const niveles = {};
-    arr(f.experiencia.skillsActuales).forEach(s=>{ niveles[s.id] = s.nivel; });
-    Object.entries(t.skills || {}).forEach(([id, s])=>{ niveles[id] = s.nivel; });
-    const avanzadoPor = Object.entries(niveles).filter(([id, nv])=>(NIVEL_AVANZADO[id] || []).includes(nv)).map(([id, nv])=>`${catSkill(id).t} ${nivelSkillTxt(id, nv).toLowerCase()}`);
-    if(n('muscleUp')>=6 && !avanzadoPor.some(x=>/^Muscle up/.test(x))) avanzadoPor.push(`Muscle up estricto (${n('muscleUp')} reps)`);
-    const crit = [['10 dominadas', n('dominadas')>=10], ['15 fondos', n('fondos')>=15], ['30 flexiones', n('flexiones')>=30], ['20 flexiones de pica', n('pikePushUps')>=20]];
-    const inter = crit.every(c=>c[1]);
-    const resist = n('dominadas')>=15 && n('fondos')>=25 && n('flexiones')>=40;
-    return {nivel: avanzadoPor.length ? 'avanzado' : resist ? 'intermedio-resistencia' : inter ? 'intermedio' : 'principiante', crit, avanzadoPor};
-  }
-
-  // Referencia de cada nivel para los puntos fuertes (orientativa).
-  const REF_NIVEL = {principiante: {dominadas: 5, fondos: 8, flexiones: 15, pikePushUps: 8, hollowSeg: 30},
-    intermedio: {dominadas: 10, fondos: 15, flexiones: 30, pikePushUps: 20, hollowSeg: 45},
-    'intermedio-resistencia': {dominadas: 15, fondos: 25, flexiones: 40, pikePushUps: 25, hollowSeg: 60}};
-  REF_NIVEL.avanzado = REF_NIVEL['intermedio-resistencia'];
-  const NOMBRE_CAMPO = {dominadas: 'Dominadas', fondos: 'Fondos', flexiones: 'Flexiones', pikePushUps: 'Flexiones de pica', muscleUp: 'Muscle up', sentadillas: 'Sentadillas', hollowSeg: 'Hollow body'};
-  // Qué skills dependen de cada autotest de movilidad.
-  const MOV_SKILLS = {hombros: ['handstand','press-handstand','hspu'], compresion: ['lsit','press-handstand'], munecas: ['planche','handstand']};
-
-  // Indicadores para el entrenador (orientativos: "a revisar", no diagnóstico). La app no arma el plan.
-  function analizarEntrada(t, f, mov){
-    const nv = nivelCalculado(t, f), n = k => t[k] || 0, ind = [];
-    const metas = arr(f.objetivo.skills).map(s=>s.id);
-    const conf = id => (t.skills[id] || {}).nivel || (f.objetivo.skills.find(s=>s.id===id) || {}).nivel || null;
-    const idx = (id, nivel) => nivelesDe(id).indexOf(nivel);
-    // Prerrequisitos de cada skill elegida.
-    const eq = equipoDe(f);
-    const PRE = {
-      'front-lever': () => idx('front-lever', conf('front-lever')) >= idx('front-lever', 'mastil'),
-      'back-lever': () => idx('back-lever', conf('back-lever')) >= idx('back-lever', 'mastil'),
-      'muscle-up': () => n('dominadas')>=10 && n('fondos')>=15,
-      planche: () => n('pikePushUps')>=15, hspu: () => n('pikePushUps')>=15,
-      'press-handstand': () => ['libre-10-30','libre-30','una-mano'].includes(conf('handstand')) && !!t.lsit && t.lsit.variante==='completo',
-      'human-flag': () => n('dominadas')>=10 && (!eq.declarado || eq.s.has('barra-vertical'))
-    };
-    const prerrequisitos = metas.filter(id=>PRE[id]).map(id=>({skill: id, requisito: PRERREQ[id], cumple: PRE[id]()}));
-    prerrequisitos.filter(x=>!x.cumple).forEach(x=>ind.push({tipo: 'prerrequisito', texto: `${catSkill(x.skill).t}: aún no cumple el prerrequisito (${x.requisito}).`}));
-    if(metas.some(id=>['planche','hspu','handstand'].includes(id)) && t.pikePushUps!=null && n('pikePushUps')<15) ind.push({tipo: 'hombro', texto: `Falta base de hombro: ${n('pikePushUps')} flexiones de pica (la referencia es 15).`});
-    const quiereCompresion = metas.some(id=>['lsit','press-handstand'].includes(id)) || arr(f.objetivo.tipos).includes('competencia-freestyle');
-    const lsDebil = t.lsit && (['tuck','ninguna'].includes(t.lsit.variante) || (t.lsit.seg!=null && t.lsit.seg<10));
-    if(quiereCompresion && (lsDebil || (mov || {}).compresion==='no')) ind.push({tipo: 'compresion', texto: 'Falta compresión: el L-sit está en tuck, bajo 10 s o la prueba de compresión dio No.'});
-    Object.entries(t.quiebre || {}).forEach(([k, q])=>{ if(q!=null && t[k]>0 && q < 0.7*t[k]) ind.push({tipo: 'tecnica', texto: `La técnica se rompe pronto en ${NOMBRE_CAMPO[k].toLowerCase()} (rep ${q} de ${t[k]}).`}); });
-    if(t.dominadas!=null && t.fondos!=null && t.dominadas>0){
-      if(t.fondos < t.dominadas) ind.push({tipo: 'balance', texto: `Empuje por debajo del tirón (${t.fondos} fondos y ${t.dominadas} dominadas).`});
-      else if(t.fondos > 2.5*t.dominadas) ind.push({tipo: 'balance', texto: `Tirón por debajo del empuje (${t.dominadas} dominadas y ${t.fondos} fondos).`});
-    }
-    MOVILIDAD.forEach(m=>{
-      if((mov || {})[m.k]!=='no') return;
-      const afecta = MOV_SKILLS[m.k].filter(id=>metas.includes(id));
-      ind.push({tipo: 'movilidad', texto: `Movilidad de ${m.t.toLowerCase()} limitada: ${afecta.length ? 'frena ' + afecta.map(id=>catSkill(id).t).join(', ') : 'afecta a ' + MOV_SKILLS[m.k].map(id=>catSkill(id).t).join(', ')}.`});
-    });
-    // Brecha con la meta de cada skill (la meta es su último nivel) y días hasta la competencia.
-    const brechas = metas.filter(id=>catSkill(id)).map(id=>{
-      const niv = nivelesDe(id), c = conf(id), i = Math.max(-1, niv.indexOf(c));
-      return {skill: id, confirmado: c, meta: niv[niv.length-1], nivelesQueFaltan: niv.length-1-i};
-    });
-    const fechaComp = (f.objetivo.competenciaReps || {}).fecha || (f.objetivo.competenciaLastre || {}).fecha || null;
-    const diasCompetencia = fechaComp && isValidIsoDate(fechaComp) ? daysBetween(new Date(), parseDate(fechaComp)) : null;
-    const ref = REF_NIVEL[nv.nivel];
-    const puntosFuertes = Object.keys(ref).filter(k=>t[k]!=null && t[k]>=ref[k]).map(k=>`${NOMBRE_CAMPO[k]}: ${t[k]}${k==='hollowSeg' ? ' s' : ''} (sobre la referencia de ${ref[k]})`);
-    const ORDEN = ['prerrequisito','hombro','compresion','tecnica','balance','movilidad'];
-    const prioridades = ind.slice().sort((a,b)=>ORDEN.indexOf(a.tipo)-ORDEN.indexOf(b.tipo)).slice(0, 3).map(x=>x.texto);
-    return {nivel: nv.nivel, criterios: nv.crit.map(([c, ok])=>({criterio: c, cumple: ok})), avanzadoPor: nv.avanzadoPor,
-      indicadores: ind, prerrequisitos, brechas, diasCompetencia, puntosFuertes, prioridades};
-  }
-
-  // Líneas legibles de un test de entrada (historial, exportación e instrucciones para la IA).
   function lineasTestEntrada(t){
     const L = [], q = t.quiebre || {}, inv = t.invalidas || {};
     const enComp = arr(t.competencia).map(c=>({dominadas: 'Dominadas', fondos: 'Fondos', flexiones: 'Flexiones', 'muscle-up': 'Muscle up', sentadillas: 'Sentadillas'})[c.ejercicio]).filter(Boolean);
@@ -6066,745 +5425,6 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(a && a.prioridades.length) L.push('A revisar: ' + a.prioridades.join(' '));
     return L.filter(Boolean);
   }
-
-  // ---- Tarjetas de la sesión (en Registro, como un entrenamiento) ----
-  let se = null; // estado de la sesión mientras está abierta en Registro (mismo formato que el borrador)
-  let seTourPendiente = false;
-  function guardarBorradorEntrada(){
-    se.ultima = Date.now();
-    if(!se.inicio) se.inicio = new Date().toISOString();
-    localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify(se));
-  }
-  function seInput(k, label, o = {}){
-    const v = getPath(se.draft, k), im = o.inputmode || 'numeric';
-    return `<div class="wz-field" data-f="${k}"><label for="se_${k}">${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
-      <div class="wz-input"><input id="se_${k}" data-k="${k}" type="${o.tipo || 'text'}" inputmode="${im}" ${im==='numeric' ? 'pattern="[0-9]*"' : ''} autocomplete="off" placeholder="${o.placeholder || ''}" value="${escapeHtml(v==null ? '' : v)}">${o.sufijo ? `<span class="suf">${o.sufijo}</span>` : ''}</div>
-      <div class="wz-err" id="seerr_${k}"></div></div>`;
-  }
-  function seChips(k, label, opciones, o = {}){
-    return `<div class="wz-field" data-f="${k}"><label>${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}
-      ${chipsGrupo(k, opciones, o.sel!==undefined ? o.sel : getPath(se.draft, k), !!o.multi, o.cls, o.opcional)}<div class="wz-err" id="seerr_${k}"></div></div>`;
-  }
-  const seBtn = (attrs, txt, prim) => `<button type="button" class="se-btn${prim ? ' prim' : ''}" ${attrs}>${txt}</button>`;
-  const molestiaBtn = id => `<button type="button" class="se-link" data-se-molestia="${id}">${ico('alerta')}Sentí molestia</button>`;
-  function lockHtml(){
-    const r = Math.max(0, Math.ceil((se.descanso.hasta - Date.now())/1000));
-    return `<div class="se-lock" data-lock><span>Descansa: <b data-lock-t>${fmtMMSS(r)}</b>. El siguiente test se habilita al terminar.</span><button type="button" data-se-mas>+1 min</button></div>`;
-  }
-  const tituloPaso = (p, f) => p.id==='chequeo' ? 'Chequeo previo' : p.id==='calentamiento' ? 'Calentamiento' : p.id==='movilidad' ? 'Autotest de movilidad'
-    : p.id==='video' ? 'Video (opcional)' : p.tipo==='comp' ? `${nombreComp(f, p.e)} · competencia ${p.i+1} de ${p.n}` : p.tipo==='skill' ? catSkill(p.sk.id).t
-    : p.tipo==='din' ? dinTxt(p.din.id) : p.b.t;
-  // Resultado corto para la tarjeta cerrada y el Inicio.
-  function resultadoCorto(p, f, s){
-    const d = s.draft;
-    if(p.tipo==='base' || p.tipo==='comp'){
-      const b = p.b, sd = p.tipo==='comp' ? d.comp[p.e] : d.t[b.k];
-      if(b && b.noTengo && sd.noTengo==='si') return 'No tiene';
-      if(!b || b.tipo==='reps') return `${sd.reps} reps`;
-      if(b.tipo==='seg') return `${sd.seg} s`;
-      return sd.variante==='ninguna' ? 'Aún no' : `${etiquetaOpc('lsitVar', sd.variante)} ${sd.seg} s`;
-    }
-    if(p.tipo==='skill') return nivelSkillTxt(p.sk.id, escalera(p.sk.id, s.esc[p.sk.id]).confirmado);
-    if(p.tipo==='din') return `${s.din[p.din.id].limpios} de ${s.din[p.din.id].intentos}`;
-    return '';
-  }
-  function chipsPaso(p, f, s){
-    const c = t => `<span class="ex-chip">${t}</span>`, sit = situacion(p, f, s);
-    if(s.hechos[p.id] && p.tipo) return `<span class="ex-chip test">${ico('check')}${escapeHtml(resultadoCorto(p, f, s))}</span>`;
-    if(sit.omitido) return c(`Omitido: ${MOTIVO_TXT[sit.omitido]}${sit.zona ? ' (' + ZONA_TXT(sit.zona) + ')' : ''}`);
-    if(p.id==='chequeo') return c('<b>3</b> preguntas') + c('30 s');
-    if(p.id==='calentamiento') return c(`<b>${minCalent(calentItems(f))}</b> min`) + c('guiado');
-    if(p.id==='movilidad') return c('<b>3</b> pruebas') + c('<b>2</b> min');
-    if(p.id==='video') return c('opcional');
-    if(p.tipo==='skill') return `<span class="ex-chip test">${ico('escalera')}Escalera de nivel</span>` + c('hasta <b>3</b> intentos');
-    if(p.tipo==='din') return c('hasta <b>3</b> intentos');
-    return `<span class="ex-chip test">${ico('test')}Test máximo</span>` + c('<b>1</b> serie') + (sit.variante ? c('variante') : '');
-  }
-
-  function cuerpoChequeo(f){
-    const c = se.draft.chequeo, min = minutosSesion(f, se);
-    let h = seChips('chequeo.entrenoAyer', '¿Entrenaste fuerte ayer?', OPC.sino);
-    if(c.entrenoAyer==='si') h += `<div class="pv-box warn">Lo ideal es hacer la sesión descansado: te recomendamos hacerla otro día. Si igual quieres seguir, adelante.</div>`;
-    h += seChips('chequeo.sueno', '¿Dormiste bien anoche?', [['bien','Sí'],['regular','Regular'],['mal','Mal']]);
-    h += seChips('chequeo.dolor', '¿Te duele algo hoy?', OPC.sino.slice().reverse());
-    if(c.dolor==='si'){
-      h += seChips('chequeo.zonas', '¿Dónde?', OPC.zonas, {multi: true, cls: 'sm'});
-      arr(c.zonas).filter(z=>z!=='otra').forEach(z=>{ h += seChips('chequeo.int.'+z, `${etiquetaOpc('zonas', z)}: ¿cómo es?`, [['leve','Leve'],['fuerte','Fuerte']], {cls: 'sm'}); });
-      if(arr(c.zonas).some(z=>z!=='otra')) h += `<p class="wz-help">Los tests que cargan esa zona se omiten hoy y quedan guardados con el motivo, para que tu plan los mida más adelante.${arr(c.zonas).includes('muneca') ? ' Si la muñeca es leve, te ofreceremos hacerlos con muñeca neutra.' : ''}</p>`;
-    }
-    if(se.dia!=='B' && min > 60 && testsSesion(f).some(enDiaB)){
-      h += `<div class="pv-box info"><h3>Tu sesión dura unos ${min} minutos</h3>Te recomendamos dividirla en dos días separados por al menos 48 h: <b>Día A</b> con movilidad y tests base, y <b>Día B</b> con tus skills y dinámicos.</div>`;
-      h += seChips('division', '¿Cómo la quieres hacer?', [['si','Dividir en 2 días'],['no','Hacer todo hoy']]);
-    }
-    return h;
-  }
-  function cuerpoCalent(f){
-    const items = calentItems(f), fases = [...new Set(items.map(x=>x.fase))];
-    const aviso = se.avisoCalent ? `<div class="pv-box warn">Pasaron más de 20 minutos desde tu calentamiento: repítelo antes de seguir con los tests.</div>` : '';
-    return aviso + fases.map((fz, i)=>`<div class="cal-fase"><b>Fase ${i+1} · ${fz}</b><span>${items.filter(x=>x.fase===fz).map(x=>escapeHtml(x.n)).join(' · ')}</span></div>`).join('')
-      + `<p class="wz-help">Cada ejercicio trae su temporizador o contador y avanza solo. Puedes saltar los que ya hiciste.</p>`
-      + seBtn('data-se-cal="1"', se.calIdx ? ico('play') + 'Seguir el calentamiento' : ico('play') + 'Empezar calentamiento', true)
-      + `<button type="button" class="se-link" data-se-done="calentamiento">Ya calenté por mi cuenta</button>`;
-  }
-  function cuerpoMovilidad(){
-    return MOVILIDAD.map(m=>`<div class="wz-field sk-sel" data-f="mov.${m.k}">
-        <div class="sk-head"><span class="mov-ico">${ico(m.ico)}</span><b>${m.t}</b></div>
-        <div class="wz-help" style="margin:0 0 10px;">${m.d}</div>
-        ${chipsGrupo('mov.'+m.k, OPC.movilidad, se.draft.mov[m.k] || '', false, 'sm')}
-        <div class="wz-err" id="seerr_mov.${m.k}"></div></div>`).join('')
-      + porQue('Va después del calentamiento: en frío el resultado no es representativo. El handstand y el press dependen del hombro; el L-sit, la manna y el press, de la compresión; la planche y el handstand, de la muñeca.');
-  }
-  // Test de reps o de segundos (base o de competencia).
-  function cuerpoTest(p, f, sit, lock){
-    const b = p.b, d = se.draft, pre = p.tipo==='comp' ? 'comp.'+p.e : 't.'+b.k, sd = getPath(d, pre);
-    const cr = f.objetivo.competenciaReps || {};
-    let como = b ? b.como : 'Hazlo como en tu competencia.';
-    if(p.tipo==='comp') como = `Como en tu competencia${cr.estandar && cr.estandar!=='no-se' ? ', con estándar ' + etiquetaOpc('estandar', cr.estandar).toLowerCase() : ''}${cr.formato==='tiempo' ? `, con ${cr.tiempoLimiteSeg} s de límite` : cr.formato==='metronomo' ? `, con metrónomo (${cr.metronomo})` : ''}. ${b ? b.como : ''}`;
-    if(b && b.k==='mu' && cr.estandar && cr.estandar!=='no-se' && p.tipo==='base') como = `Con el estándar de tu competencia (${etiquetaOpc('estandar', cr.estandar).toLowerCase()}). ` + como;
-    let h = `<div class="se-std"><b>Estándar:</b> ${escapeHtml(como)}</div>`;
-    if(sit.variante) h += `<div class="pv-box info">Variante: ${escapeHtml(VARIANTE_TXT[sit.variante])}.</div>`;
-    if(condSalud(f).presion && b && b.tipo!=='reps') h += `<div class="pv-box warn">Respira durante todo el ejercicio, no aguantes el aire. Máximo 20 s.</div>`;
-    if(sit.ofrecerNeutra){
-      return h + `<div class="pv-box warn">Hoy tienes molestia leve en la muñeca.</div>`
-        + `<div class="wz-field" data-f="neutra"><label>¿Cómo lo haces?</label><div class="chip-opts sm"><button type="button" class="chip-opt" data-se-neutra="si">Con muñeca neutra (puños o paralelas de piso)</button><button type="button" class="chip-opt" data-se-neutra="omitir">Omitir este test</button></div><div class="wz-err" id="seerr_neutra"></div></div>`;
-    }
-    if(lock) return h + lockHtml();
-    const manual = se.manual[p.id];
-    if(!b || b.tipo==='reps'){
-      if(p.id==='t:dominadas' && pidePrefiltro(f) && !d.prefiltro) return h + `<div class="wz-field"><label>¿Puedes hacer al menos 1 dominada completa?</label>${chipsGrupo('prefiltro', OPC.sino, '', false)}</div>`;
-      if(b && b.noTengo) h += seChips(pre+'.noTengo', '¿Tienes muscle up?', [['si', 'No tengo muscle up']], {opcional: true, ayuda: 'Si no te sale ninguno, márcalo y sigue.'});
-      const sinDominadas = p.id==='t:dominadas' && d.prefiltro==='no';
-      if(sinDominadas) h += `<div class="pv-box info">Como aún no te sale una dominada completa, pasamos directo a las alternativas. <button type="button" class="se-link" data-se-prefiltro>Sí me sale una</button></div>`;
-      if(!(b && b.noTengo && sd.noTengo==='si')){
-        const anotado = String(sd.reps).trim()!=='';
-        if(sinDominadas){ /* solo las alternativas, más abajo */ }
-        else if(anotado && !manual) h += `<div class="se-res"><b>${sd.reps} reps</b>${sd.quiebre ? ` · técnica hasta la rep ${sd.quiebre}` : ''}${+sd.invalidas ? ` · ${sd.invalidas} ${+sd.invalidas===1 ? 'inválida' : 'inválidas'}` : ''} <button type="button" class="se-link" data-se-manual="${p.id}">Corregir</button></div>`;
-        else if(manual) h += `<div class="wz-row">${seInput(pre+'.reps', 'Reps válidas', {sufijo: 'reps'})}${seInput(pre+'.quiebre', 'Rep donde se rompió la técnica', {sufijo: 'rep', opcional: true})}</div>`
-          + seInput(pre+'.invalidas', 'Reps inválidas', {sufijo: 'reps', opcional: true});
-        else h += seBtn(`data-se-contar="${p.id}"`, ico('play') + 'Contar en pantalla', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo cuento después (me grabo y lo anoto)</button>`;
-        if((!anotado || manual) && !sinDominadas) h += `<p class="wz-help">${REGLA_SERIE}</p>`;
-        if(b && b.alt && String(sd.reps).trim()==='0' && p.tipo==='base'){
-          h += `<div class="pv-box info"><h3>Como marcaste 0, mide estas alternativas</h3>Un 0 no dice desde dónde partir; la alternativa sí. Mide las que puedas.</div>`;
-          h += b.alt.map(([k, lbl, u])=>seInput('alt.'+k, lbl, {sufijo: u})).join('') + `<div class="wz-err" id="seerr_alt"></div>`;
-        }
-      }
-    } else {
-      if(b.tipo==='lsit') h += seChips(pre+'.variante', 'Variante', OPC.lsitVar);
-      if(b.tipo==='seg' || (sd.variante && sd.variante!=='ninguna')){
-        const anotado = String(sd.seg).trim()!=='';
-        if(anotado && !manual) h += `<div class="se-res"><b>${sd.seg} s</b> <button type="button" class="se-link" data-se-manual="${p.id}">Corregir</button></div>`;
-        else if(manual) h += seInput(pre+'.seg', 'Segundos', {sufijo: 's'});
-        else h += seBtn(`data-se-hold="${p.id}"`, ico('reloj') + 'Medir con cronómetro', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo anoto yo</button>`;
-      }
-    }
-    return h + molestiaBtn(p.id);
-  }
-  function cuerpoSkill(p, f, sit, lock){
-    const id = p.sk.id, x = se.esc[id], c = catSkill(id), u = unidadSkill(id, x.nivel), esc = escalera(id, x);
-    let h = `<div class="se-std"><b>Cómo funciona:</b> se prueba el nivel que declaraste. Si lo sostienes 10 s o más (5 reps si es dinámica) puedes probar el siguiente; con menos de 3 s, el anterior. Hasta 3 intentos, con 3 min entre cada uno. Solo cuenta el tiempo en la posición correcta.</div>`;
-    if(condSalud(f).presion && u!=='reps') h += `<div class="pv-box warn">Respira durante todo el ejercicio, no aguantes el aire. Máximo 20 s.</div>`;
-    if(sit.ofrecerNeutra) return h + `<div class="pv-box warn">Hoy tienes molestia leve en la muñeca.</div><div class="wz-field" data-f="neutra"><label>¿Cómo lo haces?</label><div class="chip-opts sm"><button type="button" class="chip-opt" data-se-neutra="si">Con muñeca neutra (paralelas de piso)</button><button type="button" class="chip-opt" data-se-neutra="omitir">Omitir</button></div></div>`;
-    if(!x.probados.length && (!x.nivel || x.cambiando)){
-      return h + `<div class="wz-field" data-f="esc.${id}"><label>¿Desde qué nivel partimos?</label><div class="wz-help">${x.declarado && !['no-se','no-tengo'].includes(x.declarado) ? 'Declaraste: ' + escapeHtml(nivelSkillTxt(id, x.declarado)) : 'Elige el nivel que crees tener hoy.'}</div>
-        <div class="chip-opts sm">${c.niveles.map(([v, t])=>`<button type="button" class="chip-opt${x.nivel===v ? ' on' : ''}" data-se-nivel="${id}" data-v="${v}">${t}</button>`).join('')}</div><div class="wz-err" id="seerr_esc.${id}"></div></div>`;
-    }
-    if(x.probados.length) h += `<div class="esc-list">${x.probados.map((y, i)=>`<div class="esc-row"><span>Intento ${i+1} · ${escapeHtml(nivelSkillTxt(id, y.nivel))}</span><b>${valIntento(y)} ${y.seg!=null ? 's' : 'reps'}</b></div>`).join('')}</div>`;
-    const termino = x.fin || x.probados.length>=3 || (x.probados.length && !esc.opciones.length);
-    if(termino) return h + `<div class="se-res">Nivel confirmado: <b>${escapeHtml(nivelSkillTxt(id, esc.confirmado))}</b></div>` + molestiaBtn(p.id);
-    const ult = x.probados[x.probados.length-1];
-    if(x.decidir && ult){
-      const v = valIntento(ult), sube = esc.opciones.find(o=>o[0]==='subir');
-      const msg = sube ? `¡Bien! Lograste ${v} ${ult.seg!=null ? 's' : 'reps'}: puedes probar <b>${escapeHtml(nivelSkillTxt(id, sube[1]))}</b>.` : 'Puedes repetir este nivel una vez más o terminar aquí.';
-      h += `<div class="pv-box info">${msg}</div><div class="se-acc">${esc.opciones.filter(o=>o[0]!=='bajar').map(([k, nv])=>seBtn(`data-se-esc="${k}" data-id="${id}" data-v="${nv}"`, k==='subir' ? `Probar ${escapeHtml(nivelSkillTxt(id, nv))}` : 'Repetir este nivel', k==='subir')).join('')}${seBtn(`data-se-esc="fin" data-id="${id}"`, 'Terminar aquí')}</div>`;
-      return h + (lock ? lockHtml() : '') + molestiaBtn(p.id);
-    }
-    if(x.msg) h += `<div class="pv-box info">${escapeHtml(x.msg)}</div>`;
-    if(lock) return h + lockHtml();
-    h += `<div class="se-res">Nivel a probar: <b>${escapeHtml(nivelSkillTxt(id, x.nivel))}</b> · intento ${x.probados.length+1} de 3 <button type="button" class="se-link" data-se-cambiar="${id}">Cambiar</button></div>`;
-    h += u==='reps' ? seBtn(`data-se-contar="${p.id}"`, ico('play') + 'Contar reps', true) : seBtn(`data-se-hold="${p.id}"`, ico('reloj') + 'Medir con cronómetro', true);
-    h += `<div class="wz-row se-anota"><div class="wz-field"><label for="se_esc_${id}">O anótalo tú</label><div class="wz-input"><input id="se_esc_${id}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="suf">${u==='reps' ? 'reps' : 's'}</span></div><div class="wz-err" id="seerr_esc.${id}"></div></div>${seBtn(`data-se-anotar="${id}"`, 'Registrar')}</div>`;
-    return h + molestiaBtn(p.id);
-  }
-  function cuerpoDin(p, sit, lock){
-    const x = se.din[p.din.id];
-    let h = `<div class="se-std"><b>Verificación:</b> hasta 3 intentos, con buena técnica y en un lugar seguro. Marca cuántos salieron limpios.</div>`;
-    h += `<div class="se-res">Intentos: <b>${x.intentos} de 3</b> · limpios: <b>${x.limpios}</b></div>`;
-    if(lock) return h + lockHtml();
-    if(x.intentos < 3) h += `<div class="se-acc">${seBtn(`data-se-din="ok" data-id="${p.din.id}"`, ico('check') + 'Salió limpio', true)}${seBtn(`data-se-din="no" data-id="${p.din.id}"`, ico('equis') + 'No salió')}</div>`;
-    return h + molestiaBtn(p.id);
-  }
-  function cuerpoPaso(p, f){
-    const sit = situacion(p, f, se), lock = p.tipo && !se.hechos[p.id] && bloqueado(se);
-    if(sit.omitido) return `<div class="pv-box info">Se omite hoy: ${MOTIVO_TXT[sit.omitido]}${sit.zona ? ' (' + ZONA_TXT(sit.zona) + ')' : ''}. Queda guardado con su motivo para que tu plan lo mida más adelante.</div>`
-      + (sit.omitido==='salud' ? `<div class="pv-box warn">Con embarazo o posparto reciente se omiten el hollow, el dragon flag y las inversiones (handstand, skin the cat). Consulta con un profesional de la salud antes de entrenarlos.</div>` : '');
-    if(p.tipo && !se.hechos.calentamiento) return `<div class="pv-box warn">Primero haz el chequeo previo y el calentamiento: los tests en frío no son representativos y arriesgan una lesión.</div>`;
-    if(p.id==='chequeo') return cuerpoChequeo(f);
-    if(p.id==='calentamiento') return cuerpoCalent(f);
-    if(p.id==='movilidad') return se.hechos.calentamiento || se.hechos.movilidad ? cuerpoMovilidad() : `<div class="pv-box warn">Va después del calentamiento: en frío el resultado no es representativo.</div>`;
-    if(p.id==='video') return seInput('video.link', 'Enlace al video', {opcional: true, inputmode: 'url', tipo: 'url', placeholder: 'https://…', ayuda: 'Súbelo a Drive, YouTube (no listado) o Instagram y pega el enlace aquí.'})
-      + seChips('video.que', '¿Qué muestra?', OPC.videoQue, {opcional: true}) + porQue('Ver la técnica permite ajustar el plan mejor que los números solos.');
-    if(p.tipo==='skill') return cuerpoSkill(p, f, sit, lock);
-    if(p.tipo==='din') return cuerpoDin(p, sit, lock);
-    return cuerpoTest(p, f, sit, lock);
-  }
-  // Botón de cierre de cada tarjeta (el chequeo, la movilidad y el video se completan a mano; los tests al anotar).
-  function botonPaso(p, f){
-    if(se.hechos[p.id]) return `<button type="button" class="done-btn" data-se-done="${p.id}">${ico('check')}Completado</button>`;
-    const sit = situacion(p, f, se);
-    if(sit.omitido || sit.ofrecerNeutra || p.id==='calentamiento') return '';
-    if(p.tipo && (!se.hechos.calentamiento || bloqueado(se))) return '';
-    if(p.tipo==='skill' || p.tipo==='din') return se.esc[(p.sk || {}).id] && !se.esc[p.sk.id].probados.length ? '' : `<button type="button" class="done-btn" data-se-done="${p.id}">Completar test</button>`;
-    if(p.id==='movilidad' && !se.hechos.calentamiento) return '';
-    return `<button type="button" class="done-btn" data-se-done="${p.id}">${p.id==='video' ? 'Listo (con o sin video)' : p.tipo ? 'Completar test' : 'Listo'}</button>`;
-  }
-
-  function renderEntradaDia(){
-    const f = getFicha(); if(!f || !se){ salirEntrada(); return; }
-    applyTabVisibility();
-    const pasos = pasosSesion(f, se), body = el('dayBody');
-    const abierta = (body.querySelector('.exercise.se-card.open') || {}).dataset;
-    const clave = abierta ? abierta.key : null, scroll = window.scrollY;
-    const conPlan = !!(routine && flatDays.length), dia = se.draft.division==='si' ? ` · Día ${se.dia}` : '';
-    const espera = se.dia==='B' && se.diaAFin && Date.now() - new Date(se.diaAFin).getTime() < 48*3600e3;
-    el('diaSub').textContent = '';
-    el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Mi ficha · último paso</span><span class="rh-rel">Test inicial${dia}</span></div>
-      <div class="rh-name">Sesión de entrada${dia}</div>
-      <div class="rh-date"><span>~${minutosSesion(f, se)} min en el parque</span><button type="button" class="rh-later" id="seLater">Seguir más tarde</button>${conPlan ? '<button type="button" class="rh-later" id="seVerPlan">Ver el plan</button>' : ''}</div>
-      ${espera ? `<div class="pv-box warn" style="margin:10px 0 0;">Lo ideal es esperar 48 h desde el Día A (lo hiciste el ${fmtDate(new Date(se.diaAFin))}). Si te sientes recuperado, puedes seguir.</div>` : ''}`;
-    const tests = pasos.filter(p=>p.tipo), n = {base: 0, comp: 0, skill: 0, din: 0};
-    tests.forEach(p=>n[p.tipo]++);
-    const intro = `<div class="warm-box se-intro"><div class="pv-box info"><h3>Qué vas a hacer</h3><ul>
-        <li>Chequeo previo, calentamiento guiado y autotest de movilidad.</li>
-        ${n.comp ? `<li>${n.comp} ${n.comp===1 ? 'test' : 'tests'} de tu competencia, primero y con su estándar.</li>` : ''}
-        ${n.skill ? `<li>${n.skill} ${n.skill===1 ? 'skill' : 'skills'} con escalera de nivel.</li>` : ''}
-        ${n.din ? `<li>${n.din} ${n.din===1 ? 'dinámico' : 'dinámicos'} para verificar.</li>` : ''}
-        ${n.base ? `<li>${n.base} tests máximos; el descanso entre ellos parte solo.</li>` : ''}</ul></div>
-      <div class="pv-box info"><h3>Cómo contar</h3>Haz <b>una sola serie máxima</b> de cada test, con buena técnica. La app cuenta tus reps válidas, las inválidas y la rep donde se rompió la técnica.</div>
-      <p class="wz-help">Necesitas ${equipoDe(f).declarado ? 'tu material (' + [...equipoDe(f).s].filter(x=>x!=='ninguno').map(x=>etiquetaOpc('equipo', x).toLowerCase()).join(', ') + ')' : 'barra, paralelas'} y tu celular. Si tienes que irte, toca <b>Seguir más tarde</b>: lo anotado queda guardado.</p>
-      <button type="button" class="file-btn" id="seTour">${ico('brujula')}Ver recorrido de la sesión</button></div>`;
-    const cards = pasos.map(p=>{
-      const hecho = !!se.hechos[p.id], om = omitido(p, f, se), abre = clave===p.id;
-      return `<div class="exercise ej se-card${hecho ? ' done' : ''}${om ? ' omitida' : ''}${abre ? ' open' : ''}" data-key="${p.id}" data-cat="${p.tipo==='skill' || p.tipo==='din' ? 'especifico' : p.tipo ? 'fuerza-base' : 'complementario'}">
-        <div class="ex-summary" role="button" tabindex="0" aria-expanded="${abre}">
-          <div class="ex-sum-main"><h3>${escapeHtml(tituloPaso(p, f))}</h3><div class="ex-chips">${chipsPaso(p, f, se)}</div></div>
-          <div class="ex-side"><span class="ex-status" aria-label="${hecho ? 'Completado' : om ? 'Omitido' : 'Pendiente'}">${om ? '–' : '&#10003;'}</span><svg class="ex-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></div>
-        </div>
-        <div class="ex-body" ${abre ? '' : 'inert'}><div class="ex-body-inner"><div class="ex-body-content">${cuerpoPaso(p, f)}${botonPaso(p, f)}</div></div></div>
-      </div>`;
-    }).join('');
-    body.innerHTML = intro + cards;
-    const cerrados = pasos.filter(p=>cerrado(p, f, se)).length, pct = Math.round(cerrados/pasos.length*100);
-    const min = pasos.filter(p=>!cerrado(p, f, se)).reduce((m, p)=>m + (p.tipo ? MIN_TEST[p.tipo] : p.id==='calentamiento' ? 13 : p.id==='chequeo' ? 1 : 2), 0);
-    el('progressFill').style.width = pct+'%';
-    el('progressPct').textContent = `${pct}% completado (${cerrados}/${pasos.length})`;
-    el('progressEta').textContent = pct>=100 ? '¡Listo! Revisa y guarda' : `~${min} min restantes`;
-    document.querySelector('.progress-bar-card').style.display = 'block';
-    const finA = se.draft.division==='si' && se.dia==='A';
-    el('btnSave').textContent = finA ? 'Terminar Día A' : 'Guardar sesión de entrada';
-    el('saveHint').textContent = finA ? 'Completa el Día A. El Día B (skills) va al menos 48 h después.' : 'Completa cada tarjeta. Antes de guardar verás tu nivel y tus resultados.';
-    el('saveBar').style.display = 'block';
-    if(clave) window.scrollTo(0, scroll);
-  }
-  // Errores de validación dentro de la tarjeta.
-  function erroresEntrada(e, caja){
-    caja.querySelectorAll('.wz-err').forEach(x=>{ x.textContent = ''; });
-    caja.querySelectorAll('.wz-field').forEach(x=>x.classList.remove('bad'));
-    Object.entries(e).forEach(([k, msg])=>{
-      const er = el('seerr_'+k); if(er) er.textContent = msg;
-      const fld = caja.querySelector(`.wz-field[data-f="${k}"]`); if(fld) fld.classList.add('bad');
-    });
-    const primero = Object.keys(e)[0], obj = primero && (el('se_'+primero) || el('seerr_'+primero) || caja.querySelector(`.wz-field[data-f="${primero}"]`));
-    if(obj){ obj.scrollIntoView({block: 'center', behavior: 'smooth'}); if(obj.tagName==='INPUT') obj.focus({preventScroll: true}); }
-  }
-  const cardEntrada = id => el('dayBody').querySelector(`.se-card[data-key="${id}"]`);
-  function abrirCardEntrada(id){
-    const c = cardEntrada(id);
-    if(c && !c.classList.contains('open')) toggleExercise(c);
-    return c;
-  }
-  // Cierra un paso y abre el siguiente pendiente; al cerrar un test parte solo el descanso hasta el próximo.
-  function completarPaso(id, sinValidar){
-    const f = getFicha(), pasos = pasosSesion(f, se), p = pasos.find(x=>x.id===id);
-    if(!p) return;
-    if(!sinValidar){
-      const err = validarPaso(p, f, se);
-      if(Object.keys(err).length){ erroresEntrada(err, cardEntrada(id)); return; }
-    }
-    se.hechos[id] = true;
-    if(id==='calentamiento' && !se.calent) se.calent = {fin: Date.now(), completo: false};
-    if(id==='calentamiento') se.avisoCalent = false;
-    const sig = pasos.find(x=>!cerrado(x, f, se)), sigTest = pasos.find(x=>x.tipo && !cerrado(x, f, se));
-    if(p.tipo && sigTest) descansar(descansoEntre(p, sigTest, f), `Siguiente: ${tituloPaso(sigTest, f)}`);
-    guardarBorradorEntrada();
-    renderEntradaDia();
-    el('saveStatus').textContent = '';
-    const actual = cardEntrada(id); if(actual && actual.classList.contains('open')) toggleExercise(actual);
-    if(sig) setTimeout(()=>abrirCardEntrada(sig.id), 280);
-    else setTimeout(()=>el('btnSave').scrollIntoView({block: 'center', behavior: 'smooth'}), 280);
-  }
-  // Descanso obligatorio: se puede alargar, no acortar. Aviso con sonido y vibración a 30 s del final.
-  function descansar(seg, label){
-    se.descanso = {hasta: Date.now() + seg*1000};
-    guardarBorradorEntrada();
-    startRestTimer(seg, label, true);
-  }
-  function alargarDescanso(){
-    if(!bloqueado(se)) return;
-    se.descanso.hasta += 60000;
-    guardarBorradorEntrada();
-    startRestTimer(Math.ceil((se.descanso.hasta - Date.now())/1000), 'descanso extendido', true);
-    renderEntradaDia();
-  }
-  // Cuenta regresiva en las tarjetas bloqueadas; al terminar el descanso se habilitan solas.
-  setInterval(()=>{
-    if(!entradaActiva || !se || !se.descanso) return;
-    const r = Math.ceil((se.descanso.hasta - Date.now())/1000);
-    document.querySelectorAll('[data-lock-t]').forEach(x=>{ x.textContent = fmtMMSS(Math.max(0, r)); });
-    if(r <= 0 && document.querySelector('[data-lock]')){ se.descanso = null; guardarBorradorEntrada(); renderEntradaDia(); }
-  }, 1000);
-
-  function prepararEntrada(){
-    const f = getFicha(); if(!f) return false;
-    se = cargarSe(f);
-    // Si la app se cerró y pasaron más de 20 min desde el calentamiento, se repite.
-    if(se.hechos.calentamiento && se.ultima && Date.now() - se.ultima > 20*60000 && pasosSesion(f, se).some(p=>p.tipo && !cerrado(p, f, se))){
-      delete se.hechos.calentamiento; se.calent = null; se.calIdx = 0; se.avisoCalent = true;
-    }
-    entradaActiva = true;
-    openEx = null;
-    const t = getTutoriales();
-    seTourPendiente = !t.vistos.entrada && !t.ofrecidos.entrada;
-    return true;
-  }
-  function abrirEntrada(){
-    if(!getFicha()){ alert('Primero completa tu ficha en Ajustes → Mi ficha.'); return; }
-    if(entradaActiva && tabActual==='dia'){ renderEntradaDia(); return; }
-    if(!entradaActiva) prepararEntrada(); // a mano se abre aunque haya un plan cargado
-    showTab('dia');
-  }
-  // Deja la sesión (el borrador queda guardado) y vuelve al registro normal.
-  function salirEntrada(){
-    if(!entradaActiva) return;
-    entradaActiva = false;
-    se = null;
-    openEx = null;
-    el('saveStatus').textContent = '';
-    renderDay();
-  }
-  function cerrarEntrada(){
-    salirEntrada();
-    showTab('dashboard');
-    if(!getOnboarding().modoElegido) setTimeout(()=>openModoChooser(), 200);
-  }
-  // "Guardar sesión de entrada" (o "Terminar Día A"): revisa que todo esté cerrado y muestra el resumen.
-  function finalizarEntrada(){
-    const f = getFicha(), pasos = pasosSesion(f, se);
-    const faltan = pasos.filter(p=>!omitido(p, f, se) && (!se.hechos[p.id] || Object.keys(validarPaso(p, f, se)).length));
-    if(faltan.length){
-      faltan.forEach(p=>{ delete se.hechos[p.id]; });
-      guardarBorradorEntrada();
-      renderEntradaDia();
-      el('saveStatus').textContent = `Te falta completar: ${faltan.map(p=>tituloPaso(p, f)).join(', ')}.`;
-      el('saveStatus').className = 'save-status err';
-      const c = abrirCardEntrada(faltan[0].id);
-      if(c) setTimeout(()=>c.scrollIntoView({block: 'start', behavior: 'smooth'}), 280);
-      return;
-    }
-    el('saveStatus').textContent = '';
-    if(se.draft.division==='si' && se.dia==='A'){ terminarDiaA(); return; }
-    const t = construirTest(f, se);
-    el('infoSheet').innerHTML = `<h2>Tu resultado</h2><p class="sub">Revisa que todo esté bien antes de guardar.</p>
-      ${resumenEntradaHtml(t)}
-      <div class="row-btns"><button type="button" class="ghost" id="seRevisar">Revisar</button><button type="button" class="primary" id="seGuardar">Guardar sesión</button></div>`;
-    el('infoOverlay').classList.add('show');
-    el('infoSheet').scrollTop = 0;
-    el('seRevisar').addEventListener('click', closeInfoSheet);
-    el('seGuardar').addEventListener('click', ()=>{ closeInfoSheet(); guardarEntrada(); });
-  }
-  function terminarDiaA(){
-    const f = getFicha();
-    se.minA = Math.round((Date.now() - new Date(se.inicio).getTime())/60000);
-    se.diaAFin = new Date().toISOString();
-    se.dia = 'B';
-    se.chequeoA = se.draft.chequeo;
-    se.draft.chequeo = {entrenoAyer: '', sueno: '', dolor: '', zonas: [], int: {}};
-    ['chequeo','calentamiento'].forEach(k=>{ delete se.hechos[k]; });
-    se.calent = null; se.calIdx = 0; se.descanso = null; se.inicio = null; se.ultima = Date.now();
-    localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify(se)); // el Día B toma su propia hora de inicio
-    const desde = new Date(Date.now() + 48*3600e3);
-    cerrarEntrada();
-    openInfoSheet('Día A listo', `<p class="sub" style="margin-top:4px;">Tus tests base quedaron anotados. El <b>Día B</b> (${testsSesion(f).filter(p=>enDiaB(p) && !situacion(p, f, se).omitido).map(p=>tituloPaso(p, f)).join(', ') || 'tus skills'}) va desde el <b>${fmtDate(desde)}</b>: lo encuentras en Ajustes → Mi ficha.</p>`);
-  }
-  // Resumen para el atleta: sus números, su nivel, sus puntos fuertes y 2-3 prioridades.
-  function resumenEntradaHtml(t){
-    const a = t.analisisEntrada;
-    const filas = lineasTestEntrada(Object.assign({}, t, {analisisEntrada: null})).map(x=>`<div class="ficha-row"><b style="text-align:left;">${escapeHtml(x)}</b></div>`).join('');
-    return `<div class="pv-box info"><h3>Tu nivel: ${etiquetaOpc('nivel', a.nivel)}</h3>
-        ${a.avanzadoPor.length ? `Por tu nivel de skills (${escapeHtml(a.avanzadoPor.join(', '))}).` : `<ul class="se-crit">${a.criterios.map(c=>`<li>${ico(c.cumple ? 'check' : 'equis')}<span class="oculto">${c.cumple ? 'Cumplido: ' : 'Pendiente: '}</span>${c.criterio}</li>`).join('')}</ul>`}</div>
-      ${a.puntosFuertes.length ? `<div class="wz-sec">${ico('fuerza')}Tus puntos fuertes</div><ul class="se-ul">${a.puntosFuertes.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
-      ${a.prioridades.length ? `<div class="wz-sec">${ico('meta')}A trabajar primero</div><ul class="se-ul">${a.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
-      ${a.diasCompetencia!=null && a.diasCompetencia>=0 ? `<p class="wz-help">Faltan ${a.diasCompetencia} días para tu competencia.</p>` : ''}
-      <div class="wz-sec">Tus números</div>${filas}
-      <p class="wz-help" style="margin-top:12px;">Los indicadores son orientativos («a revisar»), no un diagnóstico. Al guardar, tus máximos quedan como punto de partida de tu primer plan.</p>`;
-  }
-  function guardarEntrada(){
-    const f = getFicha(), t = construirTest(f, se), nv = t.analisisEntrada, ahora = new Date().toISOString();
-    f.tests = arr(f.tests).filter(x=>!(x.fecha===t.fecha && x.etiqueta==='entrada')).concat(t).sort((a,b)=> a.fecha<b.fecha ? -1 : 1);
-    f.movilidad = Object.assign({}, se.draft.mov);
-    f.experiencia.nivel = nv.nivel;
-    f.experiencia.nivelFuente = 'sesion-entrada';
-    // Los niveles confirmados reemplazan a los declarados (metas y skills que ya domina).
-    const actuales = arr(f.experiencia.skillsActuales).slice();
-    Object.entries(t.skills).forEach(([id, s])=>{
-      const meta = f.objetivo.skills.find(x=>x.id===id); if(meta) meta.nivel = s.nivel;
-      const i = actuales.findIndex(x=>x.id===id);
-      if(s.nivel==='no-tengo'){ if(i >= 0) actuales.splice(i, 1); }
-      else if(i >= 0) actuales[i].nivel = s.nivel;
-      else actuales.push({id, nivel: s.nivel});
-    });
-    f.experiencia.skillsActuales = actuales;
-    f.estado.sesionEntrada = ahora;
-    f.actualizada = ahora;
-    localStorage.setItem(LS_FICHA, JSON.stringify(f));
-    // Máximos al almacén de tests de los planes, con la etiqueta "entrada" (también las skills: skill-<id>).
-    const all = allTests();
-    const guardar = (id, valor, unidad, nombre) => {
-      if(!(valor > 0)) return;
-      all[id] = all[id] || {}; all[id].entrada = all[id].entrada || {};
-      all[id].entrada[t.fecha] = {valor, unidad, nombre};
-    };
-    TESTS_BASE.forEach(b=>{
-      if(b.tipo==='lsit'){ if(t.lsit && t.lsit.seg) guardar(b.testId, t.lsit.seg, 's', `L-sit ${etiquetaOpc('lsitVar', t.lsit.variante).toLowerCase()}`); }
-      else guardar(b.testId, t[b.campo], b.unidad, b.t);
-    });
-    Object.entries(t.skills).forEach(([id, s])=>{
-      if(s.nivel==='no-tengo') return;
-      guardar('skill-'+id, s.seg ?? s.reps, s.reps!=null ? 'reps' : 's', `${catSkill(id).t} ${nivelSkillTxt(id, s.nivel).toLowerCase()}`);
-    });
-    localStorage.setItem(LS_TESTS, JSON.stringify(all));
-    localStorage.removeItem(LS_ENTRADA_BORRADOR);
-    cerrarEntrada();
-    openInfoSheet('¡Sesión de entrada guardada!', `<p class="sub" style="margin-top:4px;">Tu nivel: <b>${etiquetaOpc('nivel', nv.nivel)}</b>. Tus resultados quedaron en Ajustes → Mi ficha.</p>
-      ${nv.prioridades.length ? `<div class="wz-sec">${ico('meta')}A trabajar primero</div><ul class="se-ul">${nv.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
-      <p class="sub">Para tu primer plan, exporta tu ficha y envíasela a tu entrenador (o pégala en tu IA): trae tus máximos, tu nivel y estos indicadores.</p>
-      <button class="save-btn" id="seExportar">${ico('compartir')}Exportar para pedir mi plan</button>`);
-    el('seExportar').addEventListener('click', ()=>exportarFicha());
-  }
-
-  // ---- Pantallas completas: calentamiento guiado, conteo de reps y cronómetro de holds ----
-  let sf = null; // {modo: 'cal'|'conteo'|'hold', ...}
-  let sfTimer = null;
-  function beepCorto(){
-    try{
-      const ctx = ensureAudioCtx(), now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.0001;
-      g.gain.exponentialRampToValueAtTime(0.25, now+0.02); g.gain.exponentialRampToValueAtTime(0.0001, now+0.25);
-      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+0.3);
-    }catch(e){}
-    try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
-  }
-  function abrirFull(estado){
-    sf = estado;
-    el('seFull').classList.add('show');
-    document.body.classList.add('wz-open');
-    renderFull();
-  }
-  function cerrarFull(){
-    clearInterval(sfTimer); sfTimer = null;
-    sf = null;
-    el('seFull').classList.remove('show');
-    document.body.classList.remove('wz-open');
-  }
-  const pasoPorId = id => pasosSesion(getFicha(), se).find(x=>x.id===id);
-  function renderFull(){
-    const caja = el('seFull'), f = getFicha();
-    if(sf.modo==='cal'){
-      const it = sf.items[sf.i];
-      if(!it){
-        caja.innerHTML = `<div class="sf-top"><div class="wz-step">Calentamiento</div></div>
-          <div class="sf-fin"><div class="sf-ok">${ico('check')}</div><h2 class="wz-title">Calentamiento listo</h2><p class="wz-sub">Descansa 2 min y empezamos.</p></div>
-          <button type="button" class="save-btn" id="sfCalFin">Ir a los tests</button>`;
-        return;
-      }
-      const sig = sf.items[sf.i+1];
-      caja.innerHTML = `<div class="sf-top"><div class="wz-step">Calentamiento · ${sf.i+1} de ${sf.items.length}</div><button type="button" class="wz-later" id="sfCerrar">Salir</button></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${Math.round(sf.i/sf.items.length*100)}%"></div></div>
-        <div class="sf-fase">${escapeHtml(it.fase)}</div>
-        <h2 class="sf-nombre">${escapeHtml(it.n)}</h2>
-        <p class="sf-cue">${escapeHtml(it.cue)}</p>
-        <div class="sf-big" id="sfReloj">${it.seg ? fmtMMSS(sf.resta) : escapeHtml(it.reps)}</div>
-        ${it.seg ? `<div class="sf-row"><button type="button" id="sfPausa">${sf.corriendo ? 'Pausa' : 'Seguir'}</button><button type="button" id="sfSaltar">Saltar</button></div>`
-          : `<button type="button" class="sf-rep" id="sfListo">Listo</button><div class="sf-row"><button type="button" id="sfSaltar">Saltar</button></div>`}
-        ${sig ? `<p class="sf-sig">Después: ${escapeHtml(sig.n)}</p>` : ''}`;
-      return;
-    }
-    const p = pasoPorId(sf.paso), titulo = p ? tituloPaso(p, f) : '';
-    const std = p && p.b ? p.b.como : p && p.tipo==='skill' ? `${nivelSkillTxt(p.sk.id, se.esc[p.sk.id].nivel)}: solo cuenta lo hecho en la posición correcta.` : '';
-    if(sf.modo==='conteo'){
-      caja.innerHTML = `<div class="sf-top"><div class="wz-step">${escapeHtml(titulo)}</div><button type="button" class="wz-later" id="sfCerrar">Cancelar</button></div>
-        ${std ? `<div class="se-std"><b>Estándar:</b> ${escapeHtml(std)}</div>` : ''}
-        <div class="sf-big">${sf.reps}</div>
-        <div class="sf-sub">reps válidas · ${sf.inval} ${sf.inval===1 ? 'inválida' : 'inválidas'}${sf.quiebre!=null ? ` · técnica hasta la rep ${sf.quiebre}` : ''}</div>
-        ${sf.aviso ? `<div class="pv-box warn">${escapeHtml(sf.aviso)}</div>` : ''}
-        <button type="button" class="sf-rep" id="sfRep">+1 Rep</button>
-        <div class="sf-row"><button type="button" id="sfInval">Inválida</button><button type="button" id="sfQuiebre"${sf.quiebre!=null ? ' class="on"' : ''}>Se rompió la técnica</button></div>
-        <div class="sf-row"><button type="button" id="sfUndo"${sf.hist.length ? '' : ' disabled'}>Deshacer</button><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div>
-        <button type="button" class="save-btn" id="sfFin">Terminar serie</button>
-        <p class="wz-help" style="margin-top:12px;">«Se rompió la técnica»: tócalo justo después de la primera rep con un defecto visible. ${REGLA_SERIE}</p>`;
-      return;
-    }
-    // hold
-    const seg = sf.corriendo ? (Date.now() - sf.t0)/1000 : sf.seg;
-    caja.innerHTML = `<div class="sf-top"><div class="wz-step">${escapeHtml(titulo)}</div><button type="button" class="wz-later" id="sfCerrar">Cancelar</button></div>
-      ${std ? `<div class="se-std"><b>Estándar:</b> ${escapeHtml(std)}</div>` : ''}
-      ${sf.max ? `<div class="pv-box warn">Respira durante todo el ejercicio, no aguantes el aire. Máximo ${sf.max} s.</div>` : ''}
-      <div class="sf-big" id="sfReloj">${seg.toFixed(1)}<span class="sf-u">s</span></div>
-      ${sf.aviso ? `<div class="pv-box warn">${escapeHtml(sf.aviso)}</div>` : ''}
-      ${sf.corriendo ? `<button type="button" class="sf-rep stop" id="sfStop">Detener</button>`
-        : sf.seg>0 ? `<button type="button" class="save-btn" id="sfGuardarHold">Guardar ${Math.floor(sf.seg)} s</button><div class="sf-row"><button type="button" id="sfRepetir">Repetir</button><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div>`
-        : `<button type="button" class="sf-rep" id="sfStart">Iniciar</button><div class="sf-row"><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div><p class="wz-help">Inícialo cuando estés en posición y detenlo al salir de ella.</p>`}`;
-  }
-  function tickCal(){
-    if(!sf || sf.modo!=='cal' || !sf.corriendo) return;
-    sf.resta = Math.max(0, Math.ceil((sf.finEn - Date.now())/1000));
-    const r = el('sfReloj'); if(r) r.textContent = fmtMMSS(sf.resta);
-    if(sf.resta<=0){ beepCorto(); avanzarCal(false); }
-  }
-  function iniciarItemCal(){
-    const it = sf.items[sf.i];
-    se.calIdx = sf.i; guardarBorradorEntrada();
-    if(it && it.seg){ sf.resta = it.seg; sf.finEn = Date.now() + it.seg*1000; sf.corriendo = true; }
-    else sf.corriendo = false;
-    renderFull();
-  }
-  function avanzarCal(salto){
-    if(salto) sf.saltados++;
-    sf.i++;
-    iniciarItemCal();
-  }
-  function abrirCalentamiento(){
-    abrirFull({modo: 'cal', items: calentItems(getFicha()), i: Math.min(se.calIdx || 0, calentItems(getFicha()).length), saltados: se.calSaltados || 0});
-    clearInterval(sfTimer); sfTimer = setInterval(tickCal, 250);
-    iniciarItemCal();
-  }
-  function abrirConteo(id){
-    abrirFull({modo: 'conteo', paso: id, reps: 0, inval: 0, seguidas: 0, quiebre: null, hist: []});
-  }
-  function abrirHold(id){
-    abrirFull({modo: 'hold', paso: id, seg: 0, corriendo: false, max: condSalud(getFicha()).presion ? 20 : 0});
-    clearInterval(sfTimer);
-    sfTimer = setInterval(()=>{
-      if(!sf || sf.modo!=='hold' || !sf.corriendo) return;
-      const s = (Date.now() - sf.t0)/1000;
-      if(sf.max && s >= sf.max){ sf.corriendo = false; sf.seg = sf.max; sf.aviso = `Llegaste al máximo de ${sf.max} s. Muy bien: respira y descansa.`; beepCorto(); renderFull(); return; }
-      const r = el('sfReloj'); if(r) r.innerHTML = s.toFixed(1) + '<span class="sf-u">s</span>';
-    }, 100);
-  }
-  // Escribe el resultado de la pantalla en el paso y lo cierra (o sigue con la escalera o las alternativas).
-  function resultadoConteo(reps, quiebre, inval){
-    const id = sf.paso, p = pasoPorId(id);
-    cerrarFull();
-    if(p.tipo==='skill'){ registrarIntento(p.sk.id, {reps}); return; }
-    const pre = p.tipo==='comp' ? 'comp.'+p.e : 't.'+p.b.k;
-    setPath(se.draft, pre+'.reps', String(reps));
-    setPath(se.draft, pre+'.quiebre', quiebre!=null ? String(quiebre) : '');
-    setPath(se.draft, pre+'.invalidas', String(inval));
-    delete se.manual[id];
-    guardarBorradorEntrada();
-    if(reps===0 && p.tipo==='base' && p.b.alt){
-      // Las alternativas se hacen en ese momento, después de 3 min.
-      descansar(180, 'alternativas');
-      renderEntradaDia();
-      return;
-    }
-    completarPaso(id);
-  }
-  function resultadoHold(seg){
-    const id = sf.paso, p = pasoPorId(id);
-    cerrarFull();
-    if(p.tipo==='skill'){ registrarIntento(p.sk.id, {seg}); return; }
-    setPath(se.draft, 't.'+p.b.k+'.seg', String(seg));
-    delete se.manual[id];
-    guardarBorradorEntrada();
-    completarPaso(id);
-  }
-  // Un intento de la escalera: se anota en su nivel y parten los 3 min antes del siguiente.
-  function registrarIntento(id, val){
-    const x = se.esc[id];
-    x.probados.push(Object.assign({nivel: x.nivel}, val));
-    const esc = escalera(id, x);
-    if(!esc.opciones.length){ x.fin = true; guardarBorradorEntrada(); completarPaso('s:'+id, true); return; }
-    // Bajar de nivel es automático; subir o repetir lo elige el atleta.
-    const baja = esc.opciones.find(o=>o[0]==='bajar');
-    if(baja){ x.nivel = baja[1]; x.decidir = false; x.msg = `Fue corto: ahora probamos ${nivelSkillTxt(id, baja[1])}.`; }
-    else { x.decidir = true; x.msg = ''; }
-    descansar(180, 'siguiente intento');
-    renderEntradaDia();
-  }
-  el('seFull').addEventListener('click', e=>{
-    if(!sf) return;
-    const b = e.target.closest('button'); if(!b) return;
-    const id = b.id;
-    if(sf.modo==='cal'){
-      if(id==='sfCerrar'){ se.calIdx = sf.i; se.calSaltados = sf.saltados; guardarBorradorEntrada(); cerrarFull(); renderEntradaDia(); return; }
-      if(id==='sfSaltar'){ avanzarCal(true); return; }
-      if(id==='sfListo'){ avanzarCal(false); return; }
-      if(id==='sfPausa'){
-        if(sf.corriendo){ sf.corriendo = false; } else { sf.corriendo = true; sf.finEn = Date.now() + sf.resta*1000; }
-        renderFull(); return;
-      }
-      if(id==='sfCalFin'){
-        se.calent = {fin: Date.now(), completo: sf.saltados===0};
-        se.calIdx = 0; se.calSaltados = 0;
-        cerrarFull();
-        completarPaso('calentamiento', true);
-        startRestTimer(120, 'empezamos los tests', true);
-        return;
-      }
-      return;
-    }
-    if(id==='sfCerrar'){ cerrarFull(); return; }
-    if(id==='sfMolestia'){ pedirMolestia(sf.paso); return; }
-    if(sf.modo==='conteo'){
-      if(id==='sfRep'){ sf.hist.push({reps: sf.reps, inval: sf.inval, seguidas: sf.seguidas, quiebre: sf.quiebre}); sf.reps++; sf.seguidas = 0; sf.aviso = ''; renderFull(); return; }
-      if(id==='sfInval'){
-        sf.hist.push({reps: sf.reps, inval: sf.inval, seguidas: sf.seguidas, quiebre: sf.quiebre});
-        sf.inval++; sf.seguidas++;
-        if(sf.seguidas>=2){ sf.aviso = 'Dos reps inválidas seguidas: la serie terminó.'; renderFull(); setTimeout(()=>{ if(sf && sf.modo==='conteo') resultadoConteo(sf.reps, sf.quiebre, sf.inval); }, 1400); return; }
-        renderFull(); return;
-      }
-      if(id==='sfQuiebre'){ if(sf.quiebre==null){ sf.hist.push({reps: sf.reps, inval: sf.inval, seguidas: sf.seguidas, quiebre: sf.quiebre}); sf.quiebre = Math.max(1, sf.reps); } renderFull(); return; }
-      if(id==='sfUndo'){ const h = sf.hist.pop(); if(h) Object.assign(sf, h); sf.aviso = ''; renderFull(); return; }
-      if(id==='sfFin'){ resultadoConteo(sf.reps, sf.quiebre, sf.inval); return; }
-    }
-    if(sf.modo==='hold'){
-      if(id==='sfStart'){ ensureAudioCtx(); sf.t0 = Date.now(); sf.corriendo = true; sf.aviso = ''; renderFull(); return; }
-      if(id==='sfStop'){ sf.corriendo = false; sf.seg = (Date.now() - sf.t0)/1000; if(sf.max) sf.seg = Math.min(sf.seg, sf.max); renderFull(); return; }
-      if(id==='sfRepetir'){ sf.seg = 0; sf.aviso = ''; renderFull(); return; }
-      if(id==='sfGuardarHold'){ resultadoHold(Math.floor(sf.seg)); return; }
-    }
-  });
-
-  // ---- "Sentí molestia": zona e intensidad. Con dolor punzante el test se cierra y se omiten los de esa zona ----
-  function pedirMolestia(id){
-    const m = {zona: '', intensidad: ''};
-    const pintar = () => {
-      el('infoSheet').innerHTML = `<h2>Sentí molestia</h2><p class="sub">Si es dolor punzante, para ahora: el test se cierra con lo que alcanzaste y se omiten los que cargan esa zona.</p>
-        <div class="wz-field"><label>¿Dónde?</label><div class="chip-opts sm">${OPC.zonas.map(([v, t])=>`<button type="button" class="chip-opt${m.zona===v ? ' on' : ''}" data-mz="${v}">${t}</button>`).join('')}</div></div>
-        <div class="wz-field"><label>¿Cómo es?</label><div class="chip-opts sm">${[['leve','Leve'],['punzante','Dolor punzante']].map(([v, t])=>`<button type="button" class="chip-opt${m.intensidad===v ? ' on' : ''}" data-mi="${v}">${t}</button>`).join('')}</div></div>
-        <div class="row-btns"><button type="button" class="ghost" id="mVolver">Volver</button><button type="button" class="primary" id="mGuardar"${m.zona && m.intensidad ? '' : ' disabled'}>Guardar</button></div>`;
-    };
-    pintar();
-    el('infoOverlay').classList.add('show');
-    el('infoSheet').onclick = e=>{
-      const z = e.target.closest('[data-mz]'), i = e.target.closest('[data-mi]');
-      if(z){ m.zona = z.dataset.mz; pintar(); return; }
-      if(i){ m.intensidad = i.dataset.mi; pintar(); return; }
-      if(e.target.closest('#mVolver')){ el('infoSheet').onclick = null; closeInfoSheet(); return; }
-      if(e.target.closest('#mGuardar')){ el('infoSheet').onclick = null; closeInfoSheet(); registrarMolestia(id, m.zona, m.intensidad); }
-    };
-  }
-  function registrarMolestia(id, zona, intensidad){
-    const f = getFicha(), p = pasoPorId(id);
-    const ahora = new Date();
-    se.molestias.push({test: p ? tituloPaso(p, f) : id, zona, intensidad, hora: `${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}`});
-    if(intensidad==='leve'){
-      if(zona==='muneca') se.munecaLeve = true;
-      guardarBorradorEntrada();
-      if(sf) renderFull(); else renderEntradaDia();
-      return;
-    }
-    if(zona!=='otra' && !se.zonasCerradas.includes(zona)) se.zonasCerradas.push(zona);
-    // El test se cierra con los datos hasta ese momento (o se omite si aún no había nada).
-    if(sf && sf.modo==='conteo' && sf.reps > 0){ resultadoConteo(sf.reps, sf.quiebre, sf.inval); return; }
-    if(sf && sf.modo==='hold' && (sf.seg > 0 || sf.corriendo)){ const s = sf.corriendo ? (Date.now()-sf.t0)/1000 : sf.seg; resultadoHold(Math.floor(s)); return; }
-    if(sf) cerrarFull();
-    if(p && p.tipo==='skill' && se.esc[p.sk.id].probados.length){ se.esc[p.sk.id].fin = true; completarPaso(id, true); return; }
-    if(p && p.tipo==='din' && se.din[p.din.id].intentos){ completarPaso(id, true); return; }
-    if(p && p.tipo && !Object.keys(validarPaso(p, f, se)).length){ completarPaso(id, true); return; }
-    if(p && p.tipo) se.omitManual[id] = 'molestia';
-    guardarBorradorEntrada();
-    renderEntradaDia();
-  }
-
-  // Eventos de la sesión dentro de Registro (el contenido se redibuja seguido: listeners delegados).
-  el('dayBody').addEventListener('input', e=>{
-    const k = e.target.dataset && e.target.dataset.k; if(!k || !entradaActiva || !se) return;
-    const antes = String(getPath(se.draft, k) || '').trim()==='0';
-    setPath(se.draft, k, e.target.value);
-    guardarBorradorEntrada();
-    // Al escribir o borrar un 0 en reps, aparecen o se ocultan las alternativas.
-    if(/^t\.\w+\.reps$/.test(k) && antes !== (e.target.value.trim()==='0')){
-      renderEntradaDia();
-      const i = el('se_'+k); if(i){ i.focus({preventScroll: true}); i.setSelectionRange(i.value.length, i.value.length); }
-    }
-  });
-  el('dayBody').addEventListener('click', e=>{
-    if(!entradaActiva || !se) return;
-    const f = getFicha(), q = sel => e.target.closest(sel);
-    if(q('#seTour')){ startTour('entrada'); return; }
-    const sum = q('.se-card > .ex-summary');
-    if(sum){ toggleExercise(sum.parentElement); return; }
-    let b;
-    if((b = q('[data-se-neutra]'))){ se.neutra[b.closest('.se-card').dataset.key] = b.dataset.seNeutra; guardarBorradorEntrada(); renderEntradaDia(); return; }
-    if((b = q('[data-se-nivel]'))){ const x = se.esc[b.dataset.seNivel]; x.nivel = b.dataset.v; x.cambiando = false; guardarBorradorEntrada(); renderEntradaDia(); return; }
-    if((b = q('[data-se-cambiar]'))){ se.esc[b.dataset.seCambiar].cambiando = true; renderEntradaDia(); return; }
-    const chip = q('.chip-opt');
-    if(chip && chip.closest('.chip-opts[data-k]')){
-      const g = chip.closest('.chip-opts'), k = g.dataset.k, v = chip.dataset.v;
-      if(g.dataset.multi==='true'){ const l = arr(getPath(se.draft, k)); setPath(se.draft, k, l.includes(v) ? l.filter(x=>x!==v) : l.concat(v)); }
-      else setPath(se.draft, k, getPath(se.draft, k)===v && g.dataset.opcional==='1' ? '' : v);
-      if(k==='prefiltro' && v==='no'){ setPath(se.draft, 't.dominadas.reps', '0'); setPath(se.draft, 't.dominadas.invalidas', '0'); se.manual['t:dominadas'] = true; }
-      guardarBorradorEntrada();
-      renderEntradaDia();
-      return;
-    }
-    if(q('[data-se-mas]')){ alargarDescanso(); return; }
-    if(q('[data-se-prefiltro]')){ se.draft.prefiltro = 'si'; setPath(se.draft, 't.dominadas.reps', ''); delete se.manual['t:dominadas']; guardarBorradorEntrada(); renderEntradaDia(); return; }
-    if((b = q('[data-se-cal]'))){ abrirCalentamiento(); return; }
-    if((b = q('[data-se-contar]'))){ abrirConteo(b.dataset.seContar); return; }
-    if((b = q('[data-se-hold]'))){ abrirHold(b.dataset.seHold); return; }
-    if((b = q('[data-se-manual]'))){ se.manual[b.dataset.seManual] = true; guardarBorradorEntrada(); renderEntradaDia(); return; }
-    if((b = q('[data-se-molestia]'))){ pedirMolestia(b.dataset.seMolestia); return; }
-    if((b = q('[data-se-anotar]'))){
-      const id = b.dataset.seAnotar, i = el('se_esc_'+id), u = unidadSkill(id, se.esc[id].nivel);
-      if(!esEntero(i.value, 0, 600)){ erroresEntrada({['esc.'+id]: 'Anota un número entero.'}, cardEntrada('s:'+id)); return; }
-      const v = Math.min(+i.value, condSalud(f).presion && u!=='reps' ? 20 : 600);
-      registrarIntento(id, u==='reps' ? {reps: v} : {seg: v});
-      return;
-    }
-    if((b = q('[data-se-esc]'))){
-      const id = b.dataset.id, x = se.esc[id];
-      if(b.dataset.seEsc==='fin'){ x.fin = true; guardarBorradorEntrada(); completarPaso('s:'+id, true); return; }
-      x.nivel = b.dataset.v; x.decidir = false; x.msg = '';
-      guardarBorradorEntrada();
-      renderEntradaDia();
-      return;
-    }
-    if((b = q('[data-se-din]'))){
-      const x = se.din[b.dataset.id];
-      x.intentos++; if(b.dataset.seDin==='ok') x.limpios++;
-      guardarBorradorEntrada();
-      if(x.intentos>=3) completarPaso('d:'+b.dataset.id, true); else renderEntradaDia();
-      return;
-    }
-    const done = q('[data-se-done]');
-    if(done){
-      const id = done.dataset.seDone;
-      if(se.hechos[id]){ delete se.hechos[id]; guardarBorradorEntrada(); renderEntradaDia(); return; }
-      completarPaso(id);
-    }
-  });
-  el('dayBody').addEventListener('keydown', e=>{
-    const sum = entradaActiva && e.target.closest('.se-card > .ex-summary');
-    if(sum && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); toggleExercise(sum.parentElement); }
-  });
-  el('regHead').addEventListener('click', e=>{
-    if(e.target.closest('#seLater')) cerrarEntrada();
-    if(e.target.closest('#seVerPlan'))salirEntrada();
-  });
-
-  document.addEventListener('click', e=>{ if(e.target.closest('[data-entrada]')) abrirEntrada(); });
 
   // ---- Ajustes → Mi ficha ----
   function testsHistorialHtml(tests){
@@ -6838,7 +5458,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       box.innerHTML = borrador
         ? `<p class="set-tip" style="margin:0 0 10px;">Dejaste tu ficha a medias: vas en el paso ${(+borrador.paso || 0) + 1}. Sigue donde quedaste.</p>
           <button class="file-btn" id="fbCrear">Seguir con mi ficha</button>`
-        : `<p class="set-tip" style="margin:0 0 10px;">Aún no completas tu ficha. Son entre 8 y 12 pantallas cortas (7 a 10 minutos) y sirven para armar y ajustar tu plan.</p>
+        : `<p class="set-tip" style="margin:0 0 10px;">Aún no completas tu ficha. Son de 6 a 9 pantallas cortas y sirven para armar y ajustar tu plan.</p>
           <button class="file-btn" id="fbCrear">Completar mi ficha</button>`;
       el('fbCrear').addEventListener('click', ()=>openFichaWizard('crear'));
       el('fichaInfo').textContent = 'Pendiente de completar';
@@ -6848,12 +5468,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     el('fichaInfo').innerHTML = `<b>${escapeHtml(txt(f.datos.nombre))}</b>${f.experiencia.nivel ? ' · ' + escapeHtml(etiquetaOpc('nivel', f.experiencia.nivel)) : ''}`;
     const faltan = faltanEnFicha(f);
     box.innerHTML = `
-      ${f.estado.sesionEntrada ? '' : '<div class="pv-box info">Aún no haces la <b>sesión de entrada</b>: sin ella, tu plan partirá con una semana de test.</div>'}
       ${faltan.length ? `<div class="pv-box warn">A tu ficha le faltan datos en: <b>${faltan.join(', ')}</b>. Toca <b>Editar ficha</b> para completarlos.</div>` : ''}
       ${resumenFicha(f).map(([k, v])=>`<div class="ficha-row"><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join('')}
       <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
-      <button class="file-btn" id="fbEntrada" style="margin-top:12px;">${ico('meta')}${f.estado.sesionEntrada ? 'Repetir la sesión de entrada' : 'Hacer la sesión de entrada'}</button>
-      <button class="file-btn" id="fbTests">${ico('test')}Registrar nuevos tests</button>
+      <button class="file-btn" id="fbTests" style="margin-top:12px;">${ico('test')}Registrar nuevos tests</button>
       <button class="file-btn" id="fbEditar">${ico('lapiz')}Editar ficha</button>
       <div class="wz-sec" style="margin-top:16px;">Trabajar tu ficha con una IA</div>
       <p class="set-tip" style="margin:0 0 10px;">Incluye todo lo que respondiste y tus tests (los de la ficha y los de tus planes).</p>
@@ -6862,7 +5480,6 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       <div class="set-status" id="fichaStatus"></div>`;
     el('fbEditar').addEventListener('click', ()=>openFichaWizard('editar'));
     el('fbExportar').addEventListener('click', exportarFicha);
-    el('fbEntrada').addEventListener('click', abrirEntrada);
     el('fbCopiar').addEventListener('click', async ()=>{
       try{ await copiarTexto(textoFichaIA(getFicha())); setStatus('fichaStatus', 'Ficha copiada. Pégala en tu IA.'); }
       catch(e){ setStatus('fichaStatus', 'No se pudo copiar (' + (e && e.message || e) + ').', false); }
@@ -6899,6 +5516,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       localStorage.setItem(LS_FICHA, JSON.stringify(f));
       closeInfoSheet();
       renderFichaBox();
+      if(tabActual==='progreso') renderProgreso();
     });
   }
 
@@ -7028,24 +5646,11 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         titulo: 'Tu plan completo', texto: 'En Aprende → Mi plan están las fases, el microciclo de la semana, las reglas de autorregulación y los tests.'},
       {prep: ()=>{}, target: ()=>el('btnSettings'),
         titulo: 'Cargar un plan nuevo', texto: ()=>'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan».' + (isNative ? ' También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina.' : '') + ' Siempre verás una vista previa antes de cargarlo.'}
-    ],
-    // Primera vez en la sesión de entrada (test inicial): se hace igual que un entrenamiento.
-    entrada: [
-      {prep: ()=>{}, target: ()=>el('regHead'),
-        titulo: 'Tu test inicial', texto: 'La sesión de entrada se hace como un entrenamiento: cada tarjeta es un paso. Hazla en el parque, en orden y descansado. La abres desde Ajustes → Mi ficha.'},
-      {prep: ()=>{}, target: ()=>{ const c = cardEntrada('chequeo'); return c && c.querySelector('.ex-summary'); },
-        titulo: 'Chequeo previo', texto: 'Tres preguntas rápidas: si entrenaste ayer, cómo dormiste y si te duele algo. Si algo duele, los tests que cargan esa zona se omiten hoy.'},
-      {prep: ()=>{}, target: ()=>{ const c = cardEntrada('calentamiento'); return c && c.querySelector('.ex-summary'); },
-        titulo: 'Calentamiento guiado', texto: 'Unos 13 minutos a pantalla completa: cada ejercicio trae su temporizador o contador y avanza solo. Los tests se habilitan al terminarlo.'},
-      {prep: ()=>{}, target: ()=>{ const c = el('dayBody').querySelector('.se-card[data-key^="t:"], .se-card[data-key^="c:"]'); return c && c.querySelector('.ex-summary'); },
-        titulo: 'Tests', texto: 'Cada test muestra su estándar. Con «Contar en pantalla» sumas reps válidas e inválidas y marcas cuándo se rompió la técnica. Al cerrarlo parte solo el descanso: el siguiente se habilita al terminar.'},
-      {prep: ()=>{}, target: ()=>el('btnSave'),
-        titulo: 'Guarda al final', texto: 'Con todo completado, toca «Guardar sesión de entrada»: verás tu nivel, tus puntos fuertes y qué trabajar primero. Si tienes que irte, «Seguir más tarde» (arriba) guarda lo que anotaste.'}
     ]
   };
   let tour = null; // {modo, pasos, i, tabInicial}
   function startTour(m){
-    if(m==='entrada' ? !entradaActiva : (!routine || !flatDays.length)){ alert('Carga un plan primero para ver el recorrido.'); return; }
+    if(!routine || !flatDays.length){ alert('Carga un plan primero para ver el recorrido.'); return; }
     tour = {modo: m, pasos: TOURS[m], i: 0, tabInicial: tabActual};
     marcarTutorial(m, 'ofrecidos');
     el('tour').classList.add('show');
@@ -7057,9 +5662,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     marcarTutorial(tour.modo, 'vistos');
     el('tour').classList.remove('show');
     document.body.classList.remove('tour-open');
-    const volver = tour.tabInicial==='ajustes' ? 'ajustes' : 'dashboard', enEntrada = tour.modo==='entrada';
+    const volver = tour.tabInicial==='ajustes' ? 'ajustes' : 'dashboard';
     tour = null;
-    if(enEntrada){ window.scrollTo({top: 0, behavior: 'smooth'}); return; } // se queda en la sesión para empezarla
     showTab(volver);
   }
   function mostrarPasoTour(){
@@ -7347,7 +5951,6 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
 
   el('btnSave').addEventListener('click', ()=>{
-    if(entradaActiva){ finalizarEntrada(); return; }
     const faltan = unidadesPendientes(flatDays[viewIndex]);
     if(faltan.length){ pedirMotivoIncompleto(faltan); return; }
     if(dayState.motivoIncompleto){ delete dayState.motivoIncompleto; saveDayState(viewIndex, dayState); } // ya está todo completado

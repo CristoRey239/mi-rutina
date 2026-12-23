@@ -3,8 +3,8 @@
 // - Imágenes y fuente: primero lo guardado, y se refrescan por detrás.
 // - El detector (librería y modelo) lo guarda detector.js en su propia caché; Google Sheets nunca pasa por aquí.
 // Sube el número si cambias la lista o las reglas de este archivo.
-const CACHE = 'mirutina-app-1';
-const BASE = ['./', 'articulos.js', 'detector.js', 'manifest.json'];
+const CACHE = 'mirutina-app-2';
+const BASE = ['./', 'articulos.js', 'detector.js', 'hoja-google.txt', 'manifest.json'];
 const EXTRA = ['archivo.woff2', 'kanji.png', 'bienvenida.jpg', 'icon-192.png', 'icon-512.png',
   'intenso-1.jpg', 'intenso-2.jpg', 'intenso-3.jpg', 'calma-1.jpg', 'calma-2.jpg', 'calma-3.jpg', 'pierna-1.jpg', 'pierna-2.jpg'].map(f=>'assets/'+f);
 

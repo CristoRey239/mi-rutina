@@ -15,7 +15,7 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 ## Estructura
 
 - `www/index.html` — **la app** (HTML + CSS + JS, ~7.500 líneas). Datos en `localStorage` (claves `calistenia_*`, constantes `LS_*`). El respaldo toma todas las claves `calistenia_*`.
-- `www/articulos.js` — textos de Aprende (`window.ARTICULOS`). `www/detector.js` — motor del Detector (`window.DetectorTecnica`), sin interfaz.
+- `www/articulos.js` — textos de Aprende (`window.ARTICULOS`) y del prompt para crear planes con IA (`window.PLAN_IA`, única fuente: lo usan el botón y el artículo; cambiarlo junto con `FORMATO_RUTINA.md`). `www/hoja-google.txt` — copia exacta de `google-sheets/Code.gs` para copiarla desde Aprende: **si cambia uno, copiar al otro**. `www/detector.js` — motor del Detector (`window.DetectorTecnica`), sin interfaz.
 - `www/sw.js` — uso sin internet de la versión web. Al agregar un archivo a `www/`, sumarlo a su lista y subir el número de `CACHE`.
 - `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
 - `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
@@ -56,6 +56,12 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - Modos, dentro de Tu sesión: **Registro** (anota, guarda y envía a Sheets) y **Ver** (`soloVer`: no escribe registro ni envía). Ya no existe el modo Simple en el celular; el reloj aún lo admite.
 - Usuario nuevo: Bienvenida → ficha → modo → Carga tu plan (`pintarInicial`).
 - Progreso usa solo el registro y los tests. **El Detector no lo alimenta** (decisión del usuario).
+
+## Ficha de atleta (dic-2026)
+
+- Pide solo lo justo: datos, objetivo (con «Otra» y texto libre), competencia si aplica, skills, tiempo entrenando, días y equipamiento. **Lo específico y la salud los pregunta la IA** con el prompt. Una ficha antigua conserva sus datos (`draftToFicha` no toca lo que ya no se pregunta).
+- Skills en `CAT_SKILLS`, según la hoja de ruta del usuario: nivel principal + `ramas` (variantes). No cambiar ids; los niveles retirados van en `NIVELES_ANTES`.
+- Ya no existe la sesión de entrada. Sus resultados guardados se siguen viendo en la ficha y en Progreso, y `etiquetaRef: "entrada"` sigue funcionando.
 
 ## Detector de técnica
 
@@ -102,6 +108,7 @@ npm install          # solo la primera vez
 - 14-nov: app del reloj Wear OS (módulo `android/wear`) con temporizador de descanso en servicio y sincronización desde el celular (ver sección "Reloj").
 - 17-nov: widgets del celular "Qué llevar hoy" y "Entrenamiento de hoy" (ver sección "Widgets del celular").
 - 01-dic: con un plan cargado manda el plan: la sesión de entrada pendiente ya no aparece en Inicio ni se abre sola en Registro (solo desde Ajustes → Mi ficha), al cargar un plan se cierra si estaba abierta, y la ficha no se abre sola al iniciar.
+- 23-dic: ficha recortada, skills según la hoja de ruta, sin sesión de entrada (anula lo del 10-nov) y dos artículos nuevos en Aprende: IA y conceptos.
 - 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Sin publicar en Netlify ni compilar en APK.
 
 ## Notas para trabajar
