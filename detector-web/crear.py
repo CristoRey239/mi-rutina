@@ -34,7 +34,7 @@ quitar('  const detEnvios = {};', '  function detGuardadoHtml(){', "  const detE
 cambiar('    if(localStorage.getItem(LS_SHEETS_URL)) detEnviar(x.id); else detRefrescar();', '    detRefrescar();')
 cambiar("    else if(b = q('[data-det-enviar]')) detEnviar(b.dataset.detEnviar);\n", '')
 # En la primera pantalla no hay adónde volver.
-cambiar("classList.toggle('sin-atras', analiza)", "classList.toggle('sin-atras', analiza || det.paso==='menu')")
+cambiar("el('detectorView').classList.toggle('sin-atras', analiza)", "el('btnAyuda').hidden = analiza; el('detectorView').classList.toggle('sin-atras', analiza || det.paso==='menu')")
 assert 'SHEETS' not in js and 'Google' not in js
 
 ayudas = '\n'.join(linea(x) for x in ['const el = ', 'function fmtDate(', 'function parseDate(', 'function isoDate(', 'function escapeHtml(', 'const arr = ', 'function isObj(', 'const numCL = ', 'const valorCL = ', 'const ico = '])
@@ -45,7 +45,18 @@ figuras = dict(re.findall(r"(\w+):'(<[^']*)'", trazos))
 ayudas = '  const TRAZOS = ' + json.dumps({k: figuras[k] for k in usados if k in figuras}, ensure_ascii=False) + ';\n' + ayudas
 
 vista = entre('  <main class="pane" id="detectorView"', '  <main class="pane" id="movilidadView"').replace(' style="display:none;">\n    <header', '>\n    <header')
-vista = re.sub(r'<button type="button" class="kanji-btn".*?</button>', '', vista)
+vista, n = re.subn(r'<button type="button" class="kanji-btn".*?</button>', '<button type="button" class="ayuda-btn" id="btnAyuda">Instrucciones</button>', vista)
+assert n == 1, 'la cabecera del Detector cambió, revisar'
+
+# Instrucciones: solo existen en esta web.
+AYUDA = [
+    ('Cómo grabar el video', ['De perfil, no de frente ni en diagonal.', 'Con el celular fijo y a la altura del cuerpo. Para front lever y planche, en horizontal.', 'Cuerpo completo, de la cabeza a los pies, durante todo el ejercicio.', 'Con buena luz y solo tú en el cuadro.', 'Un solo ejercicio por video, de máximo 60 segundos. Deja un poco de antes y de después.']),
+    ('Qué reconoce', ['Front lever, planche y handstand: mide cuánto aguantas y los ángulos del cuerpo.', 'Dominadas, muscle up, flexiones y fondos: cuenta las repeticiones y compara su velocidad y recorrido.']),
+    ('Sus limitaciones', ['Está en prueba y se puede equivocar. Si no es el ejercicio, corrígelo en el resultado.', 'De perfil confunde piernas abiertas con juntas (straddle y full).', 'Las dominadas, muscle ups, flexiones y fondos todavía no se han probado con videos reales.', 'No distingue variantes como front lever SAT, planche maltese o muscle up en L: puede llamarlas por el ejercicio más parecido.', 'Los ángulos son aproximados: cambian con la cámara, la luz y la ropa suelta.', 'No ve las escápulas ni qué músculos usas, y no reemplaza a un entrenador.']),
+    ('Antes de empezar', ['La primera vez descarga unos 21 MB: mejor con wifi.', 'Mientras analiza, deja la página abierta y la pantalla encendida.', 'El video no se sube a internet, y los análisis que guardes quedan solo en tu celular.']),
+]
+ayuda = '<dialog class="ayuda" id="ayuda" aria-labelledby="ayudaT"><h1 class="ph-t" id="ayudaT" tabindex="-1" autofocus>Instrucciones</h1>' + ''.join(
+    f'<section class="det-caja"><h2>{t}</h2><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></section>' for t, l in AYUDA) + '<button type="button" class="art-btn" id="ayudaCerrar">Entendido</button></dialog>'
 
 base = '''  const tabActual = 'detector';
   const NIVELES = {tuck: 'Tuck', 'adv-tuck': 'Advanced tuck', half: 'Half', straddle: 'Straddle', full: 'Full'};
@@ -62,13 +73,15 @@ base = '''  const tabActual = 'detector';
   });
 '''
 fin = '''  document.querySelector('[data-atras]').addEventListener('click', detVolver);
+  el('btnAyuda').addEventListener('click', ()=>{ el('ayuda').showModal(); el('ayuda').scrollTop = 0; });
+  el('ayudaCerrar').addEventListener('click', ()=>el('ayuda').close());
   renderDetector(); ajustarAtras();
   if('serviceWorker' in navigator && location.protocol==='https:') window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 '''
 
 # Estilos: solo las reglas cuyas clases e ids aparecen en lo que quedó.
 css = re.sub(r'/\*.*?\*/', '', entre('<style>', '</style>')[7:], flags=re.S)
-palabras = set(re.findall(r'[\w-]+', js + vista + base)) | {'wrap'}
+palabras = set(re.findall(r'[\w-]+', js + vista + ayuda + base)) | {'wrap'}
 def reglas(t):
     i, n = 0, len(t)
     while i < n:
@@ -92,7 +105,15 @@ def podar(t):
             s = [x.strip() for x in re.split(r',(?![^(]*\))', sel) if sirve(x)]
             if s: L.append(f'{", ".join(s)}{{ {cuerpo} }}')
     return '\n'.join(L)
-estilos = podar(css) + '\n:root{ --nav-h:0px; }'
+estilos = podar(css) + '''
+:root{ --nav-h:0px; }
+.ayuda-btn{ position:absolute; right:0; top:0; min-height:44px; padding:0 16px; border:none; border-radius:22px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.ayuda-btn:active{ box-shadow:var(--neu-hundido); }
+.ayuda{ width:100%; max-width:620px; height:100%; max-height:none; margin:0 auto; padding:calc(20px + env(safe-area-inset-top, 0px)) 16px calc(70px + env(safe-area-inset-bottom, 0px)); border:none; background:var(--bg); color:var(--text); overflow-y:auto; overscroll-behavior:contain; }
+.ayuda::backdrop{ background:var(--bg); }
+.ayuda .ph-t{ margin-bottom:18px; outline:none; }
+.ayuda ul{ margin:10px 0 0; padding-left:20px; font-size:15px; line-height:1.45; } .ayuda li + li{ margin-top:8px; }
+body:has(.ayuda[open]){ overflow:hidden; }'''
 
 html = f'''<!DOCTYPE html>
 <html lang="es">
@@ -117,6 +138,7 @@ html = f'''<!DOCTYPE html>
 <body>
 <div class="wrap">
 {vista}</div>
+{ayuda}
 <script src="detector.js"></script>
 <script>
 (function(){{
