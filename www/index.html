@@ -1226,6 +1226,7 @@
   .det-caja{ display:block; margin-bottom:16px; padding:16px; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); }
   .det-caja h2{ margin:0 0 4px; font-size:17px; line-height:21px; font-weight:800; }
   .det-caja p{ margin:0; font-size:15px; line-height:1.5; color:var(--text-muted); }
+  .det-caja .det-tec{ margin-top:10px; font-size:13px; overflow-wrap:anywhere; }
   .det-aviso .det-pr{ margin:0 0 8px; }
   .det-guia{ display:block; width:100%; height:auto; margin:10px 0 14px; }
   .det-lista{ list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.4; }
@@ -2700,6 +2701,9 @@
   const DET_PRUEBA = '<span class="det-pr">En prueba</span>';
   const DET_ERRORES = {
     formato: ['No pude abrir ese video', 'Puede estar en un formato que este navegador no lee (pasa con HEVC, el de alta eficiencia). En la cámara elige el formato más compatible (H.264) y graba de nuevo, o conviértelo a MP4.'],
+    abrir: ['El navegador no pudo abrir el video', 'El formato es correcto, así que no hay que convertirlo. Cierra otras apps y pestañas y elígelo otra vez. Si se repite, puede que el archivo haya quedado incompleto.'],
+    lectura: ['No pude leer el archivo', 'Puede estar solo en la nube. Ábrelo en tu galería, espera a que se descargue y elígelo otra vez.'],
+    lento: ['El video no respondió a tiempo', 'Cierra otras apps, deja la pantalla encendida e inténtalo otra vez.'],
     largo: ['El video dura más de 60 segundos', 'Recórtalo en tu galería, dejando desde un poco antes hasta un poco después de la serie.'],
     nadie: ['No vi a nadie en el video', 'Graba de perfil, con buena luz y el cuerpo completo dentro del cuadro.'],
     descarga: ['No se pudo descargar el detector', 'La primera vez necesita internet. Revisa tu conexión e inténtalo otra vez.'],
@@ -2759,9 +2763,9 @@
     if(det.paso==='error'){
       const [t, d] = DET_ERRORES[det.err] || DET_ERRORES.navegador;
       cab(e.t, 'No hubo resultado.');
-      ponerHtml(v, `<section class="det-caja" role="alert"><h2>${t}</h2><p>${d}</p></section>
+      ponerHtml(v, `<section class="det-caja" role="alert"><h2>${t}</h2><p>${d}</p>${det.detalle ? `<p class="det-tec">Detalle: ${escapeHtml(det.detalle)}</p>` : ''}</section>
         <button type="button" class="art-btn det-btn" data-det-elegir>Elegir otro video</button>
-        ${det.archivo && ['descarga','archivo','navegador'].includes(det.err) ? '<button type="button" class="wz-btn ghost det-sec" data-det-reintentar>Intentar con el mismo video</button>' : ''}`);
+        ${det.archivo && ['descarga','archivo','navegador','abrir','lectura','lento'].includes(det.err) ? '<button type="button" class="wz-btn ghost det-sec" data-det-reintentar>Intentar con el mismo video</button>' : ''}`);
       return;
     }
     if(analiza){
@@ -2803,19 +2807,25 @@
     if(det.aborto) det.aborto.abort();
     detSoltarVideo();
     const ab = det.aborto = new AbortController(), {elem, vari, modelo} = det, girar = elem==='handstand';
-    det.archivo = archivo; const url = det.url = URL.createObjectURL(archivo);
+    det.archivo = archivo; det.detalle = '';
     detIr('analiza');
-    let pantalla = null;
+    let pantalla = null, video = null, url;
     try{ if(navigator.wakeLock) pantalla = await navigator.wakeLock.request('screen'); }catch(e){}
     try{
+      // Primero el video: si no se puede abrir, se sabe antes de descargar nada.
+      detPasos(0); detAvance(0, 'Abriendo el video');
+      const abierto = await DET.abrirArchivo(archivo);
+      if(ab.signal.aborted){ DET.cerrarVideo(abierto.video); URL.revokeObjectURL(abierto.url); return; }
+      video = abierto.video; url = det.url = abierto.url;
+      if(video.duration > DET.MAX_SEG + 0.5) throw new DET.ErrorDetector('largo');
       const listo = await DET.estaDescargado(modelo);
       if(ab.signal.aborted) return;
       detPasos(0, !listo); detAvance(0, listo ? 'Preparando' : 'Solo esta vez');
       await DET.preparar(modelo, {signal: ab.signal, alProgresar: x=>{ if(!ab.signal.aborted) detAvance(x, listo ? 'Preparando' : 'Descarga, solo esta vez'); }});
       if(ab.signal.aborted) return;
-      detPasos(1); detAvance(0, 'Abriendo el video');
+      detPasos(1); detAvance(0, 'Preparando');
       const cv = el('detPrevia'), vis = [0, 0];
-      const datos = await DET.leerVideo(url, {modelo, girar, signal: ab.signal, alCuadro: ({t, dur, puntos, lienzo, avance})=>{
+      const datos = await DET.leerVideo(video, {modelo, girar, signal: ab.signal, alCuadro: ({t, dur, puntos, lienzo, avance})=>{
         if(ab.signal.aborted) return;
         detAvance(avance, `${Math.floor(t)} de ${Math.round(dur)} s de video`);
         const k = Math.min(1, 720/Math.max(lienzo.width, lienzo.height)), w = Math.round(lienzo.width*k), h = Math.round(lienzo.height*k);
@@ -2836,8 +2846,9 @@
     }catch(e){
       if(ab.signal.aborted || det.aborto!==ab) return;
       det.aborto = null; det.err = e && e.codigo || 'navegador';
+      det.detalle = ['formato','abrir','lectura','lento','navegador'].includes(det.err) && e ? e.message : '';
       detSoltarVideo(); detIr('error');
-    }finally{ try{ if(pantalla) pantalla.release(); }catch(e){} }
+    }finally{ if(video) DET.cerrarVideo(video); try{ if(pantalla) pantalla.release(); }catch(e){} }
   }
 
   const detNum = (x, d = 1) => (d ? x.toFixed(d) : String(Math.round(x))).replace('.', ',').replace('-', '−');

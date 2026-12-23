@@ -92,20 +92,54 @@
   }
 
   // ---------- Lectura del video cuadro a cuadro ----------
-  function abrirVideo(url){
+  // El video va dentro de la página (invisible): hay celulares que no entregan imágenes de un video suelto.
+  function cargarVideo(url){
     return new Promise((ok, mal)=>{
       const v = document.createElement('video');
       v.muted = true; v.playsInline = true; v.preload = 'auto';
-      const reloj = setTimeout(()=>mal(new ErrorDetector('formato', 'sin respuesta')), 20000);
-      v.onloadeddata = ()=>{ clearTimeout(reloj); v.onerror = null;
-        if(!v.videoWidth) mal(new ErrorDetector('formato', 'sin imagen')); // audio compatible, imagen no (típico de HEVC)
-        else if(!isFinite(v.duration) || v.duration <= 0) mal(new ErrorDetector('formato', 'sin duración'));
-        else ok(v); };
-      v.onerror = ()=>{ clearTimeout(reloj); mal(new ErrorDetector('formato', v.error && v.error.message)); };
-      // En iPhone el primer cuadro a veces no llega hasta reproducir: se le da un empujón.
-      v.onloadedmetadata = ()=>setTimeout(()=>{ if(v.readyState < 2){ const p = v.play(); if(p) p.then(()=>v.pause()).catch(()=>{}); } }, 1500);
+      ['muted', 'playsinline'].forEach(k=>v.setAttribute(k, ''));
+      v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+      v.setAttribute('aria-hidden', 'true');
+      let empuje = null;
+      const parar = ()=>{ clearTimeout(reloj); clearTimeout(empuje); v.onloadeddata = v.onerror = v.onloadedmetadata = null; };
+      const falla = (codigo, detalle)=>{ parar(); cerrarVideo(v); mal(new ErrorDetector(codigo, detalle)); };
+      const reloj = setTimeout(()=>falla('lento', `sin respuesta, estado ${v.readyState}/${v.networkState}`), 20000);
+      v.onloadeddata = ()=>{
+        if(!v.videoWidth) falla('formato', 'sin imagen'); // audio compatible, imagen no (típico de HEVC)
+        else if(!isFinite(v.duration) || v.duration <= 0) falla('formato', 'sin duración');
+        else { parar(); v.pause(); ok(v); }
+      };
+      v.onerror = ()=>falla('formato', v.error ? `error ${v.error.code} ${v.error.message || ''}`.trim() : 'error');
+      // Algunos celulares no entregan el primer cuadro hasta reproducir: se les da un empujón.
+      v.onloadedmetadata = ()=>{ empuje = setTimeout(()=>{ if(v.readyState < 2){ const p = v.play(); if(p) p.catch(()=>{}); } }, 400); };
+      document.body.append(v);
       v.src = url; v.load();
     });
+  }
+  function cerrarVideo(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
+  // Códec escrito en el archivo. Los celulares suelen guardar esa información al final, así que se miran ambos extremos.
+  async function codecDe(archivo){
+    const M = 3e6, leer = async b => new TextDecoder('latin1').decode(await b.arrayBuffer());
+    const x = await leer(archivo.slice(0, M)) + (archivo.size > M ? await leer(archivo.slice(Math.max(M, archivo.size-M))) : '');
+    const c = [['HEVC', /hvc1|hev1|dvh1|dvhe/], ['H.264', /avc1|avc3/], ['AV1', /av01/], ['VP9', /vp09|V_VP9/]].find(([k, r])=>r.test(x));
+    return c ? c[0] : 'desconocido';
+  }
+  // Abre el archivo elegido. Si el navegador no puede leerlo directo de la galería, lo copia a memoria y prueba otra vez.
+  // Devuelve {video, url}: la dirección que sí funcionó. "formato" se dice solo si de verdad es el formato.
+  async function abrirArchivo(archivo){
+    const intento = async b => { const url = URL.createObjectURL(b); try{ return {video: await cargarVideo(url), url}; }catch(e){ URL.revokeObjectURL(url); throw e; } };
+    let error;
+    try{ return await intento(archivo); }catch(e){ error = e; }
+    let codec, info = `${archivo.type || 'sin tipo'}, ${Math.round(archivo.size/1e6)} MB`;
+    try{
+      codec = await codecDe(archivo);
+      if(archivo.size && archivo.size < 250e6) return await intento(new Blob([await archivo.arrayBuffer()], {type: 'video/mp4'}));
+    }catch(e){
+      if(!(e instanceof ErrorDetector)) throw new ErrorDetector('lectura', `${e && e.name || 'error'}, ${info}`);
+      error = e;
+    }
+    if(!archivo.size) throw new ErrorDetector('lectura', 'archivo vacío');
+    throw new ErrorDetector(error.codigo==='formato' && codec==='H.264' ? 'abrir' : error.codigo, `${codec}, ${info}, ${error.message}`);
   }
   // Tiempo real del cuadro que el video tiene ahora. null si el navegador no lo informa (o informa algo absurdo).
   function tiempoCuadro(v, t){
@@ -116,8 +150,9 @@
   // en un celular lento demora más, pero no se salta cuadros. "previo" es el tiempo del cuadro anterior.
   async function irA(v, t, previo = -1){
     await new Promise((ok, mal)=>{
-      const listo = ()=>{ clearTimeout(reloj); v.removeEventListener('seeked', listo); ok(); };
-      const reloj = setTimeout(()=>{ v.removeEventListener('seeked', listo); mal(new ErrorDetector('formato', 'no se pudo avanzar el video')); }, 15000);
+      const listo = ()=>{ clearTimeout(otra); clearTimeout(reloj); v.removeEventListener('seeked', listo); ok(); };
+      const otra = setTimeout(()=>{ v.currentTime = t + 0.002; }, 5000); // si no respondió, se pide de nuevo
+      const reloj = setTimeout(()=>{ v.removeEventListener('seeked', listo); mal(new ErrorDetector('lento', `no avanzó en ${t.toFixed(2)} s, estado ${v.readyState}`)); }, 15000);
       v.addEventListener('seeked', listo);
       v.currentTime = t;
     });
@@ -129,8 +164,8 @@
   const respiro = ()=>new Promise(r=>setTimeout(r, 0));
 
   // Analiza el archivo y devuelve los puntos del cuerpo por cuadro, en píxeles del video original.
-  async function leerVideo(url, {modelo = 'full', girar = false, alAbrir = ()=>{}, alCuadro = ()=>{}, signal, forzarCpu = false} = {}){
-    const v = await abrirVideo(url);
+  // Recibe el video ya abierto (abrirArchivo) y lo cierra al terminar.
+  async function leerVideo(v, {modelo = 'full', girar = false, alAbrir = ()=>{}, alCuadro = ()=>{}, signal, forzarCpu = false} = {}){
     let det = null;
     try{
       const W = v.videoWidth, H = v.videoHeight, dur = v.duration;
@@ -156,7 +191,7 @@
         try{ det = await crearDetector(modelo, 'CPU'); }catch(e){ throw new ErrorDetector('navegador', e && e.message); }
       };
       cancelado(signal);
-      await irA(v, 0); await abrir(); cancelado(signal);
+      await irA(v, 0.001); await abrir(); cancelado(signal);
       const n = Math.max(1, Math.floor(dur*FPS)), tiempos = [], puntos = [];
       let ultimo = -1;
       for(let i=0; i<n; i++){
@@ -177,14 +212,14 @@
       return {W, H, dur, tiempos, puntos, delegate, modelo};
     }finally{
       try{ det && det.close(); }catch(e){}
-      v.removeAttribute('src'); v.load();
+      cerrarVideo(v);
     }
   }
   // ¿Hay otra persona en ese instante? Mira unos pocos cuadros por separado, porque el seguimiento va con una sola.
   async function hayMasPersonas(url, modelo, instantes, largoTronco, signal){
     let v = null, det = null;
     try{
-      v = await abrirVideo(url); det = await crearDetector(modelo, 'CPU', {runningMode: 'IMAGE', numPoses: 2});
+      v = await cargarVideo(url); det = await crearDetector(modelo, 'CPU', {runningMode: 'IMAGE', numPoses: 2});
       const W = v.videoWidth, H = v.videoHeight, k = Math.min(1, LADO_MAX / Math.max(W, H)), l = document.createElement('canvas');
       l.width = Math.round(W*k); l.height = Math.round(H*k);
       let votos = 0;
@@ -196,7 +231,7 @@
       }
       return votos > instantes.length/2;
     }catch(e){ if(e.codigo==='cancelado') throw e; return false; }
-    finally{ try{ det && det.close(); }catch(e){} if(v){ v.removeAttribute('src'); v.load(); } }
+    finally{ try{ det && det.close(); }catch(e){} if(v) cerrarVideo(v); }
   }
 
   // ---------- Cálculos ----------
@@ -325,7 +360,7 @@
   }
   const medir = (s, elemento, variante) => HOLDS[elemento] ? medirHold(s, elemento, variante) : medirReps(s, elemento, variante);
 
-  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, leerVideo, hayMasPersonas, serieCuerpo, medir, sePisa, mediana, movil, percentil, savgol, angulo};
+  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, abrirArchivo, cerrarVideo, leerVideo, hayMasPersonas, serieCuerpo, medir, sePisa, mediana, movil, percentil, savgol, angulo};
   raiz.DetectorTecnica = api;
   if(typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
