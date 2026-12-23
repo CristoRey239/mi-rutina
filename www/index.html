@@ -928,11 +928,151 @@
   .nav-btn svg{ width:24px; height:24px; }
   .nav-btn.active{ flex:0 1 auto; width:auto; padding:0 24px; background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
 
-  /* Selector Registro / Ver y "Antes de empezar" */
-  .mode-switch{ background:var(--hundido); border:none; box-shadow:var(--neu-hundido); margin-bottom:16px; }
-  .reg-opt.on{ box-shadow:none; }
-  .antes{ margin-bottom:14px; }
-  .antes > summary{ min-height:44px; display:flex; align-items:center; font-size:15.5px; font-weight:700; cursor:pointer; }
+  /* Tu sesión */
+  .ico-l{ width:20px; height:20px; flex:none; }
+  .oculto{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .mode-switch{ background:var(--hundido); border:none; border-radius:26px; box-shadow:var(--neu-hundido); margin-bottom:16px; }
+  .reg-opt{ min-height:46px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:23px; color:var(--text); font-size:15px; font-weight:800; transition:none; }
+  .reg-opt.on{ background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
+  #diaView:not(.modo-entrada) .reg-head{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; border:none; border-radius:0; background:none; }
+  #diaView .reg-head:empty{ display:none !important; }
+  .rh-dato{ display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 12px; border-radius:15px; background:var(--plano); color:var(--text); font-size:13.5px; font-weight:700; }
+  .rh-dato .ico-l{ width:16px; height:16px; }
+  .rh-dato.ok{ background:var(--mint-deep); color:var(--mint-on-dark); }
+  .progress-bar-card{ padding:0; margin-bottom:18px; border:none; border-radius:0; background:none; }
+  .progress-top{ font-size:15px; font-weight:700; gap:10px; }
+  .progress-track{ height:10px; border-radius:5px; background:#1C191F; box-shadow:inset 1px 2px 3px #0F0D11, 0 1px 1px #45404B; }
+  .progress-fill{ background:var(--accent); border-radius:5px; }
+  .quick-btn, .coach-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin:0 0 16px; border:none; border-radius:26px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:15px; font-weight:750; }
+  .quick-btn .ico-l, .coach-btn .ico-l{ color:var(--accent); }
+  .quick-btn:active, .coach-btn:active{ box-shadow:var(--neu-hundido); }
+  .coach-btn{ margin:16px 0 0; }
+
+  .antes{ margin-bottom:16px; padding:4px 18px; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); }
+  .antes[open]{ padding-bottom:16px; }
+  .antes > summary{ min-height:48px; display:flex; align-items:center; justify-content:space-between; font-size:17px; font-weight:800; cursor:pointer; list-style:none; }
+  .antes > summary::-webkit-details-marker{ display:none; }
+  .antes > summary::after{ content:""; width:9px; height:9px; margin:-4px 5px 0 0; border:solid var(--text); border-width:0 2.6px 2.6px 0; transform:rotate(45deg); }
+  .antes[open] > summary::after{ margin-top:6px; transform:rotate(225deg); }
+  .antes .day-info, .antes .warm-box{ margin:0; padding:0; border:none; border-radius:0; background:none; }
+  .antes .day-info + .warm-box{ margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .antes .obj, .antes .nota{ display:flex; gap:10px; font-size:15px; line-height:1.45; }
+  .antes .obj{ font-weight:650; }
+  .antes .nota{ margin-top:12px; color:var(--text-muted); font-size:14px; }
+  .antes .ico-l{ color:var(--accent); }
+  .antes .meta{ margin-top:12px; gap:8px; }
+  .antes .meta .lbl{ display:flex; }
+  .antes .meta .chip{ display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border:none; border-radius:11px; background:var(--plano); color:var(--text); font-size:13.5px; font-weight:600; }
+  .antes .meta .chip .ico-l{ width:16px; height:16px; }
+  .antes .warm-box .h{ font-size:14px; text-transform:none; letter-spacing:0; color:var(--text); }
+  .antes .warm-box li{ font-size:14px; }
+  .rest-card{ border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); margin-bottom:16px; padding:28px 20px; }
+  .rest-card h3{ font-size:22px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .rest-card p{ margin:0; font-size:15px; line-height:1.5; }
+
+  /* Tarjeta clara de ejercicio: redefine los colores, así todo lo que lleva dentro queda legible sobre claro */
+  .exercise.ej{
+    --text:#0B0B0D; --text-muted:#3A363F; --text-faint:#524D56; --surface:#F3F1ED; --surface-2:#D6D2CB; --border:#A9A49D;
+    --accent-soft:#0B0B0D; --mint:#0F5C3D; --mint-deep:#BFE0D0; --mint-on-dark:#0B4730; --danger:#A32015;
+    margin-bottom:16px; border:none; border-radius:26px; background:var(--claro); color:var(--negro); opacity:1; box-shadow:var(--neu-claro); transition:none;
+  }
+  .ej .ex-summary{ padding:16px 18px; border-radius:26px; min-height:0; }
+  .ej .ex-summary:active{ background:rgba(11,11,13,.05); }
+  .ej .ex-sum-main h3{ font-size:20px; line-height:24px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; overflow-wrap:break-word; }
+  .ej .ex-desc{ margin-top:4px; font-size:14px; line-height:1.4; color:var(--text); }
+  .ej:not(.open) > .ex-summary :is(.ex-desc, .cat, .rir-info){ display:none; } /* cerrada: solo lo esencial */
+  .ej .ex-chips{ margin-top:10px; }
+  .ej .ex-chip{ display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:11px; background:rgba(11,11,13,.12); color:var(--text); font-size:14px; line-height:1.25; font-weight:700; white-space:normal; }
+  .ej .ex-chip.test{ background:var(--negro); color:#F4F2EE; }
+  .ej .ex-chip .pct{ font-size:12.5px; color:var(--text-muted); }
+  .ej .ex-chip.cat{ padding-left:4px; background:none; font-size:13px; font-weight:600; color:var(--text-muted); }
+  .ej .ex-chip .dot{ width:10px; height:10px; border-radius:50%; background:#1F8A5F; }
+  .ej .ex-chip .dot.especifico{ background:var(--accent); }
+  .ej .ex-chip .dot.fuerza-base{ background:#C62F25; }
+  .ej .rir-info{ position:relative; margin-left:2px; border-color:var(--negro); }
+  .ej .rir-info::after{ content:""; position:absolute; inset:-12px; }
+  .ej .ex-side{ min-width:30px; padding:0; }
+  .ej .ex-chevron{ width:26px; height:26px; color:var(--negro); stroke-width:2.2; }
+  .ej .ex-status, .ej .blk-dot{ flex:none; width:30px; height:30px; border:none; background:var(--negro); color:var(--accent); transition:none; }
+  .exercise.ej.done{ opacity:1; }
+  .exercise.ej.done .ex-side .ex-status, .ej .blk-row.done .blk-dot, .exercise.ej .blk-ex.done .ex-status{ background:var(--negro); color:var(--accent); }
+  .ej .ex-status svg, .ej .blk-dot svg{ stroke-width:3; }
+  .ej .ex-side .ex-status, .ej.done:not(.open) .ex-chevron{ display:none; }
+  .ej.done:not(.open) .ex-side .ex-status{ display:flex; }
+  .ej .ex-body-content{ margin:0 18px; padding:0 0 18px; border:none; }
+  .ej .tecnica-line{ font-size:14px; font-style:normal; color:var(--text); }
+  .ej .tecnica-line b{ color:var(--text); font-weight:800; }
+  .ej .ex-extra, .ej .band-box{ margin:0 0 12px; padding:12px 14px; border:none; border-radius:16px; background:rgba(11,11,13,.07); }
+  .ej .ex-extra .lbl, .ej .band-box .lbl{ display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:14px; font-weight:800; letter-spacing:0; text-transform:none; color:var(--text); }
+  .ej .ex-extra li, .ej .ex-extra .test-now, .ej .ex-extra .metro-line, .ej .ex-extra .man-p{ font-size:14px; color:var(--text); }
+  .ej .ex-extra .sub{ font-size:13px; }
+  .ej .rest-btn, .ej .metro-play{
+    display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:0; padding:8px 18px; border:none; border-radius:24px; background:var(--negro); color:#F4F2EE; font-size:15px; font-weight:750;
+    box-shadow:4px 4px 9px rgba(0,0,0,.28), -3px -3px 7px rgba(255,255,255,.8), inset 1px 1px 2px rgba(255,255,255,.18);
+  }
+  .ej .rest-btn{ width:100%; margin:2px 0 14px; }
+  .ej .rest-btn .ico-l{ color:var(--accent); }
+  .ej .rest-btn:active, .ej .metro-play:active{ box-shadow:inset 3px 3px 7px #000, inset -2px -2px 5px rgba(255,255,255,.14); }
+  .ej .metro-play.on{ background:var(--accent); color:var(--negro); }
+  .ej .series-block{ margin-bottom:14px; }
+  .ej .series-lado{ margin-bottom:6px; font-size:14px; font-weight:800; }
+  .ej .serie-row{ grid-template-columns:60px repeat(var(--cols, 2), minmax(0, 1fr)); margin-bottom:8px; }
+  .ej .serie-row.cab{ font-size:13px; font-weight:700; }
+  .ej .serie-num{ font-size:15px; font-weight:750; color:var(--text); }
+  .ej .serie-row input, .ej .field input, .ej .field textarea{ border:2px solid #A9A49D; border-radius:15px; background:#FFF; color:var(--negro); }
+  .ej .serie-row input{ height:46px; padding:0 6px; text-align:center; font-size:17px; font-weight:750; }
+  .ej .field input{ min-height:46px; padding:0 14px; font-size:16px; font-weight:700; }
+  .ej .field textarea{ display:block; min-height:64px; padding:12px 14px; font-size:16px; line-height:1.4; }
+  .ej input::placeholder, .ej textarea::placeholder{ color:#6B6670; opacity:1; font-weight:500; }
+  .ej .serie-row input:focus, .ej .field input:focus, .ej .field textarea:focus{ border-color:var(--negro); outline:3px solid var(--accent); outline-offset:0; }
+  .ej .field label{ margin-bottom:6px; font-size:14px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--text); }
+  .ej .done-btn{
+    min-height:50px; margin-top:14px; border:none; border-radius:25px; background:var(--accent); color:var(--negro); font-size:16px; font-weight:800; transition:none;
+    box-shadow:4px 4px 10px rgba(60,40,20,.32), -3px -3px 8px rgba(255,255,255,.85), inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38);
+  }
+  .ej .done-btn:active{ box-shadow:inset 4px 4px 9px rgba(130,45,0,.5), inset -3px -3px 7px rgba(255,255,255,.3); }
+  .exercise.ej.done .done-btn, .block-card.ej.done .blk-done{ background:#CFCBC4; color:var(--negro); box-shadow:inset 3px 3px 7px rgba(0,0,0,.22), inset -3px -3px 7px rgba(255,255,255,.7); }
+  .ej .band-opt{ border:2px solid #A9A49D; border-radius:22px; background:#FFF; color:var(--text); }
+  .ej .band-opt small{ color:var(--text-muted); }
+  .ej .band-opt.on{ border-color:var(--negro); background:var(--accent); color:var(--negro); }
+  .ej .band-opt.on small{ color:var(--negro); opacity:1; }
+  .ej .band-dot{ border-color:rgba(11,11,13,.45); }
+  .ej .ex-band-plan{ font-size:14px; color:var(--text); }
+  .ej .band-diff{ color:#6B3F00; font-weight:700; }
+  .ej .prog-step{ color:var(--text); }
+
+  /* Bloques: circuito, superserie o alternado en una sola tarjeta */
+  .ej .block-id{ width:30px; height:30px; border-radius:10px; font-size:15px; font-weight:850; }
+  .ej .block-modo{ font-size:20px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .ej .blk-count{ background:rgba(11,11,13,.12); color:var(--text); font-size:14px; }
+  .ej .block-meta{ padding:4px 0 8px; font-size:14px; }
+  .ej .blk-row{ padding:12px 0; border-top:1px solid rgba(11,11,13,.16); }
+  .ej .blk-row:last-child{ padding-bottom:0; }
+  .ej .blk-dot{ width:24px; height:24px; margin:0; }
+  .ej .blk-row:not(.done) .blk-dot, .exercise.ej .blk-ex:not(.done) .ex-status{ background:none; border:2px solid #A9A49D; color:transparent; }
+  .ej .blk-row.done .blk-name{ color:var(--text); }
+  .ej .blk-name{ font-size:16px; font-weight:800; }
+  .ej .blk-ex{ margin:0 0 18px; padding:16px 0 0; border-left:none; border-top:1px solid rgba(11,11,13,.16); }
+  .ej .blk-ex .ex-status{ width:26px; height:26px; }
+  .ej .blk-ex-head h4{ font-size:18px; line-height:22px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+
+  .rpe-card{ margin:0 0 16px; padding:18px; border:none; border-radius:24px; box-shadow:var(--neu-oscuro); }
+  .rpe-h{ font-size:18px; font-weight:800; }
+  .rpe-h .ico-l{ color:var(--accent); }
+  .rpe-val{ font-size:14px; }
+  .rpe-sub{ font-size:14px; margin:6px 0 14px; }
+  .rpe-opts{ gap:10px; }
+  .rpe-opt{ border:none; border-radius:16px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:17px; font-weight:800; }
+  .rpe-opt[class].on{ background:var(--accent); color:var(--negro); box-shadow:inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38); }
+  .rpe-scale{ font-size:13px; margin-top:14px; }
+  .save-btn{ min-height:56px; border-radius:28px; font-size:17px; font-weight:800; box-shadow:var(--neu-naranjo); }
+  .save-btn:active{ box-shadow:inset 4px 4px 9px rgba(130,45,0,.5), inset -3px -3px 7px rgba(255,255,255,.3); }
+  .save-hint, .save-status{ font-size:13.5px; line-height:1.4; color:var(--text-muted); }
+  .ses-next .dn-cuando{ display:inline; font-size:inherit; }
+  .rest-timer-bar{ gap:12px; border:none; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 0 0 2px var(--accent); }
+  .rt-label{ flex:1; min-width:0; font-size:14px; line-height:1.3; color:var(--text); }
+  .rt-time{ background:none; color:var(--accent); font-weight:850; }
+  .rt-cancel{ min-height:44px; border:none; background:var(--plano); color:var(--text); font-size:14px; font-weight:700; }
 
   @media (max-width:374px){
     .nav-btn.active{ padding:0 18px; }
@@ -998,8 +1138,8 @@
     </div>
     <div id="diaContenido">
       <div class="mode-switch" role="radiogroup" aria-label="Modo de la sesión">
-        <button type="button" class="reg-opt" data-reg="registrar" role="radio">Registro</button>
-        <button type="button" class="reg-opt" data-reg="ver" role="radio">Ver</button>
+        <button type="button" class="reg-opt" data-reg="registrar" role="radio"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18ZM13 20h7"/></svg>Registro</button>
+        <button type="button" class="reg-opt" data-reg="ver" role="radio"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>Ver</button>
       </div>
       <div class="reg-head" id="regHead"></div>
       <div class="progress-bar-card">
@@ -1009,14 +1149,14 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
-      <button class="quick-btn" id="btnAutoreg" style="display:none;">🧭 Reglas de autorregulación</button>
+      <button class="quick-btn" id="btnAutoreg" style="display:none;"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/></svg>Reglas de autorregulación</button>
       <div id="dayBody"></div>
-      <button class="coach-btn" id="btnCoach">🧠 Preguntar a mi entrenador</button>
       <div class="save-bar" id="saveBar" style="display:none;">
         <button class="save-btn" id="btnSave">Guardar entrenamiento</button>
         <p class="save-hint" id="saveHint">Se guarda solo cuando completas todos los ejercicios.</p>
         <div class="save-status" id="saveStatus"></div>
       </div>
+      <button class="coach-btn" id="btnCoach"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4Z"/></svg><span>Preguntar a mi entrenador</span></button>
     </div>
   </main>
 
@@ -1330,8 +1470,18 @@
     if(idx===viewIndex) updateSaveBar();
   }
   // "Guardar entrenamiento": fijo abajo y siempre visible en los días de entrenamiento.
+  // Bajo el selector, solo lo que hay que saber antes de anotar: si no es el día de hoy, si ya se guardó o si no va a Sheets.
+  function avisosDia(){
+    const d = flatDays[viewIndex]; if(!d) return;
+    el('regHead').innerHTML = [
+      viewIndex!==computeTodayIndex() ? `<span class="rh-dato">${relativoDia(viewIndex)} · ${fmtDate(fechaDe(viewIndex))}</span>` : '',
+      !soloVer && diaGuardado(viewIndex) ? `<span class="rh-dato ok">${ico('check')}Guardado</span>` : '',
+      d.sinRegistro && !soloVer && !d.descanso && d.ejercicios.length ? '<span class="rh-dato">No se registra en Google Sheets</span>' : ''
+    ].join('');
+  }
   function updateSaveBar(){
     if(entradaActiva) return;
+    avisosDia();
     const d = flatDays[viewIndex];
     el('btnSave').textContent = 'Guardar entrenamiento';
     if(!d || d.descanso || !d.ejercicios.length || soloVer){ el('saveBar').style.display = 'none'; return; }
@@ -1827,16 +1977,16 @@
 
   // Encabezado de un bloque de ejercicios (superserie, alternado o circuito).
   const MODO_BLOQUE = {
-    alternado: ['🔁 Alternado', 'Alterna una serie de cada ejercicio'],
-    superserie: ['⚡ Superserie', 'Seguidos, uno tras otro'],
-    circuito: ['🔄 Circuito', 'En ronda, uno tras otro']
+    alternado: ['Alternado', 'Alterna una serie de cada ejercicio'],
+    superserie: ['Superserie', 'Seguidos, uno tras otro'],
+    circuito: ['Circuito', 'En ronda, uno tras otro']
   };
   // Texto del bloque: cómo se hace, descanso entre ejercicios y duración.
   function blockMetaText(b){
     const ayuda = (MODO_BLOQUE[b.modo] || ['', ''])[1];
     const desc = b.descansoEntreEjercicios==null ? null
       : (txt(b.descansoEntreEjercicios).trim()==='-' ? 'sin descanso entre ejercicios' : fmtRestSeconds(b.descansoEntreEjercicios)+' entre ejercicios');
-    return [ayuda, desc, b.duracion ? '⏱ '+escapeHtml(txt(b.duracion)) : null].filter(Boolean).join(' · ');
+    return [ayuda, desc, b.duracion ? escapeHtml(txt(b.duracion)) : null].filter(Boolean).join(' · ');
   }
   function blockHeaderHtml(b){
     const [modo] = MODO_BLOQUE[b.modo] || ['Bloque'];
@@ -1900,7 +2050,7 @@
     const sugerida = typeof ex.banda.sugerida==='string' ? ex.banda.sugerida : null;
     if(sel.length && sugerida && st.banda!==sugerida) aviso = `<div class="band-diff">Distinta a la del plan (${escapeHtml(bandaLabel(sugerida))})</div>`;
     else if(!sel.length && st && (st.completado || tieneRegistro(st))) aviso = `<div class="band-warn">¿Qué banda usaste?</div>`;
-    return `<div class="lbl">🎗️ Banda usada${combinar ? ' · puedes combinar' : ''}</div><div class="band-opts">${botones}</div>${aviso}`;
+    return `<div class="lbl">${ico('banda')}Banda usada${combinar ? ' · puedes combinar' : ''}</div><div class="band-opts">${botones}</div>${aviso}`;
   }
 
   // ---------- RPE de la sesión ----------
@@ -1908,7 +2058,7 @@
   function rpeCardInner(valor){
     const nivel = v => v<=3 ? 'n1' : v<=5 ? 'n2' : v<=7 ? 'n3' : v<=9 ? 'n4' : 'n5';
     const botones = Array.from({length:10}, (_,k)=>k+1).map(v=>`<button type="button" class="rpe-opt ${nivel(v)}${valor===v?' on':''}" data-v="${v}" aria-pressed="${valor===v}">${v}</button>`).join('');
-    return `<div class="rpe-h">💢 RPE de la sesión${valor ? ` <span class="rpe-val">${valor}/10</span>` : ''}</div>
+    return `<div class="rpe-h">${ico('esfuerzo')}RPE de la sesión${valor ? ` <span class="rpe-val">${valor}/10</span>` : ''}</div>
       <div class="rpe-sub">¿Qué tan dura fue la sesión completa? Regístralo al terminar, idealmente 10-30 min después del último ejercicio.</div>
       <div class="rpe-opts">${botones}</div>
       <div class="rpe-scale">1-3 muy fácil · 4-5 moderada · 6-7 exigente · 8-9 muy dura · 10 máxima</div>`;
@@ -2021,9 +2171,9 @@
     const otras = ((planTests().find(p=>p.id===t.id) || {}).etiquetas || [])
       .filter(et=>et!==t.etiqueta).map(et=>({et, best: testBest(t.id, et)})).filter(x=>x.best);
     const comp = otras.map(x=>`<div>${escapeHtml(txt(x.et))}: <b>${fmtTestVal(x.best.valor, unidad)}</b>${actual ? ' '+deltaHtml(x.best.valor, actual.valor, unidad) : ''}</div>`).join('');
-    return `<div class="lbl">📏 Test ${escapeHtml(txt(t.etiqueta))}</div>
+    return `<div class="lbl">${ico('test')}Test ${escapeHtml(txt(t.etiqueta))}</div>
       <div class="test-now">${actual ? `Máximo ${escapeHtml(txt(t.etiqueta))} guardado: <b>${fmtTestVal(actual.valor, unidad)}</b>` : soloVer ? 'Día de test: haz tu serie máxima.' : 'Anota el resultado en las series.'}</div>
-      <div class="sub">${soloVer ? 'En Solo ver el resultado no se guarda; si quieres guardarlo, cambia a Registrar en Ajustes → Registro.' : regla + ' como referencia.'}</div>
+      <div class="sub">${soloVer ? 'En Solo ver el resultado no se guarda; si quieres guardarlo, cambia a Registro, arriba.' : regla + ' como referencia.'}</div>
       ${comp ? `<div class="test-cmp">${comp}</div>` : ''}`;
   }
 
@@ -2047,8 +2197,8 @@
         : `<div class="sub">Aún no hay un test${ref} de «${md(nombre)}» guardado: se usan las reps del plan (${escapeHtml(txt(ex.repeticiones))}).</div>`;
     }
     const bpm = Number(m.bpm);
-    const ctrl = bpm>0 && bpm<=300 ? `<div class="metro-ctrl"><button type="button" class="metro-play" data-bpm="${bpm}" data-sub="${Number.isInteger(m.subida) ? m.subida : 0}" data-baj="${Number.isInteger(m.bajada) ? m.bajada : 0}" data-obj="${t && t.target!=null ? t.target : 0}">▶ Iniciar metrónomo</button><span class="metro-dot" aria-hidden="true"></span><span class="metro-count" aria-live="polite"></span></div>` : '';
-    return `<div class="lbl">🎵 Metrónomo</div><div class="metro-line"><b>${escapeHtml(txt(m.bpm))} bpm</b>${fases ? ' · '+fases : ''}</div>${obj}${ctrl}`;
+    const ctrl = bpm>0 && bpm<=300 ? `<div class="metro-ctrl"><button type="button" class="metro-play" data-bpm="${bpm}" data-sub="${Number.isInteger(m.subida) ? m.subida : 0}" data-baj="${Number.isInteger(m.bajada) ? m.bajada : 0}" data-obj="${t && t.target!=null ? t.target : 0}">Iniciar metrónomo</button><span class="metro-dot" aria-hidden="true"></span><span class="metro-count" aria-live="polite"></span></div>` : '';
+    return `<div class="lbl">${ico('metro')}Metrónomo</div><div class="metro-line"><b>${escapeHtml(txt(m.bpm))} bpm</b>${fases ? ' · '+fases : ''}</div>${obj}${ctrl}`;
   }
 
   // Comparación de resultados para la sección Tests del manual.
@@ -2111,12 +2261,12 @@
   function dayInfoHtml(d){
     const material = arr(d.material).filter(x=>x!=null);
     if(!d.objetivo && !d.nota && !d.duracionEstimada && !material.length) return '';
-    const meta = (d.duracionEstimada ? `<span class="chip">⏱ ${escapeHtml(txt(d.duracionEstimada))}</span>` : '')
-      + (material.length ? `<span class="lbl">🧰</span>` + material.map(x=>`<span class="chip">${md(x)}</span>`).join('') : '');
+    const meta = (d.duracionEstimada ? `<span class="chip">${ico('reloj')}${escapeHtml(txt(d.duracionEstimada))}</span>` : '')
+      + (material.length ? `<span class="lbl" title="Material">${ico('bolso')}</span>` + material.map(x=>`<span class="chip">${md(x)}</span>`).join('') : '');
     return `<div class="day-info">
-      ${d.objetivo ? `<div class="obj">🎯 ${md(d.objetivo)}</div>` : ''}
+      ${d.objetivo ? `<div class="obj">${ico('meta')}<span>${md(d.objetivo)}</span></div>` : ''}
       ${meta ? `<div class="meta">${meta}</div>` : ''}
-      ${d.nota ? `<div class="nota">📌 ${md(d.nota)}</div>` : ''}
+      ${d.nota ? `<div class="nota">${ico('nota')}<span>${md(d.nota)}</span></div>` : ''}
     </div>`;
   }
 
@@ -2165,7 +2315,7 @@
   el('infoOverlay').addEventListener('click', e=>{ if(e.target===el('infoOverlay')) closeInfoSheet(); });
   el('btnAutoreg').addEventListener('click', ()=>{
     const m = manual();
-    if(m) openInfoSheet('🧭 Autorregulación', `<div class="man-body" style="border:none;padding:0;">${renderAutoreg(m.autorregulacion)}</div>`);
+    if(m) openInfoSheet('Autorregulación', `<div class="man-body" style="border:none;padding:0;">${renderAutoreg(m.autorregulacion)}</div>`);
   });
 
 
@@ -2329,6 +2479,16 @@
   }
 
   // ---------- Inicio ----------
+  // Íconos de línea de la interfaz (reemplazan a los emojis).
+  const TRAZOS = {
+    reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', check:'<path d="M5 12.5l5 5 9-11"/>',
+    progreso:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>', corte:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.500 20 17M8 15.500 20 7"/>',
+    test:'<path d="M4 9h16v7H4ZM8 9v3M12 9v4M16 9v3"/>', metro:'<path d="M9 4h6l3 16H6ZM12 15l5-8"/>',
+    banda:'<ellipse cx="12" cy="12" rx="8.5" ry="5"/><path d="M8 12h8"/>', esfuerzo:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/>',
+    meta:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>', bolso:'<path d="M4 9h16v10H4ZM9 9V6h6v3"/>',
+    nota:'<path d="M6 4h12v16l-6-4-6 4Z"/>', brujula:'<circle cx="12" cy="12" r="8.5"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/>', chat:'<path d="M4 5h16v11H10l-4 4v-4H4Z"/>'
+  };
+  const ico = n => `<svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>`;
   const ICO_PLAY = '<svg class="tj-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#0B0B0D"/><path d="M19 15.5v15l12-7.5Z" fill="#FF7A1F"/></svg>';
   const ICO_DETECTOR = '<svg class="tj-ico" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V8a3 3 0 0 1 3-3h6M32 5h6a3 3 0 0 1 3 3v6M41 32v6a3 3 0 0 1-3 3h-6M14 41H8a3 3 0 0 1-3-3v-6"/><path d="M11 26h13l9-1M33 25 26 13"/><g fill="currentColor"><circle cx="11" cy="26" r="2"/><circle cx="24" cy="26" r="2"/><circle cx="33" cy="25" r="2"/><circle cx="26" cy="13" r="2"/></g></svg>';
   const ICO_MOVILIDAD = '<svg class="tj-ico" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="31" cy="12" r="4"/><path d="M6 35h30M10 34c4-10 9-14 17-14l9 11M27 20 13 27"/></svg>';
@@ -2403,7 +2563,7 @@
   function antesHtml(d){
     const cal = arr(d.calentamiento).length ? `<div class="warm-box"><div class="h">Calentamiento</div><ul>${d.calentamiento.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul></div>` : '';
     const cuerpo = dayInfoHtml(d) + cal;
-    return cuerpo ? `<details class="antes" open><summary>Antes de empezar</summary>${cuerpo}</details>` : '';
+    return cuerpo ? `<details class="antes" open><summary>${d.descanso || !arr(d.ejercicios).length ? 'Para este día' : 'Antes de empezar'}</summary>${cuerpo}</details>` : '';
   }
   function renderDay(){
     if(entradaActiva){ renderEntradaDia(); return; }
@@ -2419,18 +2579,16 @@
     const viewDate = new Date(startDate);
     viewDate.setDate(viewDate.getDate()+viewIndex);
 
-    el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Semana ${d.semana} · Día ${d.diaSemana}</span><span class="rh-rel">${relativoDia(viewIndex)}</span></div>
-      <div class="rh-name">${escapeHtml(d.nombre)}</div>
-      <div class="rh-date">${fmtDate(viewDate)}${!soloVer && diaGuardado(viewIndex) ? ' · <span class="rh-ok">✓ guardado</span>' : ''} · <span class="rh-hint">${soloVer ? 'solo ver: no se registra nada' : 'el día se elige en Inicio'}</span></div>`;
-
-
+    const descansa = d.descanso || !d.ejercicios.length;
+    el('diaSub').textContent = `${nombreDiaLargo(viewDate)} · ${descansa ? 'Descanso' : tituloDia(d)} · Semana ${d.semana}`;
     dayState = estadoDia(viewIndex);
+    avisosDia();
     const body = el('dayBody');
     body.innerHTML='';
 
     if(d.descanso || !d.ejercicios.length){
       const sig = siguienteEntreno(viewIndex);
-      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar.${sig>=0 ? ` Próximo entrenamiento: <b>${escapeHtml(flatDays[sig].nombre)}</b>, ${fmtDate(fechaDe(sig))}.` : ''}</p></div>` + antesHtml(d);
+      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p>Aprovecha para recuperar.${sig>=0 ? ` Próximo entrenamiento: <b>${escapeHtml(flatDays[sig].nombre)}</b>, ${fmtDate(fechaDe(sig))}.` : ''}</p></div>` + antesHtml(d);
       el('saveBar').style.display='none';
       el('btnCoach').style.display='none';
       el('btnAutoreg').style.display='none';
@@ -2438,100 +2596,73 @@
       return;
     }
     document.querySelector('.progress-bar-card').style.display='block';
-    el('btnCoach').style.display='block';
-    el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'block' : 'none';
+    el('btnCoach').style.display='flex';
+    el('btnAutoreg').style.display = manual() && isObj(manual().autorregulacion) ? 'flex' : 'none';
 
-
-    if(d.sinRegistro && !soloVer){
-      body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
-    }
 
     body.innerHTML += antesHtml(d);
 
-    body.innerHTML += `<div class="cat-legend">
-      <div class="item"><span class="dot especifico"></span>Específico</div>
-      <div class="item"><span class="dot fuerza-base"></span>Fuerza base</div>
-      <div class="item"><span class="dot complementario"></span>Complementario</div>
-    </div>`;
-
     // Piezas de una tarjeta de ejercicio (se usan igual en tarjetas sueltas y en tarjetas de bloque).
     const sinRirDe = ex => ex.rir==null || (typeof ex.rir==='string' && !ex.rir.trim());
+    const CATEGORIA = {especifico: 'Específico', 'fuerza-base': 'Fuerza base', complementario: 'Complementario'};
+    const conEspacio = s => txt(s).replace(/(\d)(s|min)\b/g, '$1 $2'); // "25s" se lee "25 s"
+    const descansoTxt = ex => { const s = ex.descansoEntreSeries==null ? '' : txt(ex.descansoEntreSeries).trim(); return !s ? '' : s==='-' ? 'Sin descanso' : conEspacio(s); };
     function chipsHtml(ex){
-      const metro = metroTarget(ex);
-      const repsChip = metro && metro.target!=null
-        ? `<span class="ex-chip"><b>${metro.target}</b> reps <span class="pct">${metro.pct}%</span></span>`
-        : `<span class="ex-chip"><b>${escapeHtml(String(ex.repeticiones ?? '—'))}</b> reps</span>`;
+      const metro = metroTarget(ex), conMetro = metro && metro.target!=null, cat = CATEGORIA[ex.categoria] ? ex.categoria : 'complementario';
+      const reps = conMetro ? String(metro.target) : conEspacio(ex.repeticiones ?? '—');
+      const pausa = descansoTxt(ex);
       return `<div class="ex-chips">
-        ${isObj(ex.test) ? `<span class="ex-chip test">📏 Test ${escapeHtml(txt(ex.test.etiqueta))}</span>` : ''}
-        <span class="ex-chip"><b>${ex.series ?? '—'}</b> series</span>
-        ${repsChip}
-        <span class="ex-chip">desc. <b>${escapeHtml(fmtRestSeconds(ex.descansoEntreSeries))}</b></span>
-        ${sinRirDe(ex) ? '' : `<span class="ex-chip">RIR <b>${escapeHtml(String(ex.rir))}</b><button type="button" class="rir-info" aria-label="¿Qué es el RIR?">i</button></span>`}
+        ${isObj(ex.test) ? `<span class="ex-chip test">Test ${escapeHtml(txt(ex.test.etiqueta))}</span>` : ''}
+        <span class="ex-chip"><span class="oculto">Series por repeticiones: </span>${ex.series!=null ? `${escapeHtml(txt(ex.series))} × ` : ''}${escapeHtml(reps)}${conMetro ? ` <span class="pct">${metro.pct}%</span>` : ''}</span>
+        ${pausa ? `<span class="ex-chip"><span class="oculto">Descanso: </span>${escapeHtml(pausa)}</span>` : ''}
+        ${sinRirDe(ex) ? '' : `<span class="ex-chip">RIR ${escapeHtml(String(ex.rir))}<button type="button" class="rir-info" aria-label="¿Qué es el RIR?">i</button></span>`}
+        <span class="ex-chip cat"><span class="dot ${cat}"></span>${CATEGORIA[cat]}</span>
       </div>`;
     }
+    // Explicación del ejercicio: se ve al abrir la tarjeta. Si solo trae técnica, va aquí y no se repite abajo.
+    const conTexto = v => typeof v==='string' && !!v.trim();
     function cabeceraHtml(ex){
-      const desc = shortDesc(ex);
-      return `${desc ? `<div class="ex-desc">${escapeHtml(desc)}</div>` : ''}
-        ${isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? `<div class="ex-band-plan">${bandDot(ex.banda.sugerida)}Banda del plan: <b>${escapeHtml(bandaLabel(ex.banda.sugerida))}</b></div>` : ''}`;
+      const desc = conTexto(ex.descripcion) ? ex.descripcion : conTexto(ex.tecnica) ? ex.tecnica : '';
+      return `${desc ? `<div class="ex-desc">${mdInline(desc)}</div>` : ''}
+        ${isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? `<div class="ex-band-plan">${bandDot(ex.banda.sugerida)}<span>Banda del plan: <b>${escapeHtml(bandaLabel(ex.banda.sugerida))}</b></span></div>` : ''}`;
     }
     // Registro del ejercicio: técnica, extras, descanso, series, banda, notas y botón de completado.
+    // En modo Ver va lo mismo, sin los campos para anotar.
     function registroHtml(ex, i, st, enBloque){
       const {bilateral, timeBased} = analyzeRepType(ex);
+      const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
+      const info = `
+        ${conTexto(ex.descripcion) && ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
+        ${ex.progresion ? `<div class="ex-extra"><div class="lbl">${ico('progreso')}Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
+        ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">${ico('corte')}Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
+        ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
+        ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
+        ${restSec ? `<button type="button" class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">${ico('reloj')}Iniciar descanso · ${escapeHtml(descansoTxt(ex))}</button>` : ''}`;
+      const boton = enBloque ? '' : `<button type="button" class="done-btn" data-i="${i}">${txtHecho(!!st.completado, false)}</button>`; // en un bloque se completa el bloque entero
+      if(soloVer) return info + boton;
       // Si el ejercicio no tiene RIR planificado, no se pide RIR real (el envío a Sheets mantiene su formato).
-      const sinRir = sinRirDe(ex);
-      const rirInput = (s, si) => sinRir ? '' : `<input type="text" inputmode="numeric" data-field="porSerieRir" data-i="${i}" data-s="${si}" value="${escapeHtml(s.rir)}" placeholder="RIR">`;
+      const sinRir = sinRirDe(ex), unidad = !timeBased ? 'Reps' : /\bmin\b/i.test(txt(ex.repeticiones)) ? 'Tiempo' : 'Segundos';
       let recordHtml;
       if(st.porSerie){
-        if(bilateral){
-          const rows = st.porSerie.map((s,si)=>`
-            <div class="serie-row ${sinRir ? '' : 'serie-row-bilateral'}">
-              <div class="serie-num">Serie ${si+1}</div>
-              <input type="text" data-field="porSerieLadoA" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoA)}" placeholder="Izq (s)">
-              <input type="text" data-field="porSerieLadoB" data-i="${i}" data-s="${si}" value="${escapeHtml(s.ladoB)}" placeholder="Der (s)">
-              ${rirInput(s, si)}
-            </div>`).join('');
-          recordHtml = `<div class="series-block"><div class="series-head">Tiempo por lado${sinRir ? '' : ' · RIR'} por serie</div>${rows}</div>`;
-        } else {
-          const repLabel = timeBased ? 'tiempo' : 'reps';
-          const rows = st.porSerie.map((s,si)=>`
-            <div class="serie-row${sinRir ? ' sin-rir' : ''}">
-              <div class="serie-num">Serie ${si+1}</div>
-              <input type="text" inputmode="${timeBased?'text':'numeric'}" data-field="porSerieReps" data-i="${i}" data-s="${si}" value="${escapeHtml(s.reps)}" placeholder="${repLabel}">
-              ${rirInput(s, si)}
-            </div>`).join('');
-          recordHtml = `<div class="series-block"><div class="series-head">${timeBased?'Tiempo':'Reps'}${sinRir ? '' : ' · RIR'} por serie</div>${rows}</div>`;
-        }
+        const cols = (bilateral ? [['porSerieLadoA', 'ladoA', 'Izquierda', `${unidad.toLowerCase()} izquierda`], ['porSerieLadoB', 'ladoB', 'Derecha', `${unidad.toLowerCase()} derecha`]] : [['porSerieReps', 'reps', unidad, unidad.toLowerCase()]])
+          .concat(sinRir ? [] : [['porSerieRir', 'rir', 'RIR', 'RIR']]);
+        const filas = st.porSerie.map((s, si)=>`<div class="serie-row"><div class="serie-num">Serie ${si+1}</div>${cols.map(([campo, k, , voz])=>
+          `<input type="text" inputmode="${campo==='porSerieRir' || !timeBased ? 'numeric' : 'text'}" data-field="${campo}" data-i="${i}" data-s="${si}" value="${escapeHtml(s[k])}" placeholder="–" aria-label="Serie ${si+1}, ${voz}">`).join('')}</div>`).join('');
+        recordHtml = `<div class="series-block" style="--cols:${cols.length}">${bilateral ? `<div class="series-lado">${unidad} por lado</div>` : ''}<div class="serie-row cab" aria-hidden="true"><span></span>${cols.map(c=>`<span>${c[2]}</span>`).join('')}</div>${filas}</div>`;
       } else {
         recordHtml = `<div class="actual-grid">
-          <div class="field${sinRir ? ' full' : ''}"><label>${timeBased?'Tiempo real':'Reps reales'}</label>
-            <input type="text" data-field="repsReal" data-i="${i}" value="${escapeHtml(st.repsReal)}" placeholder="ej: 10,9,8"></div>
-          ${sinRir ? '' : `<div class="field"><label>RIR real</label>
-            <input type="text" inputmode="numeric" data-field="rirReal" data-i="${i}" value="${escapeHtml(st.rirReal)}" placeholder="ej: 1"></div>`}
+          <div class="field${sinRir ? ' full' : ''}"><label for="reps${i}">${timeBased ? 'Tiempo real' : 'Reps reales'}</label>
+            <input type="text" id="reps${i}" data-field="repsReal" data-i="${i}" value="${escapeHtml(st.repsReal)}" placeholder="ej: 10,9,8"></div>
+          ${sinRir ? '' : `<div class="field"><label for="rir${i}">RIR real</label>
+            <input type="text" id="rir${i}" inputmode="numeric" data-field="rirReal" data-i="${i}" value="${escapeHtml(st.rirReal)}" placeholder="ej: 1"></div>`}
         </div>`;
       }
-      const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
-      if(soloVer) return `
-        ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
-        ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
-        ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">✂️ Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
-        ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
-        ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
-        ${restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : ''}
-        ${enBloque ? '' : `<button class="done-btn" data-i="${i}">${st.completado ? '&#10003; Hecho' : 'Marcar como hecho'}</button>`}`; // Solo ver: sin campos de registro
-      return `
-        ${ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
-        ${ex.progresion ? `<div class="ex-extra"><div class="lbl">📈 Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
-        ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">✂️ Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
-        ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
-        ${isObj(ex.metronomo) ? `<div class="ex-extra metro">${metroBoxHtml(ex)}</div>` : ''}
-        ${restSec ? `<button class="rest-btn" data-rest="${restSec}" data-label="${escapeHtml(ex.nombre)}">⏱ Iniciar descanso (${escapeHtml(ex.descansoEntreSeries)})</button>` : ''}
+      return `${info}
         ${recordHtml}
         ${isObj(ex.banda) && ex.banda.registrar===true ? `<div class="band-box" data-i="${i}">${bandBoxInner(ex, st)}</div>` : ''}
-        <div class="actual-grid" style="margin-top:2px;">
-          <div class="field full"><label>Cómo lo realicé</label>
-            <textarea data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor, etc.">${escapeHtml(st.descripcion)}</textarea></div>
-        </div>
-        ${enBloque ? '' : `<button class="done-btn" data-i="${i}">${st.completado ? '&#10003; Completado' : 'Marcar como completado'}</button>`}`; // en un bloque se completa el bloque entero
+        <div class="field"><label for="nota${i}">Cómo lo realicé</label>
+          <textarea id="nota${i}" data-field="descripcion" data-i="${i}" placeholder="Cómo lo sentiste, ajustes, dolor…">${escapeHtml(st.descripcion)}</textarea></div>
+        ${boton}`;
     }
     const CHEVRON = '<svg class="ex-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
     function tarjeta(clave, clase, resumen, cuerpo){
@@ -2555,9 +2686,9 @@
     grupos.forEach(g=>{
       if(!g.bid || g.idx.length===1){
         const i = g.idx[0], ex = d.ejercicios[i], st = dayState[i] || defaultExState(ex);
-        const card = tarjeta('e'+i, 'exercise' + (st.completado ? ' done' : ''), `
+        const card = tarjeta('e'+i, 'exercise ej' + (st.completado ? ' done' : ''), `
           <div class="ex-sum-main"><h3>${escapeHtml(ex.nombre)}</h3>${cabeceraHtml(ex)}${chipsHtml(ex)}</div>
-          <div class="ex-side"><span class="ex-status" aria-label="${st.completado?'Completado':'Pendiente'}">&#10003;</span>${CHEVRON}</div>`,
+          <div class="ex-side"><span class="ex-status" aria-label="${st.completado?'Completado':'Pendiente'}">${ico('check')}</span>${CHEVRON}</div>`,
           registroHtml(ex, i, st));
         card.setAttribute('data-cat', ex.categoria || 'complementario');
         card.dataset.i = i;
@@ -2571,24 +2702,24 @@
       const [modo] = MODO_BLOQUE[b.modo] || ['Bloque'];
       const filas = g.idx.map((i, k)=>{
         const ex = d.ejercicios[i];
-        return `<div class="blk-row${estados[k].completado ? ' done' : ''}"><span class="blk-dot">✓</span><div class="blk-row-main"><div class="blk-name">${escapeHtml(ex.nombre)}</div>${chipsHtml(ex)}</div></div>`;
+        return `<div class="blk-row${estados[k].completado ? ' done' : ''}"><span class="blk-dot">${ico('check')}</span><div class="blk-row-main"><div class="blk-name">${escapeHtml(ex.nombre)}</div>${chipsHtml(ex)}</div></div>`;
       }).join('');
       const secciones = g.idx.map((i, k)=>{
         const ex = d.ejercicios[i];
         return `<div class="blk-ex${estados[k].completado ? ' done' : ''}" data-i="${i}" data-cat="${escapeHtml(ex.categoria || 'complementario')}">
-          <div class="blk-ex-head"><span class="ex-status">&#10003;</span><h4>${escapeHtml(ex.nombre)}</h4></div>
+          <div class="blk-ex-head"><span class="ex-status">${ico('check')}</span><h4>${escapeHtml(ex.nombre)}</h4></div>
           ${cabeceraHtml(ex)}${chipsHtml(ex)}
           <div class="blk-ex-reg">${registroHtml(ex, i, estados[k], true)}</div>
         </div>`;
       }).join('');
-      const card = tarjeta('b'+g.idx[0], 'exercise block-card' + (todos ? ' done' : ''), `
+      const card = tarjeta('b'+g.idx[0], 'exercise ej block-card' + (todos ? ' done' : ''), `
         <div class="ex-sum-main">
           <div class="block-head"><span class="block-id">${escapeHtml(txt(b.id))}</span><span class="block-modo">${modo}</span><span class="blk-count">${hechos}/${g.idx.length}</span></div>
           <div class="block-meta">${blockMetaText(b)}</div>
           ${filas}
         </div>
-        <div class="ex-side"><span class="ex-status" aria-label="${todos?'Completado':'Pendiente'}">&#10003;</span>${CHEVRON}</div>`,
-        secciones + `<button class="done-btn blk-done" data-block="${g.idx.join(',')}">${todos ? (soloVer ? '&#10003; Bloque hecho' : '&#10003; Bloque completado') : (soloVer ? 'Marcar bloque como hecho' : 'Completar bloque')}</button>`);
+        <div class="ex-side"><span class="ex-status" aria-label="${todos?'Completado':'Pendiente'}">${ico('check')}</span>${CHEVRON}</div>`,
+        secciones + `<button class="done-btn blk-done" data-block="${g.idx.join(',')}">${txtHecho(todos, true)}</button>`);
       card.dataset.i = g.idx[0];
       body.appendChild(card);
     });
@@ -2685,8 +2816,8 @@
     return lleno(st.repsReal) && (sinRir || lleno(st.rirReal));
   }
   const txtHecho = (done, bloque) => soloVer
-    ? (bloque ? (done ? '&#10003; Bloque hecho' : 'Marcar bloque como hecho') : (done ? '&#10003; Hecho' : 'Marcar como hecho'))
-    : (bloque ? (done ? '&#10003; Bloque completado' : 'Completar bloque') : (done ? '&#10003; Completado' : 'Marcar como completado'));
+    ? (bloque ? (done ? ico('check')+'Bloque hecho' : 'Marcar bloque como hecho') : (done ? ico('check')+'Hecho' : 'Marcar como hecho'))
+    : (bloque ? (done ? ico('check')+'Bloque completado' : 'Completar bloque') : (done ? ico('check')+'Completado' : 'Marcar como completado'));
   function refrescarTarjeta(card){
     const d = flatDays[viewIndex];
     const marcar = (unidad, i) => {
@@ -2780,8 +2911,8 @@
     });
     const pct = total>0 ? Math.round((done/total)*100) : 0;
     el('progressFill').style.width = pct+'%';
-    el('progressPct').textContent = pct+'% completado ('+done+'/'+total+')';
-    el('progressEta').textContent = pct>=100 ? '¡Listo! 🎉' : fmtMinutes(remainingSec)+' restantes (aprox.)';
+    el('progressPct').textContent = `${done} de ${total} ${total===1 ? 'ejercicio' : 'ejercicios'}`;
+    el('progressEta').textContent = pct>=100 ? 'Sesión completa' : 'Quedan unos '+fmtMinutes(remainingSec).replace('~', '');
   }
 
   // ---------- Rest timer (modo manos libres) ----------
@@ -2830,7 +2961,7 @@
   function pararMetro(){
     if(!metro) return;
     clearInterval(metro.timer);
-    metro.btn.textContent = '▶ Iniciar metrónomo';
+    metro.btn.textContent = 'Iniciar metrónomo';
     metro.btn.classList.remove('on');
     if(metro.dot) metro.dot.classList.remove('on');
     metro = null;
@@ -2841,7 +2972,7 @@
     const sub = +btn.dataset.sub || 0, baj = +btn.dataset.baj || 0;
     const m = metro = {btn, dot: btn.parentElement.querySelector('.metro-dot'), cuenta: btn.parentElement.querySelector('.metro-count'),
       sub, baj, ciclo: (sub+baj) || 1, fases: sub+baj > 0, obj: +btn.dataset.obj || 0, iv: 60 / +btn.dataset.bpm, beat: 0, next: ctx.currentTime + 0.15};
-    btn.textContent = '■ Detener';
+    btn.textContent = 'Detener';
     btn.classList.add('on');
     m.cuenta.innerHTML = 'Prepárate…';
     m.timer = setInterval(()=>{
@@ -2909,7 +3040,7 @@
       await LocalNotif.cancel({notifications:[{id:REST_NOTIF_ID}]});
       await LocalNotif.schedule({notifications:[{
         id: REST_NOTIF_ID,
-        title: '¡Descanso terminado! 💪',
+        title: '¡Descanso terminado!',
         body: 'A la siguiente serie: '+label,
         channelId: 'descanso',
         schedule: { at: new Date(endsAt), allowWhileIdle: true }
@@ -3001,7 +3132,7 @@
     const remaining = Math.round((restEndsAt - Date.now())/1000);
     if(remaining <= 0){
       el('rtTime').textContent = '00:00';
-      el('rtLabel').textContent = '¡Descanso terminado! 💪';
+      el('rtLabel').textContent = '¡Descanso terminado!';
       el('rtCancel').textContent = 'Listo, continuar';
       clearInterval(restInterval); restInterval = null;
       playAlarm();
@@ -3019,6 +3150,7 @@
 
   // ---------- Botón entrenador ----------
   const COACH_PROJECT_URL = 'https://claude.ai/project/01a08ba7-4090-72d3-9cf1-b9baaf130149';
+  const avisoCoach = s => { el('btnCoach').querySelector('span').textContent = s; };
   el('btnCoach').addEventListener('click', async ()=>{
     const d = flatDays[viewIndex];
     let resumen = `Estoy en la Semana ${d.semana}, ${d.nombre} de mi programa de calistenia (macrociclo ATR).\nEjercicios de hoy:\n`;
@@ -3030,12 +3162,12 @@
     resumen += '\nMi pregunta: ';
     try{
       await navigator.clipboard.writeText(resumen);
-      el('btnCoach').textContent = '✓ Copiado — pega en el chat';
+      avisoCoach('Copiado: pega en el chat');
     }catch(e){
-      el('btnCoach').textContent = 'No se pudo copiar, ábrelo igual';
+      avisoCoach('No se pudo copiar, ábrelo igual');
     }
     window.open(COACH_PROJECT_URL, '_blank');
-    setTimeout(()=>{ el('btnCoach').textContent = '🧠 Preguntar a mi entrenador'; }, 3000);
+    setTimeout(()=>{ avisoCoach('Preguntar a mi entrenador'); }, 3000);
   });
 
   // Navegación de días en el Inicio (las flechas saltan entre días de entrenamiento)
@@ -5275,6 +5407,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const clave = abierta ? abierta.key : null, scroll = window.scrollY;
     const conPlan = !!(routine && flatDays.length), dia = se.draft.division==='si' ? ` · Día ${se.dia}` : '';
     const espera = se.dia==='B' && se.diaAFin && Date.now() - new Date(se.diaAFin).getTime() < 48*3600e3;
+    el('diaSub').textContent = '';
     el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Mi ficha · último paso</span><span class="rh-rel">Test inicial${dia}</span></div>
       <div class="rh-name">🏁 Sesión de entrada${dia}</div>
       <div class="rh-date">~${minutosSesion(f, se)} min en el parque · <button type="button" class="rh-later" id="seLater">Seguir más tarde</button>${conPlan ? ' · <button type="button" class="rh-later" id="seVerPlan">Ver el plan</button>' : ''}</div>
@@ -6249,7 +6382,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const d = flatDays[viewIndex], i0 = viewIndex;
     const hechos = d.ejercicios.filter((ex,i)=>dayState[i] && dayState[i].completado).length;
     const n = siguienteEntreno(i0);
-    let prox = '<div class="ses-card"><div class="ses-next"><b>🏁 ¡Terminaste el plan!</b><span>No quedan entrenamientos. Carga tu próximo plan en Ajustes → Mi plan.</span></div></div>';
+    let prox = '<div class="ses-card"><div class="ses-next"><b>¡Terminaste el plan!</b><span>No quedan entrenamientos. Carga tu próximo plan en Ajustes → Mi plan.</span></div></div>';
     if(n>=0){
       const p = flatDays[n], dias = daysBetween(new Date(), fechaDe(n));
       const cuando = dias<=0 ? 'hoy' : dias===1 ? 'mañana' : `en ${dias} días`;
@@ -6257,13 +6390,13 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <div class="ses-next"><b>${escapeHtml(p.nombre)} ${p.intensidad ? chip(p.intensidad, ETIQUETA_INTENSIDAD[p.intensidad]) : ''}</b>
         <span>${fmtDate(fechaDe(n))} · Semana ${p.semana} · <b class="dn-cuando">${cuando}</b> · ${p.ejercicios.length} ejercicios${p.duracionEstimada ? ' · '+escapeHtml(txt(p.duracionEstimada)) : ''}</span></div></div>`;
     }
-    openInfoSheet('✅ ¡Sesión guardada!', `
+    openInfoSheet('¡Sesión guardada!', `
       <div class="pv-stats" style="margin-top:8px;">
         <div class="pv-stat"><div class="k">Completados</div><div class="v">${hechos} de ${d.ejercicios.length}</div></div>
         <div class="pv-stat"><div class="k">RPE de la sesión</div><div class="v">${dayState.rpeSesion!=null ? dayState.rpeSesion+'/10' : '—'}</div></div>
       </div>
-      ${dayState.motivoIncompleto ? `<p class="set-tip" style="margin:0 0 8px;">📝 Sin completar: ${escapeHtml(dayState.motivoIncompleto)}</p>` : ''}
-      <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>⚠️ ¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
+      ${dayState.motivoIncompleto ? `<p class="set-tip" style="margin:0 0 8px;">Sin completar: ${escapeHtml(dayState.motivoIncompleto)}</p>` : ''}
+      <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
       ${prox}
       <button class="save-btn" id="resIr">${n>=0 ? 'Ver próximo entrenamiento' : 'Ir al Inicio'}</button>`);
     let hecho = false;
@@ -6291,7 +6424,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
   // Guardar a mano con cosas pendientes: confirmar y pedir el motivo.
   function pedirMotivoIncompleto(faltan){
-    el('infoSheet').innerHTML = `<h2>⚠️ Te falta completar</h2>
+    el('infoSheet').innerHTML = `<h2>Te falta completar</h2>
       <p class="sub" style="margin-bottom:8px;">${faltan.length===1 ? 'Queda 1 pendiente' : `Quedan ${faltan.length} pendientes`}:</p>
       <ul style="margin:0 0 12px; padding-left:20px; font-size:14px; line-height:1.6;">${faltan.map(f=>`<li>${escapeHtml(f)}</li>`).join('')}</ul>
       <p class="sub" style="margin:0;">¿De verdad quieres guardar el entrenamiento así?</p>
