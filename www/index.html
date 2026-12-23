@@ -845,11 +845,13 @@
   @font-face{ font-family:Archivo; src:url(assets/archivo.woff2) format("woff2"); font-weight:400 900; font-stretch:75% 125%; font-display:swap; }
   :focus-visible{ outline:3px solid var(--text); outline-offset:2px; }
 
-  /* Pantallas: cada .pane ocupa todo el ancho; la vecina se ve solo mientras se desliza */
+  /* Pantallas: cada .pane ocupa todo el ancho. Las vecinas esperan ya dibujadas a los lados, del alto de la pantalla,
+     para que al deslizar solo haya que moverlas. */
   .wrap{ position:relative; max-width:620px; min-height:100vh; padding:0; overflow-x:hidden; overflow-x:clip; }
   body.principal .wrap{ touch-action:pan-y; }
   .pane, .settings-view.sheet.pane{ padding:calc(20px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)); }
-  .pane.vecina{ position:absolute; left:0; width:100%; min-height:100vh; }
+  body.principal .pane{ will-change:transform; }
+  .pane.vecina{ position:absolute !important; left:0; top:0; width:100%; height:100vh; overflow:hidden; contain:layout paint; pointer-events:none; }
   .pane .save-bar{ margin-bottom:12px; }
   body.deslizando{ -webkit-user-select:none; user-select:none; }
 
@@ -885,7 +887,8 @@
 
   /* Inicio */
   #dashboardView{ position:relative; padding-top:0; --ini-alto:clamp(420px, 64vh, 580px); }
-  .ini-fondo{ position:absolute; left:0; right:0; top:0; height:calc(var(--ini-alto) + 76px); overflow:hidden; background:var(--bg); -webkit-mask:linear-gradient(#000 calc(100% - 6px), transparent); mask:linear-gradient(#000 calc(100% - 6px), transparent); }
+  .ini-fondo{ position:absolute; left:0; right:0; top:0; height:calc(var(--ini-alto) + 76px); overflow:hidden; background:var(--bg); }
+  .ini-borde{ position:absolute; left:0; right:0; top:calc(var(--ini-alto) + 68px); height:12px; background:var(--bg); } /* tapa la línea fina del borde de la foto */
   .hero-media{ position:absolute; inset:0; transform-origin:50% 0; will-change:transform, opacity; }
   .hero-media img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block; }
   .ini-velo{ position:absolute; inset:0 0 -2px; background:linear-gradient(180deg, rgba(41,38,44,.88) 0%, rgba(41,38,44,.62) 22%, rgba(41,38,44,.12) 40%, rgba(41,38,44,.12) 50%, rgba(41,38,44,.82) 72%, var(--bg) 90%); }
@@ -1455,19 +1458,35 @@
     if(which==='dashboard') updateParallax();
     ajustarAtras();
   }
-  function applyTabVisibility(){
-    const conPlan = !!(routine && flatDays.length) || entradaActiva;
-    Object.keys(PANTALLAS).forEach(k=>{ el(PANTALLAS[k].vista).style.display = k===tabActual ? 'block' : 'none'; });
+  function marcarBoton(k){
     document.querySelectorAll('.nav-btn').forEach(b=>{
-      const on = b.id===PANTALLAS[tabActual].boton;
+      const on = b.id===PANTALLAS[k].boton;
       b.classList.toggle('active', on);
       if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+  }
+  // Un momento después de cada cambio, con la app quieta, se dejan listas las pantallas de los lados.
+  let prepararVecinas = null, prepararTimer = null;
+  function prepararLuego(){
+    clearTimeout(prepararTimer);
+    prepararTimer = setTimeout(()=>{ if(prepararVecinas) prepararVecinas(); }, 200);
+  }
+  ['click', 'change'].forEach(k=>document.addEventListener(k, prepararLuego)); // por si ese toque cambió sus datos
+  function applyTabVisibility(){
+    const conPlan = !!(routine && flatDays.length) || entradaActiva;
+    Object.keys(PANTALLAS).forEach(k=>{
+      const v = el(PANTALLAS[k].vista);
+      v.classList.remove('vecina'); v.inert = false;
+      v.style.transition = v.style.transform = v.style.top = '';
+      v.style.display = k===tabActual ? 'block' : 'none';
+    });
+    marcarBoton(tabActual);
     document.body.classList.toggle('principal', PRINCIPALES.includes(tabActual));
     el('diaView').classList.toggle('modo-entrada', entradaActiva);
     el('diaContenido').style.display = conPlan ? 'block' : 'none';
     el('emptyState').style.display = conPlan ? 'none' : 'block';
     el('bottomNav').style.display = 'flex';
+    prepararLuego();
   }
   PRINCIPALES.forEach(k=>el(PANTALLAS[k].boton).addEventListener('click', ()=>showTab(k)));
   document.addEventListener('click', e=>{
@@ -1480,6 +1499,7 @@
   // consume y aquí se decide qué hacer: cerrar la ventana, volver a la pantalla de origen o ir a Inicio.
   const CAPAS = ['infoOverlay','previewOverlay','fichaWizard','modoChooser','seFull','tour'];
   const capaAbierta = () => CAPAS.find(id=>el(id).classList.contains('show')) || null;
+  if('scrollRestoration' in history) history.scrollRestoration = 'manual'; // la posición de cada pestaña la maneja showTab
   let guardiaAtras = !!(history.state && history.state.miRutina), ignorarPop = false, atrasTimer = null;
   function ajustarAtras(){
     clearTimeout(atrasTimer);
@@ -1508,8 +1528,8 @@
   // ---------- Deslizar entre las pantallas principales ----------
   // La pantalla sigue al dedo y la vecina entra por el lado. Solo mueve los .pane: el parallax mueve la foto, aparte.
   (function deslizarPestanas(){
-    const pager = el('pager'), BORDE = 24, MS = 250;
-    let g = null; // {id, x0 (donde se apoyó), x (desde donde sigue al dedo), y, fase: 0 decidiendo | 1 arrastrando | 2 terminando, vecina, puntos}
+    const pager = el('pager'), BORDE = 24;
+    let g = null; // {id, x0 (donde se apoyó), x (desde donde sigue al dedo), y, fase: 0 decidiendo | 1 arrastrando | 2 terminando, ancho, vistas: [[pantalla, lado]], puntos}
     const vistaDe = k => el(PANTALLAS[k].vista);
     // Campos, video y zonas que ya se desplazan de lado conservan su propio gesto.
     function ocupado(nodo){
@@ -1519,35 +1539,42 @@
       }
       return false;
     }
-    function soltarVecina(){
-      if(!g.vecina) return;
-      const v = vistaDe(g.vecina);
-      v.classList.remove('vecina'); v.style.cssText = 'display:none;'; v.inert = false;
-      g.vecina = null;
+    const vecina = dir => PRINCIPALES[PRINCIPALES.indexOf(tabActual) + dir] || null;
+    const lista = k => vistaDe(k).classList.contains('vecina');
+    function preparar(){
+      if(reduceMotion || !PRINCIPALES.includes(tabActual)) return;
+      [-1, 1].forEach(dir=>{
+        const k = vecina(dir); if(!k) return;
+        const v = vistaDe(k), nueva = !lista(k);
+        if(nueva){
+          v.classList.add('vecina'); v.inert = true;
+          v.style.transform = `translate3d(${dir*pager.clientWidth}px, 0, 0)`;
+          v.style.display = 'block';
+        }
+        if(PANTALLAS[k].pinta) PANTALLAS[k].pinta();
+        if(nueva) v.scrollTop = scrollDe[k] || 0; // entra tal como quedó la última vez
+        if(k==='dashboard') updateParallax(scrollDe.dashboard || 0);
+      });
     }
-    function elegirVecina(dir){
-      const k = PRINCIPALES[PRINCIPALES.indexOf(tabActual) + dir] || null;
-      if(k===g.vecina) return;
-      soltarVecina();
-      g.vecina = k; g.dir = dir;
-      if(!k || reduceMotion) return;
-      if(PANTALLAS[k].pinta) PANTALLAS[k].pinta();
-      const v = vistaDe(k);
-      v.classList.add('vecina'); v.inert = true;
-      v.style.display = 'block';
-      v.style.top = (window.scrollY - (scrollDe[k] || 0)) + 'px'; // entra tal como quedó la última vez
-      if(k==='dashboard') updateParallax(scrollDe.dashboard || 0);
+    prepararVecinas = ()=>{ if(g) prepararLuego(); else if(!capaAbierta()) preparar(); };
+    window.addEventListener('resize', ()=>{ if(!g) [-1, 1].forEach(dir=>{ const k = vecina(dir); if(k && lista(k)) vistaDe(k).style.transform = `translate3d(${dir*pager.clientWidth}px, 0, 0)`; }); });
+    function empezar(){
+      g.ancho = pager.clientWidth;
+      g.vistas = [[vistaDe(tabActual), 0]];
+      if(reduceMotion) return;
+      const y = window.scrollY;
+      if([-1, 1].some(dir=>vecina(dir) && !lista(vecina(dir)))) preparar(); // gesto apenas se abrió la pantalla
+      [-1, 1].forEach(dir=>{ const k = vecina(dir); if(k){ const v = vistaDe(k); v.style.top = y + 'px'; g.vistas.push([v, dir]); } });
     }
     function mover(x){
       if(reduceMotion) return;
-      vistaDe(tabActual).style.transform = `translate3d(${x}px, 0, 0)`;
-      if(g.vecina) vistaDe(g.vecina).style.transform = `translate3d(${x + g.dir*pager.clientWidth}px, 0, 0)`;
+      g.vistas.forEach(([v, dir])=>{ v.style.transform = `translate3d(${x + dir*g.ancho}px, 0, 0)`; });
     }
     pager.addEventListener('pointerdown', e=>{
       if(g && g.fase===0) g = null; // un toque anterior que no avisó su final no bloquea los siguientes
       if(g || !e.isPrimary || e.button > 0 || !PRINCIPALES.includes(tabActual) || capaAbierta()) return;
       if(e.clientX < BORDE || e.clientX > window.innerWidth - BORDE || ocupado(e.target)) return;
-      g = {id: e.pointerId, x0: e.clientX, x: e.clientX, y: e.clientY, fase: 0, vecina: null, dir: 0, puntos: [[e.timeStamp, e.clientX]]};
+      g = {id: e.pointerId, x0: e.clientX, x: e.clientX, y: e.clientY, fase: 0, puntos: [[e.timeStamp, e.clientX]]};
     });
     pager.addEventListener('pointermove', e=>{
       if(!g || e.pointerId!==g.id || g.fase===2) return;
@@ -1557,42 +1584,39 @@
         if(Math.abs(dx) <= Math.abs(dy)*1.2){ g = null; return; } // más vertical que horizontal: solo se desplaza la página
         g.fase = 1;
         g.x = e.clientX;
-        document.body.classList.add('deslizando');
+        if(e.pointerType==='mouse') document.body.classList.add('deslizando'); // con el dedo no se selecciona texto
+        empezar();
         try{ pager.setPointerCapture(g.id); }catch(err){}
         return;
       }
       g.puntos.push([e.timeStamp, e.clientX]);
-      if(dx) elegirVecina(dx < 0 ? 1 : -1);
-      mover(g.vecina ? dx : dx*0.22); // en los extremos, tope suave
+      mover(vecina(dx < 0 ? 1 : -1) ? dx : dx*0.22); // en los extremos, tope suave
     });
     function terminar(e, cancelado){
       if(!g || e.pointerId!==g.id || g.fase===2) return;
       if(g.fase===0){ g = null; return; }
       document.body.classList.remove('deslizando');
       // Cuenta hasta donde se soltó: el último movimiento puede llegar atrasado respecto del dedo.
-      const ancho = pager.clientWidth, total = e.clientX - g.x0;
-      if(!cancelado) elegirVecina(total < 0 ? 1 : -1);
+      const ancho = g.ancho, total = e.clientX - g.x0, dir = total < 0 ? 1 : -1, destino = vecina(dir);
       const a = g.puntos.find(q=>e.timeStamp - q[0] <= 120) || g.puntos[g.puntos.length-1]; // rapidez de los últimos 120 ms
       const vel = (e.clientX - a[1]) / Math.max(e.timeStamp - a[0], 16); // px por ms
       const rapido = Math.abs(vel) > 0.3 && Math.abs(total) > 30 && Math.sign(vel)===Math.sign(total);
-      const cambia = !cancelado && !!g.vecina && (Math.abs(total) > ancho*0.25 || rapido), destino = g.vecina;
+      const cambia = !cancelado && !!destino && (Math.abs(total) > ancho*0.25 || rapido);
       g.fase = 2;
-      const actual = vistaDe(tabActual), vistas = [actual].concat(destino ? vistaDe(destino) : []);
       const listo = ()=>{
-        if(cambia && destino) g.vecina = null; else soltarVecina();
-        vistas.forEach(v=>{ v.style.transition = ''; v.style.transform = ''; });
-        if(cambia){
-          const v = vistaDe(destino);
-          v.classList.remove('vecina'); v.style.top = ''; v.inert = false;
-          showTab(destino, !reduceMotion);
-        }
+        g.vistas.forEach(([v])=>{ v.style.transition = ''; });
+        if(cambia) showTab(destino, !reduceMotion); else mover(0);
+        if(!cambia) vistaDe(tabActual).style.transform = '';
         g = null;
       };
       if(reduceMotion){ listo(); return; }
-      vistas.forEach(v=>{ v.style.transition = `transform ${MS}ms cubic-bezier(.2,.7,.3,1)`; });
-      void actual.offsetWidth;
-      mover(cambia ? -g.dir*ancho : 0);
-      setTimeout(listo, MS + 10);
+      // Sigue con la rapidez que traía el dedo: mientras más rápido se suelta, antes llega.
+      const x = e.clientX - g.x, falta = cambia ? ancho - Math.min(Math.abs(x), ancho) : Math.abs(x);
+      const ms = Math.round(Math.min(320, Math.max(180, 2.4*falta / Math.max(Math.abs(vel), 0.01))));
+      g.vistas.forEach(([v])=>{ v.style.transition = `transform ${ms}ms cubic-bezier(.25,.6,.35,1)`; });
+      if(cambia) marcarBoton(destino);
+      mover(cambia ? -dir*ancho : 0);
+      setTimeout(listo, ms + 20);
     }
     pager.addEventListener('pointerup', e=>{
       if(g && g.fase===1) noTocar = e.timeStamp + 400;
@@ -2111,9 +2135,14 @@
   }
 
   // ---------- Progreso ----------
+  // Cambia el contenido solo si es distinto: así preparar una pantalla que ya estaba lista no cuesta nada.
+  function ponerHtml(nodo, html){
+    if(nodo._html===html && nodo.firstChild) return;
+    nodo._html = html; nodo.innerHTML = html;
+  }
   function renderProgreso(){
     const h = routine ? testResultsHtml() : '';
-    el('progresoBody').innerHTML = h ? `<div class="ses-card">${h}</div>` : '<div class="vacio">Aún no hay resultados. Cuando hagas un test de tu plan, aparecerá aquí.</div>';
+    ponerHtml(el('progresoBody'), h ? `<div class="ses-card">${h}</div>` : '<div class="vacio">Aún no hay resultados. Cuando hagas un test de tu plan, aparecerá aquí.</div>');
   }
 
   // ⓘ junto al RIR: explica qué es, sin abrir ni cerrar la tarjeta.
@@ -2336,8 +2365,8 @@
     }
     const flecha = (nav, txtNav, ok, trazo) => `<button type="button" class="ini-flecha" data-nav="${nav}" aria-label="${txtNav}" ${ok ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg></button>`;
     const dato = (k, val, extra = '') => `<div class="ini-dato"><div class="k">${k}</div><div class="v${String(val).length > 7 ? ' largo' : ''}">${escapeHtml(String(val))}${extra}</div></div>`;
-    el('dashboardView').innerHTML = `
-      <div class="ini-fondo" aria-hidden="true"><div class="hero-media">${v.foto}</div><div class="ini-velo"></div></div>
+    ponerHtml(el('dashboardView'), `
+      <div class="ini-fondo" aria-hidden="true"><div class="hero-media">${v.foto}</div><div class="ini-velo"></div></div><div class="ini-borde" aria-hidden="true"></div>
       <div class="ini-sup">
         <p class="ini-frase">${fraseDelDia()}</p>
         <div class="ini-semana">${flecha('prev', 'Semana anterior', v.prev, 'M15 5l-7 7 7 7')}<span aria-live="polite">${v.semana}</span>${flecha('next', 'Semana siguiente', v.next, 'M9 5l7 7-7 7')}</div>
@@ -2350,7 +2379,7 @@
         ${tarjetaIr('dia', 'Tu sesión', v.pie, ICO_PLAY, 'naranjo grande')}
         ${tarjetaIr('detector', 'Detector', 'Analiza tu técnica en video', ICO_DETECTOR)}
         ${tarjetaIr('movilidad', 'Movilidad', 'Ejercicios por zona del cuerpo', ICO_MOVILIDAD)}
-      </div>`;
+      </div>`);
     updateParallax();
   }
 
