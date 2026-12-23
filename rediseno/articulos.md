@@ -1,6 +1,6 @@
-# Artículos de Aprende (borrador para aprobar)
+# Artículos de Aprende (texto aprobado)
 
-Todavía no están en la app. «[Botón]» y «[Desplegable]» indican cómo se verán. Las series y los segundos de los ejemplos son inventados para enseñar: no son una receta para ti.
+Ya están en la app: para cambiarlos se edita `www/articulos.js`. «[Botón]» y «[Desplegable]» indican cómo se verán. Las series y los segundos de los ejemplos son inventados para enseñar: no son una receta para ti.
 
 ---
 

@@ -1215,6 +1215,39 @@
   .mc-dia.desc, .mc-dia.desc .mc-f b{ color:var(--text-muted); }
   .mc-ok .ico-l{ width:14px; height:14px; stroke-width:3; }
 
+  /* Artículos */
+  .ap-lista{ display:flex; flex-direction:column; gap:16px; margin-top:16px; }
+  .art-simple, .art-sec{ margin-bottom:16px; padding:16px 18px; border-radius:26px; }
+  .art-simple{ background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
+  .art-simple p{ margin:0; font-size:16px; line-height:1.45; font-weight:600; }
+  .art-sec{ background:var(--surface); box-shadow:var(--neu-oscuro); }
+  .art-simple h2, .art-sec h2{ margin:0 0 6px; font-size:18px; line-height:22px; font-weight:850; font-stretch:112%; }
+  .art, .man-body .art li{ font-size:15px; line-height:1.55; color:var(--text); }
+  .art p{ margin:0 0 10px; } .art > :last-child{ margin-bottom:0; }
+  .art ul, .art ol{ margin:0 0 12px; padding-left:20px; } .art li{ margin-bottom:6px; }
+  .art ul.malo{ padding:0; list-style:none; } .art .malo li{ display:flex; gap:9px; } .art .malo .ico-l{ width:16px; height:16px; margin-top:4px; }
+  .art blockquote{ margin:0 0 12px; padding:12px 14px; border-radius:16px; background:var(--surface-2); }
+  .art-fila{ margin-bottom:10px; padding:12px 14px; border-radius:16px; background:var(--surface-2); }
+  .art-fila > b{ font-size:16px; font-weight:800; }
+  .art-fila dl{ margin:4px 0 0; } .art-fila dl > div{ margin-top:4px; }
+  .art-fila dt{ display:inline; font-size:14px; color:var(--text-muted); } .art-fila dt::after{ content:": "; }
+  .art-fila dd{ display:inline; margin:0; font-size:15px; }
+  .art-datos{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:4px 0 12px; }
+  .art-datos b, .gtg-res b{ display:block; font-size:25px; line-height:29px; font-weight:850; font-stretch:112%; color:var(--accent); }
+  .art-datos b{ font-size:22px; white-space:nowrap; }
+  .art-datos span, .gtg-res span{ font-size:14px; line-height:1.3; display:block; }
+  .gtg{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .gtg label{ font-size:14px; font-weight:700; }
+  .gtg input{ display:block; width:100%; min-height:50px; margin-top:6px; padding:0 14px; border:none; border-radius:16px; background:var(--hundido); box-shadow:var(--neu-hundido); color:var(--text); font-family:inherit; font-size:18px; font-weight:750; }
+  .gtg-res{ display:flex; gap:32px; min-height:50px; }
+  .art-preg{ border-top:1px solid var(--border); } .art-preg:first-child{ border-top:none; }
+  .art-preg > summary{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; padding:6px 0; font-weight:700; cursor:pointer; list-style:none; }
+  .art-preg > summary::-webkit-details-marker{ display:none; }
+  .art-preg > summary::after{ content:""; flex:none; width:7px; height:7px; margin-right:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .art-preg[open] > summary::after{ transform:rotate(225deg); }
+  .art-btn{ width:100%; min-height:56px; margin:4px 0 18px; border:none; border-radius:28px; background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); font-family:inherit; font-size:17px; font-weight:800; cursor:pointer; }
+  .art-fuentes{ margin:0 4px; font-size:14px; line-height:1.6; color:var(--text-muted); } .art-fuentes a{ display:inline-block; padding:4px 2px; color:var(--accent-soft); }
+
   /* Movilidad */
   .mov{ margin-bottom:16px; border-radius:26px; background:var(--claro); color:var(--negro); box-shadow:var(--neu-claro); }
   .mov[open]{ background:var(--accent); box-shadow:var(--neu-naranjo); }
@@ -1356,12 +1389,18 @@
   <main class="pane" id="aprendeView" data-pane="aprende" style="display:none;">
     <header class="ph"><h1 class="ph-t">Aprende</h1><p class="ph-sub">Entiende tu plan y el porqué de cada fase.</p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
     <button type="button" class="tj naranjo" data-ir="plan" id="btnMiPlan"><span class="tj-txt"><b>Mi plan</b><small>Fases, microciclo, reglas y tests</small></span><svg class="tj-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div id="aprendeLista" class="ap-lista"></div>
   </main>
 
   <!-- Pantallas secundarias: se abren desde una principal y no se deslizan -->
   <main class="pane" id="planView" data-pane="plan" style="display:none;">
     <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t">Mi plan</h1><p class="ph-sub" id="planSub"></p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
     <div id="planBody"></div>
+  </main>
+
+  <main class="pane" id="articuloView" data-pane="articulo" style="display:none;">
+    <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t" id="artTitulo"></h1><p class="ph-sub" id="artSub"></p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <div id="articuloBody"></div>
   </main>
 
   <main class="pane" id="detectorView" data-pane="detector" style="display:none;">
@@ -1583,6 +1622,7 @@
   <div class="sheet" id="previewSheet"></div>
 </div>
 
+<script src="articulos.js"></script>
 <script>
 (function(){
   const LS_ROUTINE = 'calistenia_rutina';
@@ -1814,7 +1854,8 @@
     dia: {vista: 'diaView', boton: 'tabDashboard', padre: 'dashboard'},
     detector: {vista: 'detectorView', boton: 'tabDashboard', padre: 'dashboard'},
     movilidad: {vista: 'movilidadView', boton: 'tabDashboard', padre: 'dashboard'},
-    plan: {vista: 'planView', boton: 'tabAprende', padre: 'aprende', pinta: ()=>renderPlanView()}
+    plan: {vista: 'planView', boton: 'tabAprende', padre: 'aprende', pinta: ()=>renderPlanView()},
+    articulo: {vista: 'articuloView', boton: 'tabAprende', padre: 'aprende', pinta: ()=>renderArticulo()}
   };
   let tabActual = 'dashboard';
   let entradaActiva = false; // la sesión de entrada (test inicial) se está haciendo en Tu sesión
@@ -1822,7 +1863,7 @@
   function showTab(which, pintada){
     if(!PANTALLAS[which]) which = 'dashboard';
     const cambia = which !== tabActual, p = PANTALLAS[which];
-    if(cambia && PRINCIPALES.includes(tabActual)) scrollDe[tabActual] = window.scrollY;
+    if(cambia && (PRINCIPALES.includes(tabActual) || tabActual==='articulo')) scrollDe[tabActual] = window.scrollY;
     if(which!=='dia') salirEntrada(); // al ir a otra pantalla se deja la sesión (queda el borrador)
     tabActual = which;
     applyTabVisibility();
@@ -1832,7 +1873,7 @@
       renderEntradaDia();
       if(seTourPendiente){ seTourPendiente = false; setTimeout(()=>{ if(entradaActiva && !tour) startTour('entrada'); }, 450); }
     }
-    if(cambia) window.scrollTo(0, p.padre ? 0 : scrollDe[which] || 0);
+    if(cambia) window.scrollTo(0, p.padre && which!=='articulo' ? 0 : scrollDe[which] || 0);
     if(which==='dashboard') updateParallax();
     ajustarAtras();
   }
@@ -1869,7 +1910,12 @@
   PRINCIPALES.forEach(k=>el(PANTALLAS[k].boton).addEventListener('click', ()=>showTab(k)));
   document.addEventListener('click', e=>{
     if(e.target.closest('[data-atras]')){ showTab(PANTALLAS[tabActual].padre); return; }
-    const b = e.target.closest('[data-ir]'); if(b) showTab(b.dataset.ir);
+    const art = e.target.closest('[data-articulo]'); if(art){ abrirArticulo(art.dataset.articulo); return; }
+    const b = e.target.closest('[data-ir]'); if(!b) return;
+    // Mi plan y Movilidad vuelven al artículo si se abrieron desde ahí.
+    const p = PANTALLAS[b.dataset.ir];
+    if(p && p.padre){ p.origen = p.origen || p.padre; p.padre = tabActual==='articulo' ? 'articulo' : p.origen; }
+    showTab(b.dataset.ir);
   });
 
   // ---------- Botón atrás del celular ----------
@@ -2578,6 +2624,53 @@
     if(n) n.focus({preventScroll: true});
     if(el('progresoBody').getBoundingClientRect().top < 0) window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   });
+
+  // ---------- Aprende: artículos (el contenido está en articulos.js) ----------
+  const ARTICULOS = Array.isArray(window.ARTICULOS) ? window.ARTICULOS : [];
+  let articuloActual = null;
+  el('aprendeLista').innerHTML = ARTICULOS.map(a=>`<button type="button" class="tj" data-articulo="${escapeHtml(a.id)}"><span class="tj-txt"><b>${escapeHtml(a.titulo)}</b><small>${escapeHtml(a.resumen)}</small></span><svg class="tj-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+  function abrirArticulo(id){
+    articuloActual = ARTICULOS.find(a=>a.id===id); if(!articuloActual) return;
+    el('articuloBody')._html = null; scrollDe.articulo = 0; // siempre parte arriba y con las secciones cerradas
+    showTab('articulo');
+  }
+  const artTxt = s => mdInline(s).replace(/ × /g, '\u00a0×\u00a0').replace(/(\d) (s|min|kg|reps?|%)(?![\wáéíóú])/g, '$1\u00a0$2').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // Cada fila de una tabla es una ficha: en el celular se lee sin desplazar hacia el lado.
+  const artTabla = ({cab, filas}) => filas.map(f=>`<div class="art-fila"><b>${/^\d/.test(f[0]) ? `${escapeHtml(cab[0].replace(/s$/, /^\d+$/.test(f[0]) ? '' : 's'))} ` : ''}${artTxt(f[0])}</b><dl>${f.slice(1).map((v, i)=>`<div><dt>${artTxt(cab[i+1])}</dt><dd>${artTxt(v)}</dd></div>`).join('')}</dl></div>`).join('');
+  function faseActualTxt(){
+    const m = manual(), fases = m && isObj(m.macrociclo) ? arr(m.macrociclo.fases).filter(isObj) : [];
+    if(!fases.length) return 'Cuando cargues un plan con macrociclo, aquí verás en qué fase estás hoy.';
+    const sem = semanaActual(), f = fases.find(x=>arr(x.semanas).includes(sem));
+    return f ? `Hoy estás en **${txt(f.nombre)}** · ${textoSemana(flatDays[rawTodayOffset()]).toLowerCase()}.` : 'Hoy estás fuera de las fechas de tu plan.';
+  }
+  function artBloque(b, malo){
+    if(typeof b==='string') return `<p>${artTxt(b)}</p>`;
+    if(b.lista) return `<ul class="${malo ? 'malo' : ''}">${b.lista.map(x=>`<li>${malo ? ico('equis') : ''}<span>${artTxt(x)}</span></li>`).join('')}</ul>`;
+    if(b.pasos) return `<ol>${b.pasos.map(x=>`<li>${artTxt(x)}</li>`).join('')}</ol>`;
+    if(b.tabla) return artTabla(b.tabla);
+    if(b.cita) return `<blockquote>${artTxt(b.cita)}</blockquote>`;
+    if(b.datos) return `<div class="art-datos">${b.datos.map(([v, k])=>`<div><b>${escapeHtml(v)}</b><span>${escapeHtml(k)}</span></div>`).join('')}</div>`;
+    if(b.preguntas) return b.preguntas.map(([q, r])=>`<details class="art-preg"><summary>${artTxt(q)}</summary><p>${artTxt(r)}</p></details>`).join('');
+    if(b.faseActual) return `<p>${artTxt(faseActualTxt())}</p>`;
+    if(b.calculadora==='gtg') return `<div class="gtg"><label>Tu máximo<input type="text" inputmode="numeric" maxlength="3" id="gtgMax" value="10" autocomplete="off"></label><label>Series al día<input type="text" inputmode="numeric" maxlength="2" id="gtgSeries" value="6" autocomplete="off"></label></div><div class="gtg-res" id="gtgRes" aria-live="polite">${gtgRes('10', '6')}</div>`;
+    return '';
+  }
+  // Mitad del máximo hacia abajo, mínimo 1. Es solo para mirar: no toca los registros.
+  function gtgRes(maximo, series){
+    if(!esEntero(maximo, 1, 200) || !esEntero(series, 1, 20)) return '<p>Escribe un máximo de 1 a 200 y de 1 a 20 series.</p>';
+    const reps = Math.max(1, Math.floor(+maximo/2)), total = reps * +series;
+    return `<div><b>${reps}</b><span>${reps===1 ? 'rep' : 'reps'} por serie</span></div><div><b>${total}</b><span>en el día</span></div>`;
+  }
+  function renderArticulo(){
+    const a = articuloActual; if(!a){ showTab('aprende'); return; }
+    el('artTitulo').textContent = a.titulo; el('artSub').textContent = a.bajada;
+    ponerHtml(el('articuloBody'), `<section class="art-simple"><h2>En simple</h2><p>${artTxt(a.simple)}</p></section>` + a.secciones.map(s=>{
+        const cuerpo = `<div class="art">${s.contenido.map(b=>artBloque(b, /^Errores/.test(s.titulo))).join('')}</div>`;
+        return s.abierta ? `<section class="art-sec"><h2>${escapeHtml(s.titulo)}</h2>${cuerpo}</section>`
+          : `<details class="man-sec"><summary><span class="man-t">${escapeHtml(s.titulo)}</span></summary><div class="man-body">${cuerpo}</div></details>`;
+      }).join('') + `<button type="button" class="art-btn" data-ir="${a.boton.ir}">${escapeHtml(a.boton.texto)}</button><p class="art-fuentes"><b>Fuentes:</b> ${artTxt(a.fuentes)}</p>`);
+  }
+  el('articuloBody').addEventListener('input', e=>{ if(e.target.closest('.gtg')) el('gtgRes').innerHTML = gtgRes(el('gtgMax').value, el('gtgSeries').value); });
 
   // ---------- Movilidad: ejercicios por zona ----------
   const ZONAS_MOVILIDAD = [
