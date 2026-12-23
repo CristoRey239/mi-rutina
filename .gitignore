@@ -15,3 +15,6 @@ android/local.properties
 # Configuración local de Claude Code
 .claude/
 android/wear/build/
+
+# Web solo con el Detector: se genera con detector-web/crear.py
+detector-web/sitio/

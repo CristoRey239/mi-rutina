@@ -96,6 +96,11 @@ npm install          # solo la primera vez
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-23 (rediseño, rama `rediseno-web`).
 
+## Web solo con el Detector (para compartir con amigos)
+
+- Sitio aparte: https://famous-phoenix-652144.netlify.app (site id `9b9c8160-ab38-42f6-9c9d-4749dd25b9b4`). **No confundir con el de la app.** Sin plan, registros ni Google Sheets: los análisis quedan en el celular de cada persona.
+- Se genera, no se edita a mano: `python3 detector-web/crear.py` toma el Detector de `www/` y deja la página en `detector-web/sitio/` (fuera de git). Si cambia el Detector en `www/`, correrlo de nuevo y publicar esa carpeta en ese sitio. Si el script avisa que una pieza cambió, ajustarlo.
+
 ## Historial resumido (hasta 2026-12-23)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
