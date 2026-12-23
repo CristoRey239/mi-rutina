@@ -70,6 +70,8 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - Umbrales en `U` de `detector.js`; si cambian las reglas, subir `VERSION_REGLAS`. No ajustar umbrales solo para que calce un video.
 - Verificado con video real solo front lever half y full. El resto está "En prueba": muestra mediciones, sin veredicto. No evaluar escápulas ni activación muscular; el codo no se usa para corregir. `DET_GESTOS` son recordatorios generales, no medidos.
 - La GPU de algunos Android no detecta a nadie sin avisar: se compara con CPU. El resultado se reproduce con cuadros guardados en memoria, porque reabrir el video quedaba en negro.
+- **Reconocer mi ejercicio** (primera opción, `det.auto`): `reconocer()` de `detector.js` prueba cada elemento con reglas de forma (`R`, `FILTROS`, `piernasDe`) y devuelve lo que vio, primero lo que más dura. Si nada calza dice que no lo reconoce; nunca adivina. Se corrige en el resultado sin releer el video (`detElegirEs` → `medirComo`), hasta guardar. Con codos doblados mide igual, pero sin veredicto (`doblados`).
+- Reconocimiento probado con 11 videos reales (front lever, planche, handstand, combos y uno sin ejercicio); dominadas, muscle up, flexiones y fondos solo con datos simulados. Pendientes, esperan videos del usuario: muscle up en L, front lever SAT, planche maltese.
 - Historial en `calistenia_detector`; se envía a la hoja `Detector` al guardar. Los videos de prueba no van a git.
 
 ## Diseño
@@ -109,6 +111,7 @@ npm install          # solo la primera vez
 - 17-nov: widgets del celular "Qué llevar hoy" y "Entrenamiento de hoy" (ver sección "Widgets del celular").
 - 01-dic: con un plan cargado manda el plan: la sesión de entrada pendiente ya no aparece en Inicio ni se abre sola en Registro (solo desde Ajustes → Mi ficha), al cargar un plan se cierra si estaba abierta, y la ficha no se abre sola al iniciar.
 - 23-dic: ficha recortada, skills según la hoja de ruta, sin sesión de entrada (anula lo del 10-nov) y dos artículos nuevos en Aprende: IA y conceptos.
+- 23-dic: el Detector reconoce solo el ejercicio (primera opción). Reglas v2: sobre 45° el tronco ya no cuenta como hold de front lever.
 - 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Publicado en Netlify y compilado en APK el mismo día. En `MainActivity`, Atrás vuelve dentro de la app (usa el historial web de `ajustarAtras`) y desde el Inicio la deja en segundo plano.
 
 ## Notas para trabajar

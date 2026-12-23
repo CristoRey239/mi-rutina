@@ -5,7 +5,7 @@
 // a Google (odml.pa.googleapis.com). No subir de versión sin revisar eso.
 (function(raiz){
   'use strict';
-  const VERSION_REGLAS = 1; // súbela si cambia un umbral o un cálculo: queda guardada con cada resultado
+  const VERSION_REGLAS = 2; // súbela si cambia un umbral o un cálculo: queda guardada con cada resultado
   const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/';
   const MOD = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/';
   const CACHE = 'mirutina-detector-0.10.35';
@@ -24,6 +24,7 @@
     perdidaMax: 5,       // grados que puede caer el tronco y seguir en "tu mejor posición". Provisorio.
     holdMin: 0.5,        // segundos
     codoMin: 140, troncoMin: -15,
+    troncoMax: 45,       // más arriba ya no es un hold horizontal: es una subida (front lever raise) o ir invertido
     alturaPies: 0.15,    // cuánto suben los tobillos sobre el piso, en largos de tronco
     fueraMin: 0.03,      // parte del video con el tronco lejos de la horizontal que basta para confiar en el piso
     huecoMax: 0.3        // segundos sin ver el cuerpo que se rellenan; más que eso corta el hold
@@ -328,15 +329,15 @@
   const sePisa = s => s.tronco.filter(x=>x < U.troncoMin).length > U.fueraMin*s.n;
   const abajo = (a, b, i, s) => (s.P[a][i].y - s.P[b][i].y)/s.largoTronco; // cuánto más abajo está a que b, en largos de tronco
   const HOLDS = {
-    'front-lever': s => { const piso = sePisa(s); return i => s.codo[i] > U.codoMin && s.tronco[i] > U.troncoMin
-      && (piso ? s.piso - s.P.tobillo[i].y > U.alturaPies*s.largoTronco : abajo('hombro', 'muneca', i, s) > 0.5); },
+    'front-lever': (s, codoMin) => { const piso = sePisa(s); return i => s.codo[i] > codoMin && s.tronco[i] > U.troncoMin && s.tronco[i] < U.troncoMax
+      && (piso ? s.piso - s.P.tobillo[i].y > U.alturaPies*s.largoTronco : abajo('hombro', 'muneca', i, s) > (codoMin < U.codoMin ? 0.35 : 0.5)); },
     // En prueba. Planche: manos bajo los hombros, tronco cerca de la horizontal y pies en el aire.
-    planche: s => i => s.codo[i] > U.codoMin && Math.abs(s.tronco[i]) < 25 && abajo('muneca', 'hombro', i, s) > 0.4 && abajo('muneca', 'tobillo', i, s) > 0.3,
+    planche: (s, codoMin) => i => s.codo[i] > codoMin && Math.abs(s.tronco[i]) < 25 && abajo('muneca', 'hombro', i, s) > 0.4 && abajo('muneca', 'tobillo', i, s) > 0.3,
     // En prueba. Handstand: manos bajo los hombros, cadera sobre los hombros y pies sobre la cadera.
     handstand: s => i => abajo('muneca', 'hombro', i, s) > 0.4 && abajo('hombro', 'cadera', i, s) > 0.7 && abajo('cadera', 'tobillo', i, s) > 0.5
   };
-  function medirHold(s, elemento, variante){
-    const comun = HOLDS[elemento](s), piernas = PIERNAS[variante];
+  function medirHold(s, elemento, variante, codoMin = U.codoMin){
+    const comun = HOLDS[elemento](s, codoMin), piernas = PIERNAS[variante];
     const h = tramoMasLargo(s, i=>comun(i) && (!piernas || piernas(s, i)));
     if(!h) throw new ErrorDetector('sinHold');
     const t = s.t.slice(h.a, h.b+1), med = a => mediana(a.slice(h.a, h.b+1));
@@ -357,7 +358,7 @@
     return Object.assign(r, {ref, corte: k, mejorSeg: k >= t.length ? h.seg : k ? t[k-1]-t[0] : 0, caida: ref - mediana(T.filter((x, i)=>t[t.length-1]-t[i] <= 0.5))});
   }
   // En prueba. Repeticiones: subidas del hombro respecto de la muñeca, en largos de brazo.
-  function medirReps(s, elemento, variante){
+  function medirReps(s, elemento, variante, filtro){
     const brazo = percentil(s.P.hombro.map((h, i)=>Math.hypot(h.x-s.P.codo[i].x, h.y-s.P.codo[i].y) + Math.hypot(s.P.codo[i].x-s.P.muneca[i].x, s.P.codo[i].y-s.P.muneca[i].y)), 95);
     const y = s.P.hombro.map((h, i)=>(s.P.muneca[i].y - h.y)/brazo), minimo = elemento==='empuje' ? 0.2 : 0.35;
     // Valles y cimas alternados: solo cuentan los giros mayores que el mínimo.
@@ -374,6 +375,7 @@
       const mueve = Math.hypot(Math.max(...M.map(p=>p.x))-Math.min(...M.map(p=>p.x)), Math.max(...M.map(p=>p.y))-Math.min(...M.map(p=>p.y)))/brazo;
       if(mueve > 0.4 || !s.valido.slice(a, b+1).every(Boolean)) continue; // las manos se soltaron: se bajó de la barra o se paró
       if(variante==='muscle-up' && y[b] < 0.3) continue;                 // no pasó por encima de la barra
+      if(filtro && !filtro(a, b, y)) continue;
       let i = a, j = b; while(i < b && y[i] < y[a]+0.1*amp) i++; while(j > a && y[j] > y[a]+0.9*amp) j--;
       reps.push({a, b, ini: s.t[a], fin: s.t[b], amp, vel: 0.8*amp/Math.max(1/FPS, s.t[j]-s.t[i])});
     }
@@ -382,9 +384,65 @@
     return {tipo: 'reps', a: reps[0].a, b: reps[reps.length-1].b, ini: reps[0].ini, fin: reps[reps.length-1].fin,
       reps: reps.map(r=>({ini: r.ini, fin: r.fin, recorrido: Math.round(r.amp/A*100), velocidad: Math.round(r.vel/V*100)}))};
   }
+
+  // ---------- Reconocer el ejercicio ----------
+  // Prueba cada elemento conocido contra las posturas medidas y se queda con los que aparecen de verdad. No es un modelo
+  // entrenado: son reglas de forma, así que solo reconoce lo que está aquí. Devuelve una lista, primero lo que más dura:
+  // [{elem, vari, seg, m, doblados}]. Lista vacía = no calza con nada conocido.
+  const R = {
+    minHold: 0.8,     // segundos de un hold para nombrarlo
+    minSubida: 0.35,  // segundos que toma al menos una subida de verdad; menos es un movimiento suelto
+    codoSuelto: {'front-lever': 95, planche: 125}, // aquí se busca también con los codos doblados (touch, victorian, agarres anchos)
+    separados: 0.5,   // distancia entre tobillos, en largos de tronco, para hablar de straddle
+    estirado: 140, doblado: 115 // codo en los dos extremos de una repetición
+  };
+  const tramoMed = (a, h) => mediana(a.slice(h.a, h.b+1));
+  function piernasDe(datos, s, h){
+    const c = tramoMed(s.cadera, h), r = tramoMed(s.rodilla, h);
+    const sep = mediana(datos.puntos.slice(h.a, h.b+1).map(p=>p ? Math.hypot(p[27].x-p[28].x, p[27].y-p[28].y)/s.largoTronco : null));
+    if(c > 140 && r > 145) return sep > R.separados ? 'straddle' : 'full';
+    if(c > 140) return 'half';
+    return c < 95 ? 'tuck' : 'adv-tuck';
+  }
+  // Cara hacia arriba o hacia abajo: distingue el front lever del back lever, que de perfil tienen la misma silueta.
+  const bocaAbajo = (datos, s, h) => mediana(datos.puntos.slice(h.a, h.b+1).map(p=>p ? (p[0].y - (p[7].y+p[8].y)/2)/s.largoTronco : null)) > 0.04;
+  const FILTROS = {
+    dominada: s => (a, b, y) => s.tronco[a] < -45 && s.tronco[b] < -45 && y[a] < -0.6 && y[b] < 0.3 && s.codo[a] > R.estirado && s.codo[b] < R.doblado,
+    'muscle-up': s => (a, b, y) => s.tronco[a] < -30 && s.tronco[b] < -30 && y[a] < -0.5 && y[b] >= 0.3,
+    flexion: s => (a, b, y) => Math.abs(s.tronco[a]) < 40 && Math.abs(s.tronco[b]) < 45 && y[a] > -0.1 && s.codo[a] < R.doblado && s.codo[b] > R.estirado && Math.abs(abajo('muneca', 'tobillo', b, s)) < 0.6,
+    fondo: s => (a, b, y) => s.tronco[a] < -35 && s.tronco[b] < -45 && y[a] > -0.1 && s.codo[a] < R.doblado && s.codo[b] > R.estirado && abajo('tobillo', 'muneca', b, s) > 0.4
+  };
+  // Mide como el ejercicio indicado. Si con los codos estirados casi no aparece, prueba aceptándolos doblados y lo avisa.
+  function medirComo(s, elem, vari){
+    if(!HOLDS[elem]) return {m: medirReps(s, elem, vari), doblados: false};
+    let m = null, n = null, error;
+    try{ m = medirHold(s, elem, vari); }catch(e){ error = e; }
+    if(R.codoSuelto[elem]) try{ n = medirHold(s, elem, vari, R.codoSuelto[elem]); }catch(e){}
+    if(n && (!m || m.seg < 0.5*n.seg)) return {m: n, doblados: true};
+    if(!m) throw error;
+    return {m, doblados: false};
+  }
+  function reconocer(datos, s){
+    const L = [];
+    for(const elem of Object.keys(HOLDS)) try{
+      const suelto = R.codoSuelto[elem] || U.codoMin, h = medirHold(s, elem, null, suelto);
+      if(h.seg < R.minHold || (elem==='front-lever' && bocaAbajo(datos, s, h))) continue;
+      const vari = elem==='handstand' ? null : piernasDe(datos, s, h);
+      let x = null; try{ x = medirComo(s, elem, vari); }catch(e){}
+      if(!x || x.m.seg < 0.5*h.seg) x = {m: h, doblados: tramoMed(s.codo, h) <= U.codoMin}; // la variante no se ve clara
+      L.push({elem, vari, seg: x.m.seg, m: x.m, doblados: x.doblados});
+    }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
+    for(const [elem, vari] of [['tiron','muscle-up'],['tiron','dominada'],['empuje','flexion'],['empuje','fondo']]) try{
+      const forma = FILTROS[vari](s), m = medirReps(s, elem, vari, (a, b, y)=>s.t[b]-s.t[a] >= R.minSubida && forma(a, b, y));
+      const seg = m.reps.reduce((n, r)=>n + 2*(r.fin-r.ini), 0); // subida y bajada
+      if(seg >= R.minHold) L.push({elem, vari, seg, m, doblados: false});
+    }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
+    return L.sort((a, b)=>b.seg-a.seg);
+  }
+
   const medir = (s, elemento, variante) => HOLDS[elemento] ? medirHold(s, elemento, variante) : medirReps(s, elemento, variante);
 
-  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, abrirArchivo, cerrarVideo, leerVideo, hayMasPersonas, serieCuerpo, medir, sePisa, mediana, movil, percentil, savgol, angulo};
+  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, abrirArchivo, cerrarVideo, leerVideo, hayMasPersonas, serieCuerpo, medir, medirComo, reconocer, sePisa, mediana, movil, percentil, savgol, angulo};
   raiz.DetectorTecnica = api;
   if(typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

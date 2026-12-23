@@ -1193,6 +1193,7 @@
   .det-preciso input{ flex:none; width:24px; height:24px; margin:0; accent-color:var(--accent); }
   .det-preciso b{ display:block; font-size:15px; } .det-preciso small{ font-size:14px; line-height:1.4; color:var(--text-muted); }
   .det-btn{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 16px; } .det-btn .ico-l{ width:24px; height:24px; }
+  .det-corregir .det-vars{ margin:0 0 8px; } .det-tambien{ margin:10px 0 0; }
   .det-sec{ display:block; width:100%; margin:0 0 16px; }
   .det-pie{ margin:0 4px 16px; font-size:14px; line-height:1.5; text-align:center; color:var(--text-muted); } .det-pie:empty{ display:none; }
   .det-video{ position:relative; margin:0 auto 18px; border-radius:24px; overflow:hidden; background:#1C191F; }
@@ -2625,6 +2626,7 @@
   const detGuardados = () => { try{ return arr(JSON.parse(localStorage.getItem(LS_DETECTOR) || '[]')).filter(isObj); }catch(e){ return []; } };
   const DET_PRUEBA = '<span class="det-pr">En prueba</span>';
   const DET_ERRORES = {
+    sinReconocer: ['No reconocí el ejercicio', 'Prefiero no adivinar. Puede ser un ejercicio que todavía no conozco, o que no se vea bien de perfil y con el cuerpo completo.'],
     formato: ['No pude abrir ese video', 'Puede estar en un formato que este navegador no lee (pasa con HEVC, el de alta eficiencia). En la cámara elige el formato más compatible (H.264) y graba de nuevo, o conviértelo a MP4.'],
     abrir: ['El navegador no pudo abrir el video', 'El formato es correcto, así que no hay que convertirlo. Cierra otras apps y pestañas y elígelo otra vez. Si se repite, puede que el archivo haya quedado incompleto.'],
     lectura: ['No pude leer el archivo', 'Puede estar solo en la nube. Ábrelo en tu galería, espera a que se descargue y elígelo otra vez.'],
@@ -2638,11 +2640,11 @@
     sinHold: ['No encontré un hold de al menos medio segundo', 'Revisa que elegiste la variante correcta y que el video sea de perfil, con el cuerpo completo.']
   };
   // paso: menu | subir | analiza | error | resultado
-  const det = {cuadros: [], pos: null, abierto: null, paso: 'menu', elem: null, vari: null, modelo: 'full', aborto: null, url: null, r: null, err: null, guardado: null};
+  const det = {cuadros: [], pos: null, abierto: null, paso: 'menu', elem: null, vari: null, modelo: 'full', aborto: null, url: null, r: null, err: null, guardado: null, auto: false, lectura: null};
   function detSoltarVideo(){ if(det.url){ URL.revokeObjectURL(det.url); det.url = null; } }
   function detIr(paso){
     det.paso = paso;
-    if(paso==='menu' || paso==='subir'){ detSoltarVideo(); det.r = null; det.guardado = null; det.cuadros = []; }
+    if(paso==='menu' || paso==='subir'){ detSoltarVideo(); det.r = det.lectura = null; det.guardado = null; det.cuadros = []; }
     renderDetector();
     window.scrollTo(0, 0);
     ajustarAtras();
@@ -2656,7 +2658,7 @@
   }
   function detAlSalir(){ // se fue a otra pantalla
     if(det.aborto) det.aborto.abort();
-    detSoltarVideo(); det.paso = 'menu'; det.r = null; det.guardado = null; det.cuadros = [];
+    detSoltarVideo(); det.paso = 'menu'; det.r = det.lectura = null; det.guardado = null; det.cuadros = [];
     document.body.classList.remove('det-solo');
   }
   const DET_FLECHA = '<svg class="tj-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -2668,16 +2670,17 @@
     el('detectorView').classList.toggle('sin-atras', analiza);
     const cab = (t, s)=>{ el('detTitulo').textContent = t; el('detSub').textContent = s; };
     if(det.paso==='menu'){
-      cab('Detector', 'Elige qué quieres evaluar.');
-      ponerHtml(v, DET_ELEM.map((x, i)=>`<button type="button" class="tj det-tj${i ? '' : ' naranjo'}" data-det-elem="${x.id}"><span class="tj-txt"><b>${x.t}</b>${x.sub ? `<small>${x.sub}</small>` : DET_PRUEBA}</span>${DET_FLECHA}</button>`).join('') + detHistorialHtml());
+      cab('Detector', 'Sube un video y mide tu ejercicio.');
+      ponerHtml(v, `<button type="button" class="tj det-tj naranjo" data-det-auto><span class="tj-txt"><b>Reconocer mi ejercicio</b><small>Sube el video y la app busca qué hiciste</small></span>${DET_FLECHA}</button><h2 class="pr-h">O elígelo tú</h2>` + DET_ELEM.map(x=>`<button type="button" class="tj det-tj" data-det-elem="${x.id}"><span class="tj-txt"><b>${x.t}</b>${x.sub ? `<small>${x.sub}</small>` : DET_PRUEBA}</span>${DET_FLECHA}</button>`).join('') + detHistorialHtml());
       return;
     }
     if(det.paso==='subir'){
-      cab(e.t, e.vars.length ? (e.id==='tiron' || e.id==='empuje' ? '¿Qué ejercicio hiciste?' : '¿Qué variante hiciste?') : 'Graba tu hold y súbelo.');
-      const lados = e.id==='front-lever' || e.id==='planche' ? 'De perfil, con el celular horizontal y fijo' : 'De perfil y con el celular fijo';
-      ponerHtml(v, `${e.vars.length ? `<div class="chip-opts det-vars" role="group" aria-label="Variante">${e.vars.map(([k, t])=>`<button type="button" class="chip-opt${k===det.vari ? ' on' : ''}" data-det-var="${k}" aria-pressed="${k===det.vari}">${t}</button>`).join('')}</div>` : ''}
-        ${detProbado(e.id, det.vari) ? '' : `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Todavía no se ha comprobado con videos reales. Te mostrará solo las mediciones: tómalas como referencia.</p></div>`}
-        <section class="det-caja"><h2>Para que mida bien</h2>${e.id==='front-lever' ? DET_GUIA : ''}
+      if(!e) cab('Reconocer mi ejercicio', 'Un solo ejercicio por video funciona mejor.');
+      else cab(e.t, e.vars.length ? (e.id==='tiron' || e.id==='empuje' ? '¿Qué ejercicio hiciste?' : '¿Qué variante hiciste?') : 'Graba tu hold y súbelo.');
+      const lados = !e || e.id==='front-lever' || e.id==='planche' ? 'De perfil, con el celular horizontal y fijo' : 'De perfil y con el celular fijo';
+      ponerHtml(v, `${e && e.vars.length ? `<div class="chip-opts det-vars" role="group" aria-label="Variante">${e.vars.map(([k, t])=>`<button type="button" class="chip-opt${k===det.vari ? ' on' : ''}" data-det-var="${k}" aria-pressed="${k===det.vari}">${t}</button>`).join('')}</div>` : ''}
+        ${!e ? `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Reconoce front lever, planche, handstand, dominadas, muscle up, flexiones y fondos. Después puedes corregirlo si se equivoca.</p></div>` : detProbado(e.id, det.vari) ? '' : `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Todavía no se ha comprobado con videos reales. Te mostrará solo las mediciones: tómalas como referencia.</p></div>`}
+        <section class="det-caja"><h2>Para que mida bien</h2>${!e || e.id==='front-lever' ? DET_GUIA : ''}
           <ul class="det-lista">${[lados, 'A la altura del cuerpo', 'Cuerpo completo, de la cabeza a los pies', 'Solo tú en el cuadro, máximo 60 segundos'].map(t=>`<li>${ico('check')}<span>${t}</span></li>`).join('')}</ul></section>
         <label class="det-caja det-preciso"><input type="checkbox" id="detHeavy"${det.modelo==='heavy' ? ' checked' : ''}><span><b>Más preciso</b><small>Usa un modelo más grande: descarga más y puede demorar más.</small></span></label>
         <button type="button" class="art-btn det-btn" data-det-elegir><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h12v10H3ZM15 11l6-3.500v9L15 13"/></svg>Elegir video</button>
@@ -2687,14 +2690,15 @@
     }
     if(det.paso==='error'){
       const [t, d] = DET_ERRORES[det.err] || DET_ERRORES.navegador;
-      cab(e.t, 'No hubo resultado.');
+      cab(e ? e.t : 'Reconocer mi ejercicio', 'No hubo resultado.');
       ponerHtml(v, `<section class="det-caja" role="alert"><h2>${t}</h2><p>${d}</p>${det.detalle ? `<p class="det-tec">Detalle: ${escapeHtml(det.detalle)}</p>` : ''}</section>
+        ${det.lectura ? detCorregirHtml(true) : ''}
         <button type="button" class="art-btn det-btn" data-det-elegir>Elegir otro video</button>
         ${det.archivo && ['descarga','archivo','navegador','abrir','lectura','lento'].includes(det.err) ? '<button type="button" class="wz-btn ghost det-sec" data-det-reintentar>Intentar con el mismo video</button>' : ''}`);
       return;
     }
     if(analiza){
-      cab('Analizando tu ' + detNombre(e.id, det.vari).toLowerCase(), 'Mantén la app abierta y la pantalla encendida.');
+      cab(e ? 'Analizando tu ' + detNombre(e.id, det.vari).toLowerCase() : 'Analizando tu video', 'Mantén la app abierta y la pantalla encendida.');
       ponerHtml(v, `<div class="det-video"><canvas id="detPrevia" width="16" height="9" role="img" aria-label="Video con el esqueleto dibujado sobre el cuerpo"></canvas></div>
         <div class="det-av"><div><b id="detPct">0%</b><span id="detDetalle"></span></div><div class="det-barra" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="100" id="detBarra"><i></i></div></div>
         <section class="det-caja det-pasos" id="detPasos"></section>
@@ -2710,7 +2714,7 @@
     s.textContent = listo ? '' : ` La primera vez descarga ${Math.round(mb)} MB: mejor con wifi.`;
   }
   function detPasos(n, descargando){
-    const L = [descargando ? 'Descargando el detector' : 'Detector listo', 'Siguiendo tu cuerpo', ['tiron','empuje'].includes(det.elem) ? 'Contando las repeticiones' : 'Midiendo el hold'];
+    const L = [descargando ? 'Descargando el detector' : 'Detector listo', 'Siguiendo tu cuerpo', det.auto ? 'Reconociendo el ejercicio' : ['tiron','empuje'].includes(det.elem) ? 'Contando las repeticiones' : 'Midiendo el hold'];
     ponerHtml(el('detPasos'), L.map((t, i)=>`<div class="${i<n ? 'ok' : i===n ? 'va' : ''}">${ico(i<n ? 'check' : 'reloj')}${t}</div>`).join(''));
   }
   function detAvance(x, detalle){
@@ -2731,8 +2735,8 @@
     if(!DET){ det.err = 'navegador'; detIr('error'); return; }
     if(det.aborto) det.aborto.abort();
     detSoltarVideo();
-    const ab = det.aborto = new AbortController(), {elem, vari, modelo} = det, girar = elem==='handstand';
-    det.archivo = archivo; det.detalle = '';
+    const ab = det.aborto = new AbortController(), {elem, vari, modelo, auto} = det, girar = elem==='handstand';
+    det.archivo = archivo; det.detalle = ''; det.lectura = null;
     detIr('analiza');
     let pantalla = null, video = null, url;
     try{ if(navigator.wakeLock) pantalla = await navigator.wakeLock.request('screen'); }catch(e){}
@@ -2765,11 +2769,15 @@
         detEsqueleto(cx, w, [27, 25, 23, 11, 13, 15].map(i=>({x: puntos[i+l].x*det.escala(w), y: puntos[i+l].y*det.escala(w)})), '#F4F2EE');
       }, alAbrir: W=>{ det.escala = w=>w/W; }});
       detPasos(2); detAvance(1, 'Midiendo');
-      const s = DET.serieCuerpo(datos), m = DET.medir(s, elem, vari), n = 5;
-      const otros = await DET.hayMasPersonas(url, modelo, Array.from({length: n}, (x, i)=>m.ini + (m.fin-m.ini)*(i+0.5)/n), s.largoTronco, ab.signal);
+      const s = DET.serieCuerpo(datos), vistos = auto ? DET.reconocer(datos, s) : null, n = 5;
+      const x = auto ? vistos[0] : {elem, vari, m: DET.medir(s, elem, vari), doblados: false}, [ini, fin] = x ? [x.m.ini, x.m.fin] : [s.t[0], s.t[s.n-1]];
+      const otros = await DET.hayMasPersonas(url, modelo, Array.from({length: n}, (y, i)=>ini + (fin-ini)*(i+0.5)/n), s.largoTronco, ab.signal);
       if(ab.signal.aborted) return;
-      det.r = {elem, vari, modelo, m, s, W: datos.W, H: datos.H, otros, fecha: isoDate(new Date())};
-      det.aborto = null; det.pos = m.ini; detSoltarVideo(); detIr('resultado');
+      const base = {modelo, s, W: datos.W, H: datos.H, otros, fecha: isoDate(new Date())};
+      if(auto) det.lectura = {base, vistos};
+      if(!x) throw new DET.ErrorDetector('sinReconocer');
+      det.r = Object.assign({}, base, {elem: x.elem, vari: x.vari, m: x.m, doblados: x.doblados});
+      det.aborto = null; det.pos = ini; detSoltarVideo(); detIr('resultado');
     }catch(e){
       if(ab.signal.aborted || det.aborto!==ab) return;
       det.aborto = null; det.err = e && e.codigo || 'navegador';
@@ -2778,6 +2786,28 @@
     }finally{ if(video) DET.cerrarVideo(video); try{ if(pantalla) pantalla.release(); }catch(e){} }
   }
 
+  // ---------- Reconocer: mostrar qué vio y dejar corregirlo ----------
+  // Corregir no vuelve a leer el video: mide otra vez los mismos puntos como el ejercicio elegido.
+  const detMedido = r => detProbado(r.elem, r.vari) && !r.doblados;
+  const detChip = (id, k, on) => `<button type="button" class="chip-opt${on ? ' on' : ''}" data-det-es="${id}|${k || ''}" aria-pressed="${!!on}">${detNombre(id, k)}</button>`;
+  function detCorregirHtml(abierto){
+    const r = det.r, chips = DET_ELEM.map(x=>x.vars.length ? x.vars.map(([k])=>detChip(x.id, k, r && r.elem===x.id && r.vari===k)).join('') : detChip(x.id, null, r && r.elem===x.id)).join('');
+    return `<details class="aj det-h det-corregir"${abierto ? ' open' : ''}><summary><span class="man-t">${abierto ? 'Dime qué ejercicio es' : '¿No es ese? Corrígelo'}</span></summary><div class="det-hc"><p>Se mide de nuevo de inmediato, sin volver a subir el video.</p><div class="chip-opts det-vars" role="group" aria-label="Ejercicio">${chips}</div><p class="det-tec" id="detCorrMsg" role="status"></p></div></details>`;
+  }
+  function detReconocidoHtml(r){
+    if(!det.lectura) return '';
+    const otros = det.lectura.vistos.filter(x=>x.elem!==r.elem || x.vari!==r.vari);
+    return `<section class="det-caja"><h2>${r.corregido ? 'Medido como' : 'Parece'} ${detNombre(r.elem, r.vari).toLowerCase()}</h2><p>${['full','straddle','half'].includes(r.vari) ? 'Revisa la variante: de perfil, las piernas abiertas o juntas se confunden.' : 'Si no es, corrígelo antes de guardar.'}</p>
+      ${otros.length ? `<p class="det-tec">También vi en el video:</p><div class="chip-opts det-vars det-tambien">${otros.map(x=>detChip(x.elem, x.vari)).join('')}</div>` : ''}</section>${detCorregirHtml()}`;
+  }
+  function detElegirEs(id, vari){
+    const L = det.lectura; if(!L || det.guardado) return;
+    let x = L.vistos.find(y=>y.elem===id && y.vari===vari);
+    try{ if(!x) x = Object.assign({elem: id, vari}, DET.medirComo(L.base.s, id, vari)); }
+    catch(e){ const n = el('detCorrMsg'); if(n){ n.textContent = `No pude medir ${detNombre(id, vari).toLowerCase()} en este video. Prueba con otra opción o graba de nuevo.`; n.scrollIntoView({block: 'nearest'}); } return; }
+    det.r = Object.assign({}, L.base, {elem: id, vari, m: x.m, doblados: x.doblados, corregido: !L.vistos.includes(x)});
+    det.pos = x.m.ini; detIr('resultado');
+  }
   const detNum = (x, d = 1) => (d ? x.toFixed(d) : String(Math.round(x))).replace('.', ',').replace('-', '−');
   const detGr = x => detNum(x, 0).replace('−0', '0') + '°';
   // Consejos por reglas fijas, solo con lo medido. No evalúan codos, escápulas ni activación muscular.
@@ -2805,7 +2835,7 @@
   }
   const detCaja = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
   function renderDetResultado(e, v, cab){
-    const r = det.r, m = r.m, front = r.elem==='front-lever', prob = detProbado(r.elem, r.vari), reps = m.tipo==='reps';
+    const r = det.r, m = r.m, front = r.elem==='front-lever', prob = detMedido(r), reps = m.tipo==='reps';
     cab(detNombre(r.elem, r.vari), fmtDate(parseDate(r.fecha)));
     let medido;
     if(reps) medido = `<div class="det-top"><div><span>Repeticiones contadas</span><b>${m.reps.length}</b></div></div>
@@ -2816,9 +2846,11 @@
       <div class="det-tres">${detCaja('Cadera', detGr(m.cadera))}${detCaja('Rodilla', detGr(m.rodilla))}${front ? detCaja('Caída final', detGr(m.caida)) : r.elem==='handstand' ? detCaja('Inclinación', detGr(m.inclinacion)) : detCaja('Tronco', detGr(m.tronco))}</div>`;
     ponerHtml(v, `<div class="det-video" id="detMarco"><canvas id="detCapa" role="img" aria-label="Tu video con el esqueleto dibujado sobre el cuerpo"></canvas></div>
       <div class="det-ctl"><button type="button" id="detPlay" aria-label="Reproducir">${ico('play')}</button><input type="range" id="detPos" min="0" max="1000" value="0" aria-label="Avanzar en el video"></div>
+      <div id="detRec">${detReconocidoHtml(r)}</div>
       ${r.otros ? '<div class="det-caja det-aviso"><p>Parece que hay más de una persona en el video. Revisa que el esqueleto esté siempre sobre ti; si no, graba de nuevo a solas.</p></div>' : ''}
+      ${r.doblados ? '<div class="det-caja det-aviso"><p>Los codos se ven doblados. Puede ser el ángulo de la cámara, el agarre u otra variante, así que solo te muestro las mediciones.</p></div>' : ''}
       ${medido}
-      ${prob ? `<section class="det-caja"><h2>Qué mejorar</h2><p>${detConsejos(r)}</p></section>` : `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Son solo mediciones. Faltan pruebas con videos reales antes de sacar conclusiones de tu técnica.</p></div>`}
+      ${prob ? `<section class="det-caja"><h2>Qué mejorar</h2><p>${detConsejos(r)}</p></section>` : `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Son solo mediciones. ${r.doblados ? 'Con los codos así no saco conclusiones de tu técnica.</p></div>' : `Faltan pruebas con videos reales antes de sacar conclusiones de tu técnica.</p></div>`}`}
       <p class="det-pie">Los ángulos son aproximados: dependen de la cámara y de la luz.</p>
       ${detGestosHtml(r.elem, r.vari)}
       <div id="detGuardado">${detGuardadoHtml()}</div>
@@ -2881,9 +2913,10 @@
     ['mejorSeg','ref','caida','cadera','rodilla','tronco','inclinacion'].forEach(k=>{ if(isFinite(m[k])) med[k] = red(m[k]); });
     if(m.reps) med.reps = m.reps.map(x=>({recorrido: x.recorrido, velocidad: x.velocidad}));
     const x = {id: Date.now().toString(36), fecha: r.fecha, elemento: r.elem, variante: r.vari, unidad: m.reps ? 'reps' : 's', valor: m.reps ? m.reps.length : red(m.seg),
-      mediciones: med, consejo: detProbado(r.elem, r.vari) ? detConsejos(r) : '', modelo: r.modelo, reglas: DET.VERSION_REGLAS, enPrueba: !detProbado(r.elem, r.vari)};
+      mediciones: med, consejo: detMedido(r) ? detConsejos(r) : '', modelo: r.modelo, reglas: DET.VERSION_REGLAS, enPrueba: !detMedido(r)};
     if(!detEscribir([...detGuardados(), x])){ detAviso('No se pudo guardar: el almacenamiento del celular está lleno.'); return; }
     det.guardado = x.id;
+    if(el('detRec')) el('detRec').innerHTML = ''; // ya guardado: no se corrige
     if(localStorage.getItem(LS_SHEETS_URL)) detEnviar(x.id); else detRefrescar();
   }
   function detEscribir(l){ try{ localStorage.setItem(LS_DETECTOR, JSON.stringify(l)); return true; }catch(e){ return false; } }
@@ -2936,7 +2969,9 @@
   el('detectorBody').addEventListener('click', e=>{
     const q = s => e.target.closest(s);
     let b;
-    if(b = q('[data-det-elem]')){ det.elem = b.dataset.detElem; det.vari = detElem(det.elem).ini; detIr('subir'); }
+    if(b = q('[data-det-elem]')){ det.auto = false; det.elem = b.dataset.detElem; det.vari = detElem(det.elem).ini; detIr('subir'); }
+    else if(q('[data-det-auto]')){ det.auto = true; det.elem = det.vari = null; detIr('subir'); }
+    else if(b = q('[data-det-es]')){ const [id, k] = b.dataset.detEs.split('|'); detElegirEs(id, k || null); }
     else if(b = q('[data-det-var]')){ det.vari = b.dataset.detVar; renderDetector(); const n = el('detectorBody').querySelector(`[data-det-var="${det.vari}"]`); if(n) n.focus({preventScroll: true}); }
     else if(q('[data-det-elegir]')){ el('detInput').value = ''; el('detInput').click(); }
     else if(q('[data-det-reintentar]')) detAnalizar(det.archivo);
