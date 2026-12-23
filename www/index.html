@@ -671,9 +671,6 @@
   /* Elección de modo */
   .mc-hello{ font-size:14px; color:var(--mint-on-dark); font-weight:700; margin-top:6px; }
   .mc-card{ background:var(--surface); border:1.5px solid rgba(255,255,255,.06); border-radius:22px; padding:14px; margin-bottom:14px; }
-  .mc-name{ font-size:20px; font-weight:800; margin:12px 0 4px; color:var(--text); }
-  .mc-txt{ font-size:13.5px; color:var(--text-muted); line-height:1.5; margin:0 0 12px; }
-  .mc-btn{ width:100%; min-height:52px; border:none; border-radius:999px; background:var(--grad); color:var(--accent-text); font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 8px 22px rgba(var(--accent-rgb),.35); }
 
   /* Recorrido con globos */
   .tour{ position:fixed; inset:0; z-index:90; display:none; }
@@ -1076,11 +1073,151 @@
   .rt-time{ background:none; color:var(--accent); font-weight:850; }
   .rt-cancel{ min-height:44px; border:none; background:var(--plano); color:var(--text); font-size:14px; font-weight:700; }
 
+  /* Bienvenida, modo, carga del plan y ficha de atleta */
+  body.wz-open .overlay{ z-index:85; }
+  .wizard{ padding:calc(20px + env(safe-area-inset-top, 0px)) 16px calc(106px + env(safe-area-inset-bottom, 0px)); }
+  .wizard.ini-paso{ padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .wizard.bienvenida.show{ display:flex; flex-direction:column; gap:16px; }
+  .bienvenida > *{ width:100%; }
+  .bi-foto{ flex:1 1 0; min-height:240px; max-height:560px; border-radius:28px; object-fit:cover; object-position:50% 46%; box-shadow:var(--neu-oscuro); background:var(--surface); }
+  .bi-txt{ padding:8px 2px 6px; }
+  .bi-txt .ph-t{ font-size:38px; line-height:41px; }
+  .bi-txt .ph-sub{ margin-top:10px; font-size:16px; }
+  .bi-btns{ display:flex; flex-direction:column; gap:14px; }
+  .bi-btns .wz-btn{ flex:none; }
+  .ini-paso .tj{ margin-bottom:16px; }
+  .ini-paso .tj.grande{ min-height:112px; }
+  .ini-paso .tj.grande b{ font-size:25px; line-height:28px; }
+  .ini-paso .tj > .ico-l, .mo-top .ico-l{ width:30px; height:30px; }
+  .ini-paso .ph-atras .ico-l{ width:26px; height:26px; }
+  .ini-paso .vacio{ margin-top:2px; padding:16px 18px; }
+  .ini-paso .vacio b{ display:block; margin-bottom:4px; font-size:17px; font-weight:800; color:var(--text); }
+  .ini-paso > .wz-later{ display:block; padding:8px 16px; }
+  .tj.mo{ flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; padding:20px; border-radius:28px; }
+  .mo-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .mo-frase{ font-size:15px; line-height:1.4; font-weight:550; }
+  .mo-li{ display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; }
+  .mo-li .ico-l{ width:18px; height:18px; stroke-width:3; }
+  .mc-hello{ margin:0 2px 14px; font-size:15px; line-height:1.45; }
+
+  .wz-top{ min-height:44px; margin-bottom:6px; }
+  .wz-step{ font-size:14px; color:var(--text); }
+  .wz-later{ min-height:44px; font-size:14px; }
+  .wizard .progress-track{ height:8px; border-radius:4px; }
+  .wz-title{ margin:20px auto 0; padding:0 2px; font-size:32px; line-height:36px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .wz-sub{ margin:6px auto 22px; padding:0 2px; font-size:15px; line-height:1.45; }
+  .wz-field{ margin-bottom:20px; }
+  .wz-field > label, .wz-sec{ font-size:15px; font-weight:700; }
+  .wz-sec{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin:8px 0 12px; }
+  .wz-sec .ico-l{ color:var(--accent); }
+  .wz-field .opt, .wz-sec .opt{ font-size:14px; font-weight:500; color:var(--text-muted); }
+  .wz-help{ font-size:14px; line-height:1.45; color:var(--text-muted); margin:-2px 0 10px; }
+  .wz-why{ font-size:13.5px; font-style:normal; color:var(--text-muted); margin:-2px 0 10px; }
+  .wz-cuenta{ display:flex; justify-content:space-between; gap:12px; font-size:15px; color:var(--text); }
+  .wz-cuenta .n{ color:var(--accent-soft); }
+  .wz-row{ gap:0 12px; }
+  .wz-input{ border:2px solid transparent; border-radius:18px; padding:0 14px; background:var(--hundido); box-shadow:var(--neu-hundido); }
+  .wz-input input{ min-height:48px; font-size:17px; font-weight:650; }
+  .wz-input input::placeholder, .wizard textarea::placeholder{ color:var(--text-faint); opacity:1; font-weight:500; }
+  .wz-input .suf{ font-size:15px; color:var(--text-muted); }
+  .wizard textarea{ border:2px solid transparent; border-radius:18px; padding:14px; background:var(--hundido); box-shadow:var(--neu-hundido); font-size:16px; line-height:1.4; }
+  .wz-field.bad .chip-opts{ border-width:2px; border-radius:24px; padding:10px; }
+  .wz-err{ font-size:14px; font-weight:600; }
+  .chip-opts{ gap:12px 10px; }
+  .chip-opt, .chip-opts.sm .chip-opt{ min-height:44px; padding:8px 16px; border:none; border-radius:22px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-size:15px; font-weight:650; }
+  .chip-opts.sm .chip-opt{ padding:8px 14px; font-size:14px; }
+  .chip-opt:active{ box-shadow:var(--neu-hundido); }
+  .chip-opt.on, .chip-opts.sm .chip-opt.on{ background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
+  .chip-opt:disabled{ opacity:.45; cursor:default; }
+  .chip-opt:focus-visible, .wz-btn:focus-visible, .tj:focus-visible, .wz-index-btn:focus-visible, .se-btn:focus-visible{ outline:3px solid var(--text); outline-offset:3px; }
+  .sk-sel, .wz-consent{ padding:16px; border:none; border-radius:24px; box-shadow:var(--neu-oscuro); }
+  .wz-consent{ font-size:15px; }
+  .sk-head b{ font-size:17px; font-weight:800; }
+  .sk-num{ width:30px; height:30px; font-size:15px; }
+  .sk-mv{ gap:10px; }
+  .sk-mv button{ width:44px; height:44px; border:none; border-radius:50%; background:#312E35; box-shadow:var(--neu-oscuro); }
+  .dia-row{ margin-top:14px; }
+  .dia-row > span{ font-size:15px; }
+  .mov-ico{ display:flex; color:var(--accent); }
+  .mov-ico .ico-l{ width:28px; height:28px; }
+  .wz-btn{ border:none; border-radius:27px; font-weight:800; }
+  .wz-btn.ghost{ flex:1; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); }
+  .wz-btn.primary{ background:var(--accent); box-shadow:var(--neu-naranjo); }
+  .wz-btn:active, .se-btn:active, .sf-row button:active{ box-shadow:var(--neu-hundido); }
+  .wizard .wz-foot{ gap:12px; padding:20px max(16px, calc(50% - 280px)) calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .wz-index{ gap:14px; }
+  .wz-index-btn{ min-height:60px; border:none; border-radius:22px; box-shadow:var(--neu-oscuro); font-size:16px; }
+  .wz-index-btn .ok{ display:flex; color:var(--mint-on-dark); }
+  .wz-index-btn .pend{ font-size:14px; }
+  .wizard .file-btn, .se-intro .file-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:none; border-radius:25px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-size:15px; font-weight:750; }
+  .band-del{ width:46px; height:46px; margin-top:31px; border:none; border-radius:50%; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); display:flex; align-items:center; justify-content:center; }
+  .wizard .pv-box, .sheet .pv-box{ border-radius:18px; font-size:14px; }
+  .wizard .pv-box h3{ font-size:15px; }
+  .save-btn .ico-l{ margin-right:8px; vertical-align:-4px; }
+
+  /* Sesión de entrada */
+  .modo-entrada .reg-head{ padding:16px 18px; border:none; border-radius:24px; box-shadow:var(--neu-oscuro); margin-bottom:16px; }
+  .rh-week{ font-size:13px; letter-spacing:0; text-transform:none; color:var(--text-muted); }
+  .rh-rel{ padding:4px 12px; font-size:13px; color:var(--negro); }
+  .rh-name{ font-size:24px; line-height:28px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .rh-date{ display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; font-size:14px; }
+  .rh-later{ min-height:44px; }
+  .se-intro{ padding:0; border:none; background:none; margin-bottom:18px; }
+  .se-intro .pv-box{ margin-bottom:16px; padding:16px 18px; border:none; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); font-size:14px; }
+  .se-intro .pv-box h3{ font-size:17px; font-weight:800; }
+  .se-intro li{ font-size:14px; }
+  .se-intro .wz-help{ margin:0 2px 14px; }
+  .se-crit{ list-style:none; }
+  .sheet .se-crit{ padding:0; }
+  .se-crit li{ display:flex; align-items:center; gap:7px; }
+  .se-crit .ico-l{ width:16px; height:16px; }
+  .exercise.ej.omitida{ opacity:1; background:#CFCBC4; }
+  .ej .chip-opt, .ej .chip-opts.sm .chip-opt{ border:2px solid #A9A49D; background:#FFF; color:var(--negro); box-shadow:none; }
+  .ej .chip-opt.on, .ej .chip-opts.sm .chip-opt.on{ border-color:var(--negro); background:var(--accent); box-shadow:none; }
+  .ej .wz-input{ border-color:#A9A49D; border-radius:15px; background:#FFF; box-shadow:none; }
+  .ej .wz-input:focus-within{ border-color:var(--negro); outline:3px solid var(--accent); }
+  .ej .sk-sel{ border-radius:18px; background:rgba(11,11,13,.07); box-shadow:none; }
+  .ej .mov-ico{ color:var(--negro); }
+  .ej .pv-box, .ej .se-std{ border:none; border-radius:16px; background:rgba(11,11,13,.07); font-size:14px; color:var(--negro); }
+  .ej .pv-box.warn{ background:#F6DDA6; }
+  .ej .se-res{ font-size:15px; color:var(--text); }
+  .ej .se-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; margin:4px 0 12px; border:none; border-radius:25px; background:#F3F1ED; color:var(--negro); font-weight:750; box-shadow:4px 4px 9px rgba(0,0,0,.24), -3px -3px 7px rgba(255,255,255,.8); }
+  .ej .se-btn.prim{ background:var(--negro); color:#F4F2EE; }
+  .ej .se-btn.prim .ico-l{ color:var(--accent); }
+  .ej .se-btn:active{ box-shadow:inset 2px 2px 0 rgba(0,0,0,.2); }
+  .ej .se-acc{ gap:12px; }
+  .ej .se-acc .se-btn{ margin:0; }
+  .ej .se-anota .se-btn{ margin:0 0 20px; }
+  .se-link{ min-height:44px; font-size:14px; }
+  .ej > .ex-body .se-link:has(.ico-l){ display:flex; align-items:center; gap:7px; }
+  .ej .se-lock{ border:none; border-radius:18px; background:rgba(11,11,13,.09); font-size:14px; color:var(--text); }
+  .ej .se-lock button{ min-height:44px; padding:0 16px; border:none; border-radius:22px; background:var(--negro); color:#F4F2EE; }
+  .ej .esc-row, .ej .cal-fase{ border-bottom-color:rgba(11,11,13,.16); font-size:14px; color:var(--text); }
+  .ej .cal-fase b{ font-size:15px; }
+  .se-card .done-btn .ico-l{ margin-right:7px; vertical-align:-4px; }
+
+  .sf-fase{ font-size:14px; letter-spacing:0; text-transform:none; }
+  .sf-nombre{ font-size:30px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .sf-cue{ font-size:16px; }
+  .sf-big{ font-size:96px; font-weight:850; }
+  .sf-sub{ font-size:15px; }
+  .wizard .se-std{ border:none; border-radius:18px; background:var(--surface); box-shadow:var(--neu-oscuro); padding:14px 16px; font-size:14px; }
+  .sf-rep{ border-radius:28px; background:var(--accent); box-shadow:var(--neu-naranjo); font-weight:850; margin:8px auto 18px; }
+  .sf-rep:active{ transform:scale(.985); }
+  .se-full .save-btn{ margin-bottom:18px; }
+  .sf-row{ gap:14px; margin-bottom:16px; }
+  .sf-row button{ display:flex; align-items:center; justify-content:center; gap:7px; border:none; border-radius:27px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:15px; }
+  .sf-row button.on{ background:var(--accent); color:var(--negro); }
+  .sf-row .ico-l{ color:var(--accent); }
+  .sf-sig{ font-size:14px; color:var(--text-muted); }
+  .sf-ok .ico-l{ width:38px; height:38px; stroke-width:3; }
+
   @media (max-width:374px){
     .nav-btn.active{ padding:0 18px; }
     .ini-dato{ padding:10px; }
     .ini-dato .v{ font-size:21px; }
     .ph-t{ font-size:31px; line-height:35px; }
+    .bi-txt .ph-t{ font-size:34px; line-height:37px; }
   }
   @media (prefers-reduced-motion: reduce){ .tj{ transition:none; } .kanji-btn.spin .kanji{ animation:none; } }
 </style>
@@ -1671,7 +1808,8 @@
     if(capa==='infoOverlay') closeInfoSheet();
     else if(capa==='previewOverlay') closePreview();
     else if(capa==='tour') endTour();
-    else if(capa==='fichaWizard'){ const b = el('wzBack'); if(b && b.style.visibility!=='hidden') b.click(); }
+    else if(capa==='fichaWizard'){ const b = el('wzBack'); if(b) b.click(); }
+    else if(capa==='modoChooser'){ const b = el('plVolver'); if(b) b.click(); }
     else if(!capa && tabActual!=='dashboard') showTab(PANTALLAS[tabActual].padre || 'dashboard');
     ajustarAtras(); // en las pantallas completas (elección de modo, conteo) "atrás" no hace nada, para no perder datos
   });
@@ -2488,7 +2626,15 @@
     test:'<path d="M4 9h16v7H4ZM8 9v3M12 9v4M16 9v3"/>', metro:'<path d="M9 4h6l3 16H6ZM12 15l5-8"/>',
     banda:'<ellipse cx="12" cy="12" rx="8.5" ry="5"/><path d="M8 12h8"/>', esfuerzo:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/>',
     meta:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>', bolso:'<path d="M4 9h16v10H4ZM9 9V6h6v3"/>',
-    nota:'<path d="M6 4h12v16l-6-4-6 4Z"/>', brujula:'<circle cx="12" cy="12" r="8.5"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/>', chat:'<path d="M4 5h16v11H10l-4 4v-4H4Z"/>'
+    nota:'<path d="M6 4h12v16l-6-4-6 4Z"/>', brujula:'<circle cx="12" cy="12" r="8.5"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/>', chat:'<path d="M4 5h16v11H10l-4 4v-4H4Z"/>',
+    play:'<path d="M8 5v14l11-7Z"/>', alerta:'<path d="M12 4l9 16H3ZM12 10v4M12 17v.01"/>', escalera:'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>',
+    equis:'<path d="M6 6l12 12M18 6 6 18"/>', mas:'<path d="M12 5v14M5 12h14"/>', fuerza:'<path d="M4 9v6M7.500 7v10M16.500 7v10M20 9v6M7.500 12h9"/>',
+    compartir:'<path d="M12 15V4M8 7.500 12 4l4 3.500M5 12v8h14v-8"/>', copiar:'<path d="M9 8h10v12H9ZM15 8V4H5v12h4"/>',
+    lapiz:'<path d="M5 19l1-4L16 5l3 3L9 18ZM13 20h7"/>', ojo:'<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6Z"/><circle cx="12" cy="12" r="2.500"/>',
+    archivo:'<path d="M6 3h8l4 4v14H6ZM12 17v-6M9.500 13.500 12 11l2.500 2.500"/>', hoja:'<path d="M6 3h9l4 4v14H6ZM9.500 11h6M9.500 15h6"/>',
+    chispa:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>', atras:'<path d="M15 5l-7 7 7 7"/>',
+    hombros:'<circle cx="12" cy="8" r="2.500"/><path d="M6 3v5l3 5h6l3-5V3M9 13v8M15 13v8"/>', compresion:'<circle cx="9" cy="6.500" r="2.500"/><path d="M4 20h16M5 20c0-5.500 1.500-8.500 4.500-8.500L17 17"/>',
+    munecas:'<path d="M7 20v-5l-3-4M7 14V6.500M10.500 12V4M14 12V5M17.500 12V8v7c0 3-2 5-4.500 5H7"/>'
   };
   const ico = n => `<svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>`;
   const ICO_PLAY = '<svg class="tj-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#0B0B0D"/><path d="M19 15.5v15l12-7.5Z" fill="#FF7A1F"/></svg>';
@@ -3544,7 +3690,7 @@
     let html = `<h2>Vista previa del plan</h2><p class="sub">Origen: ${escapeHtml(origen)}</p>`;
     let buttons;
     if(errors.length){
-      html += listBox('err', `❌ El plan tiene ${errors.length===1 ? 'un error' : errors.length+' errores'} y no se puede cargar`, errors, 15);
+      html += listBox('err', `El plan tiene ${errors.length===1 ? 'un error' : errors.length+' errores'} y no se puede cargar`, errors, 15);
       html += `<p class="sub">${routine ? 'Tu plan actual no se modificó. ' : ''}Corrige el JSON (o pídele a tu entrenador que lo corrija) y vuelve a compartirlo.</p>`;
       buttons = `<button class="ghost" id="pvCancel">Cerrar</button>`;
     } else {
@@ -3571,9 +3717,9 @@
         ext.bandas ? `${ext.bandas} bandas (registro en ${ext.conBanda} ejercicios)` : null,
         ext.rpe ? 'RPE de la sesión' : null
       ].filter(Boolean);
-      if(extras.length) html += `<div class="pv-box info"><h3>📘 Información adicional del plan</h3>${extras.join(' · ')}</div>`;
+      if(extras.length) html += `<div class="pv-box info"><h3>Información adicional del plan</h3>${extras.join(' · ')}</div>`;
 
-      if(warnings.length) html += listBox('warn', '⚠️ Advertencias (se puede cargar igual)', warnings, 12);
+      if(warnings.length) html += listBox('warn', 'Advertencias (se puede cargar igual)', warnings, 12);
 
       if(s.primerDia){
         const exs = s.primerDia.ejercicios.map(ex=>{
@@ -3640,8 +3786,11 @@
     localStorage.setItem(LS_START, pendingPlan.fechaInicio);
     if(!keep) localStorage.removeItem(LS_LOGS);
     closePreview();
+    cerrarInicial();
     afterPlanChange();
-    setTimeout(()=>ofrecerTour(modo), 300);
+    if(capaAbierta()==='fichaWizard') return; // llegó un plan compartido a mitad de la ficha: se sigue con ella
+    if(!getOnboarding().modoElegido) openModoChooser();
+    else setTimeout(()=>ofrecerTour(modo), 300);
   }
 
   // ---------- Crear un plan con IA ----------
@@ -3722,21 +3871,21 @@ Cuando tengas todo, responde SOLO con el JSON`;
     await navigator.clipboard.writeText(texto);
   }
   function openPlanIA(){
-    openInfoSheet('✨ Crea tu plan con IA', `
+    openInfoSheet('Crea tu plan con IA', `
       <p class="sub" style="margin-top:4px;">Una IA como ChatGPT, Claude o Gemini puede armar tu plan en el formato de la app. Solo necesitas copiar y pegar:</p>
-      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">✓ Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): objetivo, skills, días, equipamiento, salud y tests.</div>` : ''}
+      ${getFicha() ? `<div class="pv-box info" style="margin-bottom:10px;">Las instrucciones incluyen los datos de tu ficha (${escapeHtml(txt(getFicha().datos.nombre))}): objetivo, skills, días, equipamiento, salud y tests.</div>` : ''}
       <ol class="how">
         <li>Toca <b>Copiar instrucciones</b>.</li>
         <li>Abre tu IA favorita, pega el mensaje y responde sus preguntas (nivel, objetivos, días, equipamiento…).</li>
         <li>Cuando te responda con el plan, <b>copia todo el texto del plan</b>.</li>
         <li>Vuelve aquí y toca <b>Pegar plan</b>: verás una vista previa antes de cargarlo.</li>
       </ol>
-      <button class="save-btn" id="iaCopy" style="margin-top:14px;">📋 Copiar instrucciones</button>
+      <button class="save-btn" id="iaCopy" style="margin-top:14px;">${ico('copiar')}Copiar instrucciones</button>
       <div class="set-status" id="iaStatus" style="text-align:center;"></div>
       <button class="file-btn" id="iaPaste" style="margin-top:8px;min-height:48px;border-style:solid;color:var(--text);font-weight:700;">Pegar plan</button>
       <p class="set-tip">Si ya tienes un plan en un documento (Word o PDF), pégale el contenido a la IA junto con las instrucciones y pídele que lo convierta.</p>`);
     el('iaCopy').addEventListener('click', async ()=>{
-      try{ await copiarTexto(promptIA()); setStatus('iaStatus', 'Instrucciones copiadas ✓ Pégalas en tu IA.'); }
+      try{ await copiarTexto(promptIA()); setStatus('iaStatus', 'Instrucciones copiadas. Pégalas en tu IA.'); }
       catch(e){ setStatus('iaStatus', 'No se pudo copiar. Intenta de nuevo.', false); }
     });
     el('iaPaste').addEventListener('click', ()=>{ closeInfoSheet(); el('btnPastePlan').click(); });
@@ -4104,14 +4253,14 @@ Cuando tengas todo, responde SOLO con el JSON`;
       <div class="wz-err" id="err_${k}"></div></div>`;
   }
   // Grupo de chips; k es la ruta en el borrador (o una clave especial: diasSel, skillsSel, dinSel).
-  function chipsGrupo(k, opciones, sel, multi, cls, opcional){
-    const on = v => multi ? arr(sel).includes(v) : sel===v;
-    return `<div class="chip-opts${cls ? ' '+cls : ''}" data-k="${k}" data-multi="${multi}"${opcional ? ' data-opcional="1"' : ''} role="${multi ? 'group' : 'radiogroup'}">${opciones.map(([v,t])=>`<button type="button" class="chip-opt${on(v) ? ' on' : ''}" data-v="${v}" aria-pressed="${on(v)}">${t}</button>`).join('')}</div>`;
+  function chipsGrupo(k, opciones, sel, multi, cls, opcional, max){
+    const on = v => multi ? arr(sel).includes(v) : sel===v, lleno = max && arr(sel).length >= max; // con el máximo elegido, las demás se desactivan
+    return `<div class="chip-opts${cls ? ' '+cls : ''}" data-k="${k}" data-multi="${multi}"${opcional ? ' data-opcional="1"' : ''} role="${multi ? 'group' : 'radiogroup'}">${opciones.map(([v,t])=>`<button type="button" class="chip-opt${on(v) ? ' on' : ''}" data-v="${v}" aria-pressed="${on(v)}"${lleno && !on(v) ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
   }
   function campoChips(k, label, multi, o = {}){
     const f = o.f || k;
     return `<div class="wz-field" data-f="${f}"><label>${label}${optTxt(o)}</label>${o.ayuda ? `<div class="wz-help">${o.ayuda}</div>` : ''}${o.porQue ? porQue(o.porQue) : ''}
-      ${chipsGrupo(k, o.opciones || OPC[o.opc || k.split('.').pop()], o.sel!==undefined ? o.sel : getPath(wz.draft, k), multi, o.cls, o.opcional)}${o.extra || ''}
+      ${chipsGrupo(k, o.opciones || OPC[o.opc || k.split('.').pop()], o.sel!==undefined ? o.sel : getPath(wz.draft, k), multi, o.cls, o.opcional, o.max)}${o.extra || ''}
       <div class="wz-err" id="err_${f}"></div></div>`;
   }
   // Lista ordenable con ↑ ↓ (ejercicios de competencia, skills).
@@ -4121,6 +4270,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
   }
   const aviso = (t, cls) => `<div class="pv-box ${cls || 'warn'}">${t}</div>`;
 
+  const MAX_OBJETIVOS = 3;
   const PASOS = [
     {id: 'datos', t: 'Tus datos', sub: 'Para conocerte y ajustar las cargas del plan.',
       html: d => campoTexto('nombre', 'Nombre', {placeholder: 'Cómo quieres que te llamemos'})
@@ -4135,7 +4285,9 @@ Cuando tengas todo, responde SOLO con el JSON`;
       }},
     {id: 'objetivo', t: 'Tu objetivo', sub: 'Qué quieres lograr y para cuándo. Según lo que marques, después verás preguntas solo de eso.',
       html: d => {
-        let h = campoChips('tipos', '¿Qué quieres lograr?', true, {ayuda: 'Puedes elegir varios.'});
+        const n = d.tipos.length;
+        let h = campoChips('tipos', '¿Qué quieres lograr?', true, {max: MAX_OBJETIVOS,
+          ayuda: `<span class="wz-cuenta"><b>Escoge máximo ${MAX_OBJETIVOS}</b><b class="n" aria-live="polite">${n > MAX_OBJETIVOS ? `Tienes ${n}: quita ${n - MAX_OBJETIVOS}` : `${n} de ${MAX_OBJETIVOS}`}</b></span>`});
         if(d.tipos.length > 1) h += campoChips('principal', 'De esas, ¿cuál es la más importante?', false,
           {opciones: OPC.tipos.filter(t=>d.tipos.includes(t[0])), porQue: 'Un plan tiene un objetivo dominante. Los demás se trabajan en segundo plano.'});
         const comp = esCompetencia(d);
@@ -4147,8 +4299,10 @@ Cuando tengas todo, responde SOLO con el JSON`;
         }
         return h;
       },
-      val: (d, e) => {
+      // Una ficha guardada antes del máximo puede traer más de 3: solo se pide reducirlos al editar este paso (enPaso).
+      val: (d, e, enPaso) => {
         if(!d.tipos.length) e.tipos = 'Elige al menos una opción.';
+        else if(enPaso && d.tipos.length > MAX_OBJETIVOS) e.tipos = `Escoge máximo ${MAX_OBJETIVOS}: quita ${d.tipos.length - MAX_OBJETIVOS} para seguir.`;
         else if(!d.tipos.includes(d.principal)) e.principal = 'Elige cuál es la más importante.';
         if(esCompetencia(d)){
           if(!isValidIsoDate(d.fecha)) e.fecha = 'Elige la fecha de la competencia.';
@@ -4351,9 +4505,9 @@ Cuando tengas todo, responde SOLO con el JSON`;
           h += `<div class="wz-sec">Tus bandas <span class="opt">(opcional)</span></div>`;
           d.bandas.forEach((b, i)=>{
             h += `<div class="wz-row band-row">${campoTexto(`bandas.${i}.color`, 'Color', {placeholder: 'Ej: verde'})}${campoTexto(`bandas.${i}.kg`, 'Resistencia aprox.', {inputmode: 'decimal', sufijo: 'kg'})}
-              <button type="button" class="band-del" data-act="banda-del" data-i="${i}" aria-label="Quitar banda">✕</button></div>`;
+              <button type="button" class="band-del" data-act="banda-del" data-i="${i}" aria-label="Quitar banda">${ico('equis')}</button></div>`;
           });
-          h += `<button type="button" class="file-btn" data-act="banda-add">＋ Agregar banda</button>`;
+          h += `<button type="button" class="file-btn" data-act="banda-add">${ico('mas')}Agregar banda</button>`;
         }
         if(eq.includes('lastre')){
           h += `<div class="wz-sec" style="margin-top:14px;">Tu lastre <span class="opt">(opcional)</span></div>`;
@@ -4389,7 +4543,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
       val: (d, e) => { if(!d.consentimiento) e.consentimiento = 'Debes aceptar para guardar tu ficha.'; }}
   ];
   const pasosActivos = d => PASOS.filter(p=>!p.si || p.si(d));
-  const erroresPaso = (p, d) => { const e = {}; p.val(d, e); return e; };
+  const erroresPaso = (p, d, enPaso) => { const e = {}; p.val(d, e, enPaso); return e; };
   // Secciones obligatorias que faltan (p. ej. en una ficha migrada desde la v1).
   function faltanEnFicha(f){
     const d = fichaToDraft(f);
@@ -4412,7 +4566,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
       <p class="wz-sub">Toca una sección para revisarla o cambiarla. Nada se guarda hasta que toques <b>Guardar ficha</b>.</p>
       <div class="wz-index">${pasos.map((p, i)=>{
         const ok = !Object.keys(erroresPaso(p, d)).length;
-        return `<button type="button" class="wz-index-btn" data-ir="${i}"><span>${p.t}</span><span class="${ok ? 'ok' : 'pend'}">${ok ? '✓' : 'Falta completar'}</span></button>`;
+        return `<button type="button" class="wz-index-btn" data-ir="${i}"><span>${p.t}</span><span class="${ok ? 'ok' : 'pend'}">${ok ? ico('check') : 'Falta completar'}</span></button>`;
       }).join('')}</div>
       <div class="wz-foot"><button type="button" class="wz-btn primary" id="wzNext">Guardar ficha</button></div>`;
     el('fichaWizard').scrollTop = 0;
@@ -4433,7 +4587,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
       <p class="wz-sub">${paso.sub}${p===0 && crear ? ' Son entre 8 y 12 pantallas cortas según tus objetivos (7 a 10 minutos). Si lo dejas a medias, tu avance queda guardado; tus datos quedan solo en este celular.' : ''}</p>
       <div class="wz-body">${paso.html(wz.draft)}</div>
       <div class="wz-foot">
-        <button type="button" class="wz-btn ghost" id="wzBack" ${crear && p===0 ? 'style="visibility:hidden"' : ''}>${crear ? 'Atrás' : 'Volver'}</button>
+        ${crear && p===0 ? '' : `<button type="button" class="wz-btn ghost" id="wzBack">${crear ? 'Atrás' : 'Volver'}</button>`}
         <button type="button" class="wz-btn primary" id="wzNext">${!crear ? 'Listo' : ultimo ? 'Guardar ficha' : 'Siguiente'}</button>
       </div>`;
     caja.scrollTop = mantenerScroll ? scroll : 0;
@@ -4454,8 +4608,9 @@ Cuando tengas todo, responde SOLO con el JSON`;
   }
   function openFichaWizard(modoWz){
     const borrador = modoWz==='crear' ? leerJSON(LS_FICHA_BORRADOR, null) : null;
-    if(borrador && isObj(borrador.draft)) wz = {modo: 'crear', paso: +borrador.paso || 0, draft: Object.assign(fichaToDraft(null), borrador.draft)};
-    else wz = {modo: modoWz, paso: modoWz==='editar' ? -1 : 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
+    if(borrador && isObj(borrador.draft)){ wz = {modo: 'crear', paso: +borrador.paso || 0, draft: Object.assign(fichaToDraft(null), borrador.draft)};
+      if(arr(wz.draft.tipos).length > MAX_OBJETIVOS) wz.paso = Math.min(wz.paso, 1); // borrador anterior al máximo: vuelve a ese paso
+    } else wz = {modo: modoWz, paso: modoWz==='editar' ? -1 : 0, draft: fichaToDraft(modoWz==='editar' ? getFicha() : null)};
     renderWizard();
     el('fichaWizard').classList.add('show');
     document.body.classList.add('wz-open');
@@ -4519,6 +4674,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     }
     if(k==='dinSel'){ if(v in d.fs.dinamicos) delete d.fs.dinamicos[v]; else d.fs.dinamicos[v] = 'no-tengo'; return; }
     const actual = getPath(d, k);
+    if(k==='tipos' && !arr(actual).includes(v) && arr(actual).length >= MAX_OBJETIVOS) return;
     if(multi){
       const l = arr(actual);
       setPath(d, k, EXCLUSIVOS.includes(v) ? (l.includes(v) ? [] : [v]) : alternar(l.filter(x=>!EXCLUSIVOS.includes(x)), v));
@@ -4590,7 +4746,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
         else { wz.paso = i; renderWizard(); mostrarErrores(erroresPaso(pasos[i], wz.draft)); }
         return;
       }
-      const errores = erroresPaso(pasos[wz.paso], wz.draft);
+      const errores = erroresPaso(pasos[wz.paso], wz.draft, true);
       if(Object.keys(errores).length){ mostrarErrores(errores); return; }
       if(wz.modo==='editar'){ wz.paso = -1; renderWizard(); }
       else if(wz.paso < pasos.length-1){ wz.paso++; renderWizard(); }
@@ -4749,9 +4905,9 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   // planes (LS_TESTS) con la etiqueta "entrada", para que un plan use "etiquetaRef": "entrada".
   const LS_ENTRADA_BORRADOR = 'calistenia_entrada_borrador';
   const MOVILIDAD = [
-    {k: 'hombros', ico: '🙆', t: 'Hombros', d: 'De espalda contra la pared, lleva los brazos estirados sobre la cabeza hasta tocar la pared sin despegar la zona lumbar.'},
-    {k: 'compresion', ico: '🧘', t: 'Compresión', d: 'Sentado con las piernas estiradas, toca tus pies sin doblar las rodillas.'},
-    {k: 'munecas', ico: '✋', t: 'Muñecas', d: 'En cuadrupedia, lleva los hombros por delante de las manos sin sentir dolor.'}
+    {k: 'hombros', ico: 'hombros', t: 'Hombros', d: 'De espalda contra la pared, lleva los brazos estirados sobre la cabeza hasta tocar la pared sin despegar la zona lumbar.'},
+    {k: 'compresion', ico: 'compresion', t: 'Compresión', d: 'Sentado con las piernas estiradas, toca tus pies sin doblar las rodillas.'},
+    {k: 'munecas', ico: 'munecas', t: 'Muñecas', d: 'En cuadrupedia, lleva los hombros por delante de las manos sin sentir dolor.'}
   ];
   const usaPierna = f => f.experiencia.incluirPierna==='si' || f.objetivo.skills.some(s=>s.id==='pistol') || arr(f.experiencia.skillsActuales).some(s=>s.id==='pistol');
   const REGLA_SERIE = 'La serie termina si te sueltas o apoyas los pies, si pausas más de 3 s abajo (arriba, con los codos bloqueados, sí puedes pausar) o tras 2 reps inválidas seguidas. Una inválida aislada no suma, pero no corta la serie.';
@@ -5238,10 +5394,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       ${chipsGrupo(k, opciones, o.sel!==undefined ? o.sel : getPath(se.draft, k), !!o.multi, o.cls, o.opcional)}<div class="wz-err" id="seerr_${k}"></div></div>`;
   }
   const seBtn = (attrs, txt, prim) => `<button type="button" class="se-btn${prim ? ' prim' : ''}" ${attrs}>${txt}</button>`;
-  const molestiaBtn = id => `<button type="button" class="se-link" data-se-molestia="${id}">🤕 Sentí molestia</button>`;
+  const molestiaBtn = id => `<button type="button" class="se-link" data-se-molestia="${id}">${ico('alerta')}Sentí molestia</button>`;
   function lockHtml(){
     const r = Math.max(0, Math.ceil((se.descanso.hasta - Date.now())/1000));
-    return `<div class="se-lock" data-lock><span>⏱ Descansa: <b data-lock-t>${fmtMMSS(r)}</b>. El siguiente test se habilita al terminar.</span><button type="button" data-se-mas>+1 min</button></div>`;
+    return `<div class="se-lock" data-lock><span>Descansa: <b data-lock-t>${fmtMMSS(r)}</b>. El siguiente test se habilita al terminar.</span><button type="button" data-se-mas>+1 min</button></div>`;
   }
   const tituloPaso = (p, f) => p.id==='chequeo' ? 'Chequeo previo' : p.id==='calentamiento' ? 'Calentamiento' : p.id==='movilidad' ? 'Autotest de movilidad'
     : p.id==='video' ? 'Video (opcional)' : p.tipo==='comp' ? `${nombreComp(f, p.e)} · competencia ${p.i+1} de ${p.n}` : p.tipo==='skill' ? catSkill(p.sk.id).t
@@ -5262,15 +5418,15 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
   function chipsPaso(p, f, s){
     const c = t => `<span class="ex-chip">${t}</span>`, sit = situacion(p, f, s);
-    if(s.hechos[p.id] && p.tipo) return `<span class="ex-chip test">✓ ${escapeHtml(resultadoCorto(p, f, s))}</span>`;
+    if(s.hechos[p.id] && p.tipo) return `<span class="ex-chip test">${ico('check')}${escapeHtml(resultadoCorto(p, f, s))}</span>`;
     if(sit.omitido) return c(`Omitido: ${MOTIVO_TXT[sit.omitido]}${sit.zona ? ' (' + ZONA_TXT(sit.zona) + ')' : ''}`);
     if(p.id==='chequeo') return c('<b>3</b> preguntas') + c('30 s');
     if(p.id==='calentamiento') return c(`<b>${minCalent(calentItems(f))}</b> min`) + c('guiado');
     if(p.id==='movilidad') return c('<b>3</b> pruebas') + c('<b>2</b> min');
     if(p.id==='video') return c('opcional');
-    if(p.tipo==='skill') return `<span class="ex-chip test">🪜 Escalera de nivel</span>` + c('hasta <b>3</b> intentos');
+    if(p.tipo==='skill') return `<span class="ex-chip test">${ico('escalera')}Escalera de nivel</span>` + c('hasta <b>3</b> intentos');
     if(p.tipo==='din') return c('hasta <b>3</b> intentos');
-    return `<span class="ex-chip test">📏 Test máximo</span>` + c('<b>1</b> serie') + (sit.variante ? c('variante') : '');
+    return `<span class="ex-chip test">${ico('test')}Test máximo</span>` + c('<b>1</b> serie') + (sit.variante ? c('variante') : '');
   }
 
   function cuerpoChequeo(f){
@@ -5295,12 +5451,12 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const aviso = se.avisoCalent ? `<div class="pv-box warn">Pasaron más de 20 minutos desde tu calentamiento: repítelo antes de seguir con los tests.</div>` : '';
     return aviso + fases.map((fz, i)=>`<div class="cal-fase"><b>Fase ${i+1} · ${fz}</b><span>${items.filter(x=>x.fase===fz).map(x=>escapeHtml(x.n)).join(' · ')}</span></div>`).join('')
       + `<p class="wz-help">Cada ejercicio trae su temporizador o contador y avanza solo. Puedes saltar los que ya hiciste.</p>`
-      + seBtn('data-se-cal="1"', se.calIdx ? '▶ Seguir el calentamiento' : '▶ Empezar calentamiento', true)
+      + seBtn('data-se-cal="1"', se.calIdx ? ico('play') + 'Seguir el calentamiento' : ico('play') + 'Empezar calentamiento', true)
       + `<button type="button" class="se-link" data-se-done="calentamiento">Ya calenté por mi cuenta</button>`;
   }
   function cuerpoMovilidad(){
     return MOVILIDAD.map(m=>`<div class="wz-field sk-sel" data-f="mov.${m.k}">
-        <div class="sk-head"><span class="mov-ico" aria-hidden="true">${m.ico}</span><b>${m.t}</b></div>
+        <div class="sk-head"><span class="mov-ico">${ico(m.ico)}</span><b>${m.t}</b></div>
         <div class="wz-help" style="margin:0 0 10px;">${m.d}</div>
         ${chipsGrupo('mov.'+m.k, OPC.movilidad, se.draft.mov[m.k] || '', false, 'sm')}
         <div class="wz-err" id="seerr_mov.${m.k}"></div></div>`).join('')
@@ -5333,7 +5489,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         else if(anotado && !manual) h += `<div class="se-res"><b>${sd.reps} reps</b>${sd.quiebre ? ` · técnica hasta la rep ${sd.quiebre}` : ''}${+sd.invalidas ? ` · ${sd.invalidas} ${+sd.invalidas===1 ? 'inválida' : 'inválidas'}` : ''} <button type="button" class="se-link" data-se-manual="${p.id}">Corregir</button></div>`;
         else if(manual) h += `<div class="wz-row">${seInput(pre+'.reps', 'Reps válidas', {sufijo: 'reps'})}${seInput(pre+'.quiebre', 'Rep donde se rompió la técnica', {sufijo: 'rep', opcional: true})}</div>`
           + seInput(pre+'.invalidas', 'Reps inválidas', {sufijo: 'reps', opcional: true});
-        else h += seBtn(`data-se-contar="${p.id}"`, '▶ Contar en pantalla', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo cuento después (me grabo y lo anoto)</button>`;
+        else h += seBtn(`data-se-contar="${p.id}"`, ico('play') + 'Contar en pantalla', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo cuento después (me grabo y lo anoto)</button>`;
         if((!anotado || manual) && !sinDominadas) h += `<p class="wz-help">${REGLA_SERIE}</p>`;
         if(b && b.alt && String(sd.reps).trim()==='0' && p.tipo==='base'){
           h += `<div class="pv-box info"><h3>Como marcaste 0, mide estas alternativas</h3>Un 0 no dice desde dónde partir; la alternativa sí. Mide las que puedas.</div>`;
@@ -5346,7 +5502,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         const anotado = String(sd.seg).trim()!=='';
         if(anotado && !manual) h += `<div class="se-res"><b>${sd.seg} s</b> <button type="button" class="se-link" data-se-manual="${p.id}">Corregir</button></div>`;
         else if(manual) h += seInput(pre+'.seg', 'Segundos', {sufijo: 's'});
-        else h += seBtn(`data-se-hold="${p.id}"`, '⏱ Medir con cronómetro', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo anoto yo</button>`;
+        else h += seBtn(`data-se-hold="${p.id}"`, ico('reloj') + 'Medir con cronómetro', true) + `<button type="button" class="se-link" data-se-manual="${p.id}">Lo anoto yo</button>`;
       }
     }
     return h + molestiaBtn(p.id);
@@ -5373,7 +5529,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(x.msg) h += `<div class="pv-box info">${escapeHtml(x.msg)}</div>`;
     if(lock) return h + lockHtml();
     h += `<div class="se-res">Nivel a probar: <b>${escapeHtml(nivelSkillTxt(id, x.nivel))}</b> · intento ${x.probados.length+1} de 3 <button type="button" class="se-link" data-se-cambiar="${id}">Cambiar</button></div>`;
-    h += u==='reps' ? seBtn(`data-se-contar="${p.id}"`, '▶ Contar reps', true) : seBtn(`data-se-hold="${p.id}"`, '⏱ Medir con cronómetro', true);
+    h += u==='reps' ? seBtn(`data-se-contar="${p.id}"`, ico('play') + 'Contar reps', true) : seBtn(`data-se-hold="${p.id}"`, ico('reloj') + 'Medir con cronómetro', true);
     h += `<div class="wz-row se-anota"><div class="wz-field"><label for="se_esc_${id}">O anótalo tú</label><div class="wz-input"><input id="se_esc_${id}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="suf">${u==='reps' ? 'reps' : 's'}</span></div><div class="wz-err" id="seerr_esc.${id}"></div></div>${seBtn(`data-se-anotar="${id}"`, 'Registrar')}</div>`;
     return h + molestiaBtn(p.id);
   }
@@ -5382,7 +5538,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     let h = `<div class="se-std"><b>Verificación:</b> hasta 3 intentos, con buena técnica y en un lugar seguro. Marca cuántos salieron limpios.</div>`;
     h += `<div class="se-res">Intentos: <b>${x.intentos} de 3</b> · limpios: <b>${x.limpios}</b></div>`;
     if(lock) return h + lockHtml();
-    if(x.intentos < 3) h += `<div class="se-acc">${seBtn(`data-se-din="ok" data-id="${p.din.id}"`, '✓ Salió limpio', true)}${seBtn(`data-se-din="no" data-id="${p.din.id}"`, '✗ No salió')}</div>`;
+    if(x.intentos < 3) h += `<div class="se-acc">${seBtn(`data-se-din="ok" data-id="${p.din.id}"`, ico('check') + 'Salió limpio', true)}${seBtn(`data-se-din="no" data-id="${p.din.id}"`, ico('equis') + 'No salió')}</div>`;
     return h + molestiaBtn(p.id);
   }
   function cuerpoPaso(p, f){
@@ -5401,7 +5557,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
   // Botón de cierre de cada tarjeta (el chequeo, la movilidad y el video se completan a mano; los tests al anotar).
   function botonPaso(p, f){
-    if(se.hechos[p.id]) return `<button type="button" class="done-btn" data-se-done="${p.id}">&#10003; Completado</button>`;
+    if(se.hechos[p.id]) return `<button type="button" class="done-btn" data-se-done="${p.id}">${ico('check')}Completado</button>`;
     const sit = situacion(p, f, se);
     if(sit.omitido || sit.ofrecerNeutra || p.id==='calentamiento') return '';
     if(p.tipo && (!se.hechos.calentamiento || bloqueado(se))) return '';
@@ -5420,8 +5576,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const espera = se.dia==='B' && se.diaAFin && Date.now() - new Date(se.diaAFin).getTime() < 48*3600e3;
     el('diaSub').textContent = '';
     el('regHead').innerHTML = `<div class="rh-top"><span class="rh-week">Mi ficha · último paso</span><span class="rh-rel">Test inicial${dia}</span></div>
-      <div class="rh-name">🏁 Sesión de entrada${dia}</div>
-      <div class="rh-date">~${minutosSesion(f, se)} min en el parque · <button type="button" class="rh-later" id="seLater">Seguir más tarde</button>${conPlan ? ' · <button type="button" class="rh-later" id="seVerPlan">Ver el plan</button>' : ''}</div>
+      <div class="rh-name">Sesión de entrada${dia}</div>
+      <div class="rh-date"><span>~${minutosSesion(f, se)} min en el parque</span><button type="button" class="rh-later" id="seLater">Seguir más tarde</button>${conPlan ? '<button type="button" class="rh-later" id="seVerPlan">Ver el plan</button>' : ''}</div>
       ${espera ? `<div class="pv-box warn" style="margin:10px 0 0;">Lo ideal es esperar 48 h desde el Día A (lo hiciste el ${fmtDate(new Date(se.diaAFin))}). Si te sientes recuperado, puedes seguir.</div>` : ''}`;
     const tests = pasos.filter(p=>p.tipo), n = {base: 0, comp: 0, skill: 0, din: 0};
     tests.forEach(p=>n[p.tipo]++);
@@ -5433,10 +5589,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         ${n.base ? `<li>${n.base} tests máximos; el descanso entre ellos parte solo.</li>` : ''}</ul></div>
       <div class="pv-box info"><h3>Cómo contar</h3>Haz <b>una sola serie máxima</b> de cada test, con buena técnica. La app cuenta tus reps válidas, las inválidas y la rep donde se rompió la técnica.</div>
       <p class="wz-help">Necesitas ${equipoDe(f).declarado ? 'tu material (' + [...equipoDe(f).s].filter(x=>x!=='ninguno').map(x=>etiquetaOpc('equipo', x).toLowerCase()).join(', ') + ')' : 'barra, paralelas'} y tu celular. Si tienes que irte, toca <b>Seguir más tarde</b>: lo anotado queda guardado.</p>
-      <button type="button" class="file-btn" id="seTour">🧭 Ver recorrido de la sesión</button></div>`;
+      <button type="button" class="file-btn" id="seTour">${ico('brujula')}Ver recorrido de la sesión</button></div>`;
     const cards = pasos.map(p=>{
       const hecho = !!se.hechos[p.id], om = omitido(p, f, se), abre = clave===p.id;
-      return `<div class="exercise se-card${hecho ? ' done' : ''}${om ? ' omitida' : ''}${abre ? ' open' : ''}" data-key="${p.id}" data-cat="${p.tipo==='skill' || p.tipo==='din' ? 'especifico' : p.tipo ? 'fuerza-base' : 'complementario'}">
+      return `<div class="exercise ej se-card${hecho ? ' done' : ''}${om ? ' omitida' : ''}${abre ? ' open' : ''}" data-key="${p.id}" data-cat="${p.tipo==='skill' || p.tipo==='din' ? 'especifico' : p.tipo ? 'fuerza-base' : 'complementario'}">
         <div class="ex-summary" role="button" tabindex="0" aria-expanded="${abre}">
           <div class="ex-sum-main"><h3>${escapeHtml(tituloPaso(p, f))}</h3><div class="ex-chips">${chipsPaso(p, f, se)}</div></div>
           <div class="ex-side"><span class="ex-status" aria-label="${hecho ? 'Completado' : om ? 'Omitido' : 'Pendiente'}">${om ? '–' : '&#10003;'}</span><svg class="ex-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></div>
@@ -5449,7 +5605,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const min = pasos.filter(p=>!cerrado(p, f, se)).reduce((m, p)=>m + (p.tipo ? MIN_TEST[p.tipo] : p.id==='calentamiento' ? 13 : p.id==='chequeo' ? 1 : 2), 0);
     el('progressFill').style.width = pct+'%';
     el('progressPct').textContent = `${pct}% completado (${cerrados}/${pasos.length})`;
-    el('progressEta').textContent = pct>=100 ? '¡Listo! Revisa y guarda 🎉' : `~${min} min restantes`;
+    el('progressEta').textContent = pct>=100 ? '¡Listo! Revisa y guarda' : `~${min} min restantes`;
     document.querySelector('.progress-bar-card').style.display = 'block';
     const finA = se.draft.division==='si' && se.dia==='A';
     el('btnSave').textContent = finA ? 'Terminar Día A' : 'Guardar sesión de entrada';
@@ -5565,7 +5721,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     el('saveStatus').textContent = '';
     if(se.draft.division==='si' && se.dia==='A'){ terminarDiaA(); return; }
     const t = construirTest(f, se);
-    el('infoSheet').innerHTML = `<h2>🏁 Tu resultado</h2><p class="sub">Revisa que todo esté bien antes de guardar.</p>
+    el('infoSheet').innerHTML = `<h2>Tu resultado</h2><p class="sub">Revisa que todo esté bien antes de guardar.</p>
       ${resumenEntradaHtml(t)}
       <div class="row-btns"><button type="button" class="ghost" id="seRevisar">Revisar</button><button type="button" class="primary" id="seGuardar">Guardar sesión</button></div>`;
     el('infoOverlay').classList.add('show');
@@ -5585,16 +5741,16 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify(se)); // el Día B toma su propia hora de inicio
     const desde = new Date(Date.now() + 48*3600e3);
     cerrarEntrada();
-    openInfoSheet('✅ Día A listo', `<p class="sub" style="margin-top:4px;">Tus tests base quedaron anotados. El <b>Día B</b> (${testsSesion(f).filter(p=>enDiaB(p) && !situacion(p, f, se).omitido).map(p=>tituloPaso(p, f)).join(', ') || 'tus skills'}) va desde el <b>${fmtDate(desde)}</b>: lo encuentras en Ajustes → Mi ficha.</p>`);
+    openInfoSheet('Día A listo', `<p class="sub" style="margin-top:4px;">Tus tests base quedaron anotados. El <b>Día B</b> (${testsSesion(f).filter(p=>enDiaB(p) && !situacion(p, f, se).omitido).map(p=>tituloPaso(p, f)).join(', ') || 'tus skills'}) va desde el <b>${fmtDate(desde)}</b>: lo encuentras en Ajustes → Mi ficha.</p>`);
   }
   // Resumen para el atleta: sus números, su nivel, sus puntos fuertes y 2-3 prioridades.
   function resumenEntradaHtml(t){
     const a = t.analisisEntrada;
     const filas = lineasTestEntrada(Object.assign({}, t, {analisisEntrada: null})).map(x=>`<div class="ficha-row"><b style="text-align:left;">${escapeHtml(x)}</b></div>`).join('');
     return `<div class="pv-box info"><h3>Tu nivel: ${etiquetaOpc('nivel', a.nivel)}</h3>
-        ${a.avanzadoPor.length ? `Por tu nivel de skills (${escapeHtml(a.avanzadoPor.join(', '))}).` : a.criterios.map(c=>`${c.cumple ? '✓' : '✗'} ${c.criterio}`).join(' · ')}</div>
-      ${a.puntosFuertes.length ? `<div class="wz-sec">💪 Tus puntos fuertes</div><ul class="se-ul">${a.puntosFuertes.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
-      ${a.prioridades.length ? `<div class="wz-sec">🎯 A trabajar primero</div><ul class="se-ul">${a.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+        ${a.avanzadoPor.length ? `Por tu nivel de skills (${escapeHtml(a.avanzadoPor.join(', '))}).` : `<ul class="se-crit">${a.criterios.map(c=>`<li>${ico(c.cumple ? 'check' : 'equis')}<span class="oculto">${c.cumple ? 'Cumplido: ' : 'Pendiente: '}</span>${c.criterio}</li>`).join('')}</ul>`}</div>
+      ${a.puntosFuertes.length ? `<div class="wz-sec">${ico('fuerza')}Tus puntos fuertes</div><ul class="se-ul">${a.puntosFuertes.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+      ${a.prioridades.length ? `<div class="wz-sec">${ico('meta')}A trabajar primero</div><ul class="se-ul">${a.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
       ${a.diasCompetencia!=null && a.diasCompetencia>=0 ? `<p class="wz-help">Faltan ${a.diasCompetencia} días para tu competencia.</p>` : ''}
       <div class="wz-sec">Tus números</div>${filas}
       <p class="wz-help" style="margin-top:12px;">Los indicadores son orientativos («a revisar»), no un diagnóstico. Al guardar, tus máximos quedan como punto de partida de tu primer plan.</p>`;
@@ -5636,10 +5792,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     localStorage.setItem(LS_TESTS, JSON.stringify(all));
     localStorage.removeItem(LS_ENTRADA_BORRADOR);
     cerrarEntrada();
-    openInfoSheet('✅ ¡Sesión de entrada guardada!', `<p class="sub" style="margin-top:4px;">Tu nivel: <b>${etiquetaOpc('nivel', nv.nivel)}</b>. Tus resultados quedaron en Ajustes → Mi ficha.</p>
-      ${nv.prioridades.length ? `<div class="wz-sec">🎯 A trabajar primero</div><ul class="se-ul">${nv.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+    openInfoSheet('¡Sesión de entrada guardada!', `<p class="sub" style="margin-top:4px;">Tu nivel: <b>${etiquetaOpc('nivel', nv.nivel)}</b>. Tus resultados quedaron en Ajustes → Mi ficha.</p>
+      ${nv.prioridades.length ? `<div class="wz-sec">${ico('meta')}A trabajar primero</div><ul class="se-ul">${nv.prioridades.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
       <p class="sub">Para tu primer plan, exporta tu ficha y envíasela a tu entrenador (o pégala en tu IA): trae tus máximos, tu nivel y estos indicadores.</p>
-      <button class="save-btn" id="seExportar">📤 Exportar para pedir mi plan</button>`);
+      <button class="save-btn" id="seExportar">${ico('compartir')}Exportar para pedir mi plan</button>`);
     el('seExportar').addEventListener('click', ()=>exportarFicha());
   }
 
@@ -5674,7 +5830,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       const it = sf.items[sf.i];
       if(!it){
         caja.innerHTML = `<div class="sf-top"><div class="wz-step">Calentamiento</div></div>
-          <div class="sf-fin"><div class="sf-ok">✓</div><h2 class="wz-title">Calentamiento listo</h2><p class="wz-sub">Descansa 2 min y empezamos.</p></div>
+          <div class="sf-fin"><div class="sf-ok">${ico('check')}</div><h2 class="wz-title">Calentamiento listo</h2><p class="wz-sub">Descansa 2 min y empezamos.</p></div>
           <button type="button" class="save-btn" id="sfCalFin">Ir a los tests</button>`;
         return;
       }
@@ -5685,7 +5841,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <h2 class="sf-nombre">${escapeHtml(it.n)}</h2>
         <p class="sf-cue">${escapeHtml(it.cue)}</p>
         <div class="sf-big" id="sfReloj">${it.seg ? fmtMMSS(sf.resta) : escapeHtml(it.reps)}</div>
-        ${it.seg ? `<div class="sf-row"><button type="button" id="sfPausa">${sf.corriendo ? 'Pausa' : '▶ Seguir'}</button><button type="button" id="sfSaltar">Saltar</button></div>`
+        ${it.seg ? `<div class="sf-row"><button type="button" id="sfPausa">${sf.corriendo ? 'Pausa' : 'Seguir'}</button><button type="button" id="sfSaltar">Saltar</button></div>`
           : `<button type="button" class="sf-rep" id="sfListo">Listo</button><div class="sf-row"><button type="button" id="sfSaltar">Saltar</button></div>`}
         ${sig ? `<p class="sf-sig">Después: ${escapeHtml(sig.n)}</p>` : ''}`;
       return;
@@ -5700,7 +5856,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         ${sf.aviso ? `<div class="pv-box warn">${escapeHtml(sf.aviso)}</div>` : ''}
         <button type="button" class="sf-rep" id="sfRep">+1 Rep</button>
         <div class="sf-row"><button type="button" id="sfInval">Inválida</button><button type="button" id="sfQuiebre"${sf.quiebre!=null ? ' class="on"' : ''}>Se rompió la técnica</button></div>
-        <div class="sf-row"><button type="button" id="sfUndo"${sf.hist.length ? '' : ' disabled'}>Deshacer</button><button type="button" id="sfMolestia">🤕 Sentí molestia</button></div>
+        <div class="sf-row"><button type="button" id="sfUndo"${sf.hist.length ? '' : ' disabled'}>Deshacer</button><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div>
         <button type="button" class="save-btn" id="sfFin">Terminar serie</button>
         <p class="wz-help" style="margin-top:12px;">«Se rompió la técnica»: tócalo justo después de la primera rep con un defecto visible. ${REGLA_SERIE}</p>`;
       return;
@@ -5713,8 +5869,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       <div class="sf-big" id="sfReloj">${seg.toFixed(1)}<span class="sf-u">s</span></div>
       ${sf.aviso ? `<div class="pv-box warn">${escapeHtml(sf.aviso)}</div>` : ''}
       ${sf.corriendo ? `<button type="button" class="sf-rep stop" id="sfStop">Detener</button>`
-        : sf.seg>0 ? `<button type="button" class="save-btn" id="sfGuardarHold">Guardar ${Math.floor(sf.seg)} s</button><div class="sf-row"><button type="button" id="sfRepetir">Repetir</button><button type="button" id="sfMolestia">🤕 Sentí molestia</button></div>`
-        : `<button type="button" class="sf-rep" id="sfStart">Iniciar</button><div class="sf-row"><button type="button" id="sfMolestia">🤕 Sentí molestia</button></div><p class="wz-help">Inícialo cuando estés en posición y detenlo al salir de ella.</p>`}`;
+        : sf.seg>0 ? `<button type="button" class="save-btn" id="sfGuardarHold">Guardar ${Math.floor(sf.seg)} s</button><div class="sf-row"><button type="button" id="sfRepetir">Repetir</button><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div>`
+        : `<button type="button" class="sf-rep" id="sfStart">Iniciar</button><div class="sf-row"><button type="button" id="sfMolestia">${ico('alerta')}Sentí molestia</button></div><p class="wz-help">Inícialo cuando estés en posición y detenlo al salir de ella.</p>`}`;
   }
   function tickCal(){
     if(!sf || sf.modo!=='cal' || !sf.corriendo) return;
@@ -5841,7 +5997,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   function pedirMolestia(id){
     const m = {zona: '', intensidad: ''};
     const pintar = () => {
-      el('infoSheet').innerHTML = `<h2>🤕 Sentí molestia</h2><p class="sub">Si es dolor punzante, para ahora: el test se cierra con lo que alcanzaste y se omiten los que cargan esa zona.</p>
+      el('infoSheet').innerHTML = `<h2>Sentí molestia</h2><p class="sub">Si es dolor punzante, para ahora: el test se cierra con lo que alcanzaste y se omiten los que cargan esa zona.</p>
         <div class="wz-field"><label>¿Dónde?</label><div class="chip-opts sm">${OPC.zonas.map(([v, t])=>`<button type="button" class="chip-opt${m.zona===v ? ' on' : ''}" data-mz="${v}">${t}</button>`).join('')}</div></div>
         <div class="wz-field"><label>¿Cómo es?</label><div class="chip-opts sm">${[['leve','Leve'],['punzante','Dolor punzante']].map(([v, t])=>`<button type="button" class="chip-opt${m.intensidad===v ? ' on' : ''}" data-mi="${v}">${t}</button>`).join('')}</div></div>
         <div class="row-btns"><button type="button" class="ghost" id="mVolver">Volver</button><button type="button" class="primary" id="mGuardar"${m.zona && m.intensidad ? '' : ' disabled'}>Guardar</button></div>`;
@@ -6022,7 +6178,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     el('fbTests').addEventListener('click', openNuevosTests);
   }
   function openNuevosTests(){
-    openInfoSheet('📏 Registrar nuevos tests', `
+    openInfoSheet('Registrar nuevos tests', `
       <p class="sub" style="margin-top:4px;">Se guardan con su fecha y no borran las mediciones anteriores. Si ya registraste tests ese mismo día, se reemplazan.</p>
       <label class="block">Fecha</label><input type="date" id="ntFecha" value="${isoDate(new Date())}">
       <div class="wz-row" style="margin-top:12px;">${TESTS_CAMPOS.map(([k,lbl,u])=>`<div class="wz-field" data-f="nt_${k}"><label for="nt_${k}">${lbl}</label>
@@ -6059,11 +6215,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   el('infoSheet').addEventListener('click', e=>{ skillsClick(ntSkills, e); });
   el('infoSheet').addEventListener('input', e=>{ skillsInput(ntSkills, e); });
 
-  // Se muestra una sola vez si no hay ficha (también a quien ya tenía plan y progreso al actualizar).
+  // Primera vez (sin ficha ni plan): Bienvenida → ficha → modo → carga del plan.
   function mostrarFichaSiCorresponde(){
     if(getFicha() || getOnboarding().fichaMostrada || (routine && flatDays.length)) return false;
-    setOnboarding({fichaMostrada: true});
-    openFichaWizard('crear');
+    openBienvenida();
     return true;
   }
 
@@ -6080,34 +6235,69 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
 
   // ---- "¿Cómo quieres usar la app?" ----
-  const REG_FRASE = {
-    registrar: 'Anotas reps, RIR y cómo te fue en cada ejercicio; se guarda y se envía a tu Google Sheet. Ideal para seguir tu progreso.',
-    ver: 'Ves tu plan día a día con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Ideal si solo quieres saber qué te toca.'
-  };
-  function openModoChooser(saludo){
-    const c = el('modoChooser');
-    c.innerHTML = `
-      ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
-      <h2 class="wz-title" style="margin-top:6px;">¿Cómo quieres usar la app?</h2>
-      <p class="wz-sub">Puedes cambiarlo cuando quieras dentro de Tu sesión.</p>
-      ${['registrar','ver'].map(r=>`
-        <div class="mc-card">
-          <div class="mc-name">${r==='registrar' ? 'Modo registro' : 'Modo ver'}</div>
-          <p class="mc-txt">${REG_FRASE[r]}</p>
-          <button type="button" class="mc-btn" data-elegir-reg="${r}">${r==='registrar' ? 'Quiero registrar' : 'Solo quiero ver'}</button>
-        </div>`).join('')}`;
-    c.classList.add('show');
+  // Las tres pantallas de entrada comparten la misma capa (#modoChooser).
+  const KANJI_BTN = '<button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button>';
+  function pintarInicial(clase, etiqueta, html){
+    const c = el('modoChooser'), globo = el('zenBubble');
+    if(c.contains(globo)){ globo.classList.remove('show'); document.body.appendChild(globo); } // el globo del kanji se reutiliza
+    c.className = 'wizard show ini-paso ' + clase;
+    c.setAttribute('aria-label', etiqueta);
+    c.innerHTML = html;
     c.scrollTop = 0;
     document.body.classList.add('wz-open');
   }
-  el('modoChooser').addEventListener('click', e=>{
-    const b = e.target.closest('[data-elegir-reg]'); if(!b) return;
-    setOnboarding({modoElegido: modo, registroElegido: b.dataset.elegirReg});
-    setRegistro(b.dataset.elegirReg==='ver');
+  function cerrarInicial(){
+    if(!el('modoChooser').classList.contains('show')) return;
+    pintarInicial('', '', '');
     el('modoChooser').classList.remove('show');
     document.body.classList.remove('wz-open');
-    showTab('dashboard');
-    if(routine && flatDays.length) setTimeout(()=>startTour(modo), 250);
+  }
+  function openBienvenida(){
+    pintarInicial('bienvenida', 'Bienvenida', `
+      <img class="bi-foto" src="assets/bienvenida.jpg" alt="">
+      <div class="bi-txt"><h2 class="ph-t">Bienvenido a Mi Rutina</h2>
+        <p class="ph-sub">Tu plan de calistenia día a día: qué te toca hoy, cómo te fue y cómo está tu técnica.</p></div>
+      <div class="bi-btns"><button type="button" class="wz-btn primary" data-inicial="ficha">Crear mi ficha de atleta</button>
+        <button type="button" class="wz-btn ghost" data-inicial="respaldo">Ya tengo un respaldo</button></div>`);
+  }
+  function openModoChooser(saludo){
+    const punto = x => `<span class="mo-li">${ico('check')}<span>${x}</span></span>`;
+    const tarjeta = (reg, cls, titulo, icono, frase, puntos) => `<button type="button" class="tj mo ${cls}" data-elegir-reg="${reg}">
+        <span class="mo-top"><b>${titulo}</b>${ico(icono)}</span><span class="mo-frase">${frase}</span>${puntos.map(punto).join('')}</button>`;
+    pintarInicial('', 'Elige cómo usar la app', `
+      ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
+      <header class="ph"><h2 class="ph-t">¿Cómo quieres usar la app?</h2><p class="ph-sub">Puedes cambiarlo cuando quieras dentro de Tu sesión.</p>${KANJI_BTN}</header>
+      ${tarjeta('registrar', 'naranjo', 'Modo registro', 'lapiz', 'Anotas cómo te fue y la app guarda tu avance.', ['Reps y RIR de cada serie', 'Se envía a tu Google Sheet', 'Alimenta la pestaña Progreso'])}
+      ${tarjeta('ver', '', 'Modo ver', 'ojo', 'Solo sigues tu entrenamiento, sin anotar nada.', ['Técnica y descansos', 'Una marca para guiarte'])}`);
+  }
+  function openCargaPlan(){
+    const opcion = (k, cls, titulo, sub, icono) => `<button type="button" class="tj ${cls}" data-inicial="${k}"><span class="tj-txt"><b>${titulo}</b><small>${sub}</small></span>${ico(icono)}</button>`;
+    pintarInicial('', 'Carga tu plan', `
+      <header class="ph con-atras"><button type="button" class="ph-atras" id="plVolver" data-inicial="modo" aria-label="Volver">${ico('atras')}</button>
+        <h2 class="ph-t">Carga tu plan</h2><p class="ph-sub">Es el entrenamiento que verás cada día en Inicio.</p>${KANJI_BTN}</header>
+      ${opcion('archivo', 'naranjo grande', 'Ya tengo un plan', 'Elige el archivo que te entregó tu entrenador', 'archivo')}
+      ${opcion('pegar', '', 'Pegar plan', 'Desde el portapapeles', 'hoja')}
+      ${opcion('ia', '', 'Aún no tengo plan', 'Créalo con una IA en pocos minutos', 'chispa')}
+      <section class="vacio"><b>Antes de cargarlo</b>Siempre verás una vista previa con las semanas, los días y los ejercicios. Nada cambia hasta que confirmes.</section>
+      <button type="button" class="wz-later" data-inicial="despues">Cargarlo después</button>`);
+  }
+  el('modoChooser').addEventListener('click', e=>{
+    const b = e.target.closest('[data-elegir-reg]'), k = (e.target.closest('[data-inicial]') || {dataset: {}}).dataset.inicial;
+    if(b){
+      setOnboarding({modoElegido: modo, registroElegido: b.dataset.elegirReg});
+      setRegistro(b.dataset.elegirReg==='ver');
+      if(!routine || !flatDays.length){ openCargaPlan(); return; }
+      cerrarInicial();
+      showTab('dashboard');
+      setTimeout(()=>startTour(modo), 250);
+    }
+    else if(k==='ficha'){ setOnboarding({fichaMostrada: true}); cerrarInicial(); openFichaWizard('crear'); }
+    else if(k==='respaldo') el('importInput').click();
+    else if(k==='modo') openModoChooser();
+    else if(k==='archivo') el('fileInput').click();
+    else if(k==='pegar') el('btnPastePlan').click();
+    else if(k==='ia') openPlanIA();
+    else if(k==='despues'){ cerrarInicial(); showTab('dashboard'); }
   });
 
   // ---- Recorrido con globos sobre los elementos reales ----
@@ -6302,8 +6492,10 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       localStorage.setItem(LS_PRE_IMPORT, JSON.stringify(armarRespaldo()));
       aplicarDatos(r.datos);
       closePreview();
+      cerrarInicial();
       despuesDeRestaurar();
-      alert('Respaldo importado ✓');
+      alert('Respaldo importado.');
+      if(!getOnboarding().modoElegido) openModoChooser();
     });
   }
   function leerRespaldo(texto, origen){

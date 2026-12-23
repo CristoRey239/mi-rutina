@@ -436,7 +436,7 @@ Desde **Ajustes → Mi ficha**:
 |---|---|---|
 | `estado` | `inicio`, `completa`, `sesionEntrada` (fecha o `null`) | Sin `sesionEntrada`: la **primera semana es de test**. |
 | `datos` | `nombre`, `edad`, `pesoKg`, `estaturaCm`, `sexo` | Cargas relativas y ritmo de progresión. |
-| `objetivo` | `tipos` (lista), `principal`, `fechaLimite` | `principal` es el objetivo dominante; los demás van en segundo plano. Con `fechaLimite` el plan se arma **hacia atrás** desde esa fecha (o la fecha de competencia). |
+| `objetivo` | `tipos` (lista, máximo 3; una ficha antigua puede traer más), `principal`, `fechaLimite` | `principal` es el objetivo dominante; los demás van en segundo plano. Con `fechaLimite` el plan se arma **hacia atrás** desde esa fecha (o la fecha de competencia). |
 | `objetivo.competenciaReps` | `ejercicios` (en orden), `formato` (`fallo` / `tiempo` / `metronomo` / `no-se`), `tiempoLimiteSeg`, `metronomo`, `estandar`, `pausas`, `descansoCategorias`, `reglamento`, `fechaFin` | Entrena los ejercicios **en ese orden y con ese estándar**; simula el formato en las semanas de realización. |
 | `objetivo.freestyle` | `categoria`, `estilos`, `dinamicos` (`[{id, estado}]`), `experienciaAcrobatica`, `rutinaYTrucos`, `duracionRutinaSeg` | Sueltas, suicidas y salidas con mortal **solo** con experiencia acrobática `algo`/`bastante` y `disponibilidad.zonaCaidaBlanda: true`. |
 | `objetivo.competenciaLastre` | `ejercicios`, `formato` (`1rm` / `reps-peso-fijo`), `pesoFijoKg`, `maximos` (`[{ejercicio, kg, reps}]`), `categoriaPeso` | Con lastre se programa **intensidad (kg)**, no volumen. |
