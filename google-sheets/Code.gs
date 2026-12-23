@@ -34,6 +34,10 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+    // Análisis del Detector de técnica: va a su propia hoja y no toca "Registro".
+    if (data.tipo === 'detector') return guardarDetector(ss, data);
+
     var sheet = ss.getSheetByName('Registro');
     if (!sheet) {
       sheet = ss.insertSheet('Registro');
@@ -42,7 +46,6 @@ function doPost(e) {
       asegurarColumnasNuevas(sheet);
     }
 
-    var data = JSON.parse(e.postData.contents);
     var rpe = (data.rpeSesion === undefined || data.rpeSesion === null) ? '' : data.rpeSesion;
     var motivo = data.motivoIncompleto || '';
 
@@ -85,4 +88,37 @@ function asegurarColumnasNuevas(sheet) {
   for (var c = 13; c < COLUMNAS.length; c++) {
     if (!encabezados[c]) sheet.getRange(1, c + 1).setValue(COLUMNAS[c]);
   }
+}
+
+// ---------- Hoja "Detector" ----------
+// Una fila por análisis de video. Las columnas nuevas, siempre al final.
+var COLUMNAS_DETECTOR = [
+  'Fecha del análisis', 'Elemento', 'Resultado', 'Unidad',
+  'Mejor posición (s)', 'Caída final (°)', 'Tronco en el mejor segundo (°)', 'Tronco (°)',
+  'Cadera (°)', 'Rodilla (°)', 'Inclinación (°)', 'Repeticiones',
+  'Qué mejorar', 'Recordatorios', 'En prueba', 'Modelo', 'Versión de reglas', 'ID'
+];
+
+function guardarDetector(ss, d) {
+  var hoja = ss.getSheetByName('Detector');
+  if (!hoja) {
+    hoja = ss.insertSheet('Detector');
+    hoja.appendRow(COLUMNAS_DETECTOR);
+    hoja.setFrozenRows(1);
+  }
+  // Si se reenvía el mismo análisis, no se duplica.
+  var filas = hoja.getLastRow() - 1, colId = COLUMNAS_DETECTOR.length;
+  var ids = filas > 0 ? hoja.getRange(2, colId, filas, 1).getValues() : [];
+  var existe = ids.some(function (f) { return String(f[0]) === String(d.id); });
+  if (!existe) {
+    hoja.appendRow([
+      d.fecha, d.elemento, d.resultado, d.unidad,
+      d.mejorSeg, d.caida, d.troncoMejor, d.tronco,
+      d.cadera, d.rodilla, d.inclinacion, d.reps,
+      d.consejo, d.gestos, d.enPrueba ? 'Sí' : 'No', d.modelo, d.reglas, "'" + d.id
+    ]);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', hoja: 'Detector' }))
+    .setMimeType(ContentService.MimeType.JSON);
 }

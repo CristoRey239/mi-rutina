@@ -1241,8 +1241,7 @@
   .det-video canvas{ display:block; max-width:100%; max-height:52vh; margin:0 auto; }
   #detPrevia{ width:auto; min-height:160px; }
   #detMarco{ aspect-ratio:var(--prop); max-width:calc(62vh*var(--prop)); }
-  #detMarco video, #detMarco canvas{ position:absolute; inset:0; width:100%; height:100%; max-height:none; }
-  #detMarco canvas{ pointer-events:none; }
+  #detMarco canvas{ position:absolute; inset:0; width:100%; height:100%; max-height:none; }
   .det-ctl{ display:flex; align-items:center; gap:14px; margin:-4px 2px 18px; }
   .det-ctl button{ flex:none; width:48px; height:48px; border:none; border-radius:50%; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .det-ctl .ico-l{ width:24px; height:24px; } .det-ctl input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--accent); }
@@ -1261,8 +1260,11 @@
   .det-recs{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px 8px; margin-top:10px; } .det-recs b{ font-size:19px; }
   .det-rep{ display:grid; grid-template-columns:52px minmax(0, 1fr) 48px; gap:10px; align-items:center; min-height:38px; font-size:15px; } .det-rep b{ text-align:right; }
   .det-rep > i{ height:18px; border-radius:9px; background:#1C191F; } .det-rep i i{ display:block; height:18px; border-radius:9px; background:var(--mint); }
-  .det-fecha{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 4px 16px; font-size:15px; font-weight:650; }
-  .det-fecha input{ width:auto; min-height:46px; padding:8px 14px; border:none; border-radius:16px; background:var(--hundido); box-shadow:var(--neu-hundido); color:var(--text); font-family:inherit; font-size:16px; color-scheme:dark; }
+  .det-h{ margin-bottom:16px; padding:0 !important; border:none !important; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); } .det-h > summary{ display:flex; align-items:center; gap:12px; min-height:64px; padding:10px 18px; list-style:none; cursor:pointer; font-size:17px; font-weight:750; }
+  .det-hc .det-tec{ font-size:13px; color:var(--text-muted); }
+  .det-h summary > b{ flex:none; font-size:18px; font-weight:850; font-stretch:112%; }
+  .det-hc{ padding:0 18px 4px; font-size:15px; line-height:1.5; } .det-hc p{ margin:0 0 12px; } .det-hc h3{ margin:14px 0 4px; font-size:15px; font-weight:800; } .det-hc ul{ margin:0 0 12px; padding-left:20px; }
+  .det-recs.tres{ grid-template-columns:repeat(3, minmax(0, 1fr)); margin:0 0 6px; }
 
   /* Artículos */
   .ap-lista{ display:flex; flex-direction:column; gap:16px; margin-top:16px; }
@@ -2614,7 +2616,7 @@
     if(nodo._html===html && nodo.firstChild) return;
     nodo._html = html; nodo.innerHTML = html;
   }
-  // Series de resultados: tests de los planes y sesión de entrada (LS_TESTS), Detector y tests anotados en la ficha.
+  // Series de resultados: tests de los planes y sesión de entrada (LS_TESTS) y tests anotados en la ficha.
   // Una serie es siempre el mismo test, en la misma unidad y, en skills, la misma variante. Nunca se mezclan.
   function seriesProgreso(){
     const map = new Map();
@@ -2630,7 +2632,6 @@
     };
     Object.entries(allTests()).forEach(([id, porEt])=>Object.values(isObj(porEt) ? porEt : {}).forEach(porFecha=>
       Object.entries(isObj(porFecha) ? porFecha : {}).forEach(([fecha, r])=>{ if(isObj(r)) sumar(id, r.nombre, r.unidad || 'reps', fecha, r.valor); })));
-    detSeries(sumar);
     const f = getFicha();
     arr(f && f.tests).filter(t=>isObj(t) && t.etiqueta!=='entrada').forEach(t=>{
       TESTS_CAMPOS.forEach(([k])=>{ const b = TESTS_BASE.find(x=>x.campo===k); if(b) sumar(b.testId, b.t, b.unidad, t.fecha, t[k]); });
@@ -2652,7 +2653,7 @@
     const delPlan = pend ? `<details class="antes"><summary>Tests de tu plan</summary>${pend}</details>` : '';
     if(!series.length){
       ponerHtml(el('progresoBody'), `<div class="vacio pr-vacio"><b>Aún no hay resultados</b><p>Aquí verás un gráfico por elemento, desde tu primer test (T0). Para sumar el primero:</p>
-        <ul><li>${getFicha() ? 'Haz' : 'Completa tu ficha y haz'} la sesión de entrada: mide tus máximos de reps y tus skills.</li><li>O completa un día de test de tu plan en Tu sesión, con Registro activado.</li><li>O analiza un video en Inicio → Detector y guárdalo.</li></ul>
+        <ul><li>${getFicha() ? 'Haz' : 'Completa tu ficha y haz'} la sesión de entrada: mide tus máximos de reps y tus skills.</li><li>O completa un día de test de tu plan en Tu sesión, con Registro activado.</li></ul>
         <button type="button" class="wz-btn" data-prog-entrada>${getFicha() ? 'Hacer la sesión de entrada' : 'Crear mi ficha'}</button></div>${delPlan}`);
       return;
     }
@@ -2713,11 +2714,11 @@
     sinHold: ['No encontré un hold de al menos medio segundo', 'Revisa que elegiste la variante correcta y que el video sea de perfil, con el cuerpo completo.']
   };
   // paso: menu | subir | analiza | error | resultado
-  const det = {paso: 'menu', elem: null, vari: null, modelo: 'full', aborto: null, url: null, r: null, err: null, guardado: null};
+  const det = {cuadros: [], pos: null, abierto: null, paso: 'menu', elem: null, vari: null, modelo: 'full', aborto: null, url: null, r: null, err: null, guardado: null};
   function detSoltarVideo(){ if(det.url){ URL.revokeObjectURL(det.url); det.url = null; } }
   function detIr(paso){
     det.paso = paso;
-    if(paso==='menu' || paso==='subir'){ detSoltarVideo(); det.r = null; det.guardado = null; }
+    if(paso==='menu' || paso==='subir'){ detSoltarVideo(); det.r = null; det.guardado = null; det.cuadros = []; }
     renderDetector();
     window.scrollTo(0, 0);
     ajustarAtras();
@@ -2731,7 +2732,7 @@
   }
   function detAlSalir(){ // se fue a otra pantalla
     if(det.aborto) det.aborto.abort();
-    detSoltarVideo(); det.paso = 'menu'; det.r = null; det.guardado = null;
+    detSoltarVideo(); det.paso = 'menu'; det.r = null; det.guardado = null; det.cuadros = [];
     document.body.classList.remove('det-solo');
   }
   const DET_FLECHA = '<svg class="tj-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -2744,7 +2745,7 @@
     const cab = (t, s)=>{ el('detTitulo').textContent = t; el('detSub').textContent = s; };
     if(det.paso==='menu'){
       cab('Detector', 'Elige qué quieres evaluar.');
-      ponerHtml(v, DET_ELEM.map((x, i)=>`<button type="button" class="tj det-tj${i ? '' : ' naranjo'}" data-det-elem="${x.id}"><span class="tj-txt"><b>${x.t}</b>${x.sub ? `<small>${x.sub}</small>` : DET_PRUEBA}</span>${DET_FLECHA}</button>`).join(''));
+      ponerHtml(v, DET_ELEM.map((x, i)=>`<button type="button" class="tj det-tj${i ? '' : ' naranjo'}" data-det-elem="${x.id}"><span class="tj-txt"><b>${x.t}</b>${x.sub ? `<small>${x.sub}</small>` : DET_PRUEBA}</span>${DET_FLECHA}</button>`).join('') + detHistorialHtml());
       return;
     }
     if(det.paso==='subir'){
@@ -2824,7 +2825,7 @@
       await DET.preparar(modelo, {signal: ab.signal, alProgresar: x=>{ if(!ab.signal.aborted) detAvance(x, listo ? 'Preparando' : 'Descarga, solo esta vez'); }});
       if(ab.signal.aborted) return;
       detPasos(1); detAvance(0, 'Preparando');
-      const cv = el('detPrevia'), vis = [0, 0];
+      const cv = el('detPrevia'), vis = [0, 0], cuadros = det.cuadros = [], salto = video.duration > 20 ? 2 : 1; let nc = 0;
       const datos = await DET.leerVideo(video, {modelo, girar, signal: ab.signal, alCuadro: ({t, dur, puntos, lienzo, avance})=>{
         if(ab.signal.aborted) return;
         detAvance(avance, `${Math.floor(t)} de ${Math.round(dur)} s de video`);
@@ -2832,6 +2833,8 @@
         if(cv.width!==w || cv.height!==h){ cv.width = w; cv.height = h; }
         const cx = cv.getContext('2d');
         cx.save(); if(girar){ cx.translate(w, h); cx.rotate(Math.PI); } cx.drawImage(lienzo, 0, 0, w, h); cx.restore();
+        // Se guardan (en memoria) los cuadros ya analizados para el resultado: así no hay que volver a abrir el video.
+        if(nc++ % salto === 0){ const f = {t, b: null}; cuadros.push(f); cv.toBlob(b=>{ f.b = b; }, 'image/jpeg', 0.75); }
         if(!puntos) return;
         [0, 1].forEach(l=>[13, 15, 25, 27].forEach(i=>{ vis[l] += puntos[i+l].v; }));
         const l = vis[0] >= vis[1] ? 0 : 1;
@@ -2842,7 +2845,7 @@
       const otros = await DET.hayMasPersonas(url, modelo, Array.from({length: n}, (x, i)=>m.ini + (m.fin-m.ini)*(i+0.5)/n), s.largoTronco, ab.signal);
       if(ab.signal.aborted) return;
       det.r = {elem, vari, modelo, m, s, W: datos.W, H: datos.H, otros, fecha: isoDate(new Date())};
-      det.aborto = null; detIr('resultado');
+      det.aborto = null; det.pos = m.ini; detSoltarVideo(); detIr('resultado');
     }catch(e){
       if(ab.signal.aborted || det.aborto!==ab) return;
       det.aborto = null; det.err = e && e.codigo || 'navegador';
@@ -2887,67 +2890,125 @@
     else medido = `<div class="det-top"><div><span>Tiempo de hold</span><b>${detNum(m.seg)} s</b></div>${front ? `<div class="mejor"><span>En tu mejor posición</span><b>${detNum(m.mejorSeg)} s</b></div>` : ''}</div>
       <section class="det-caja"><h2>${r.elem==='handstand' ? 'Inclinación del cuerpo' : 'Ángulo del tronco'}</h2><p>${r.elem==='handstand' ? '0° es vertical, de manos a pies.' : '0° es horizontal.' + (front ? ` Naranja: bajaste más de ${DET.U.perdidaMax}° de tu mejor segundo.` : '')}</p>${detGrafico(m, front)}</section>
       <div class="det-tres">${detCaja('Cadera', detGr(m.cadera))}${detCaja('Rodilla', detGr(m.rodilla))}${front ? detCaja('Caída final', detGr(m.caida)) : r.elem==='handstand' ? detCaja('Inclinación', detGr(m.inclinacion)) : detCaja('Tronco', detGr(m.tronco))}</div>`;
-    ponerHtml(v, `<div class="det-video" id="detMarco"><video id="detVideo" playsinline muted preload="auto" src="${det.url}#t=${m.ini.toFixed(2)}"></video><canvas id="detCapa" aria-hidden="true"></canvas></div>
+    ponerHtml(v, `<div class="det-video" id="detMarco"><canvas id="detCapa" role="img" aria-label="Tu video con el esqueleto dibujado sobre el cuerpo"></canvas></div>
       <div class="det-ctl"><button type="button" id="detPlay" aria-label="Reproducir">${ico('play')}</button><input type="range" id="detPos" min="0" max="1000" value="0" aria-label="Avanzar en el video"></div>
       ${r.otros ? '<div class="det-caja det-aviso"><p>Parece que hay más de una persona en el video. Revisa que el esqueleto esté siempre sobre ti; si no, graba de nuevo a solas.</p></div>' : ''}
       ${medido}
       ${prob ? `<section class="det-caja"><h2>Qué mejorar</h2><p>${detConsejos(r)}</p></section>` : `<div class="det-caja det-aviso">${DET_PRUEBA}<p>Son solo mediciones. Faltan pruebas con videos reales antes de sacar conclusiones de tu técnica.</p></div>`}
       <p class="det-pie">Los ángulos son aproximados: dependen de la cámara y de la luz.</p>
-      <label class="det-fecha">Fecha del video<input type="date" id="detFecha" value="${r.fecha}" max="${isoDate(new Date())}"${det.guardado ? ' disabled' : ''}></label>
-      ${det.guardado ? `<button type="button" class="art-btn det-btn" data-det-progreso>Guardado: ver en Progreso</button><button type="button" class="wz-btn ghost det-sec" data-det-quitar>Quitar de Progreso</button>` : '<button type="button" class="art-btn det-btn" data-det-guardar>Guardar en Progreso</button>'}
-      <button type="button" class="wz-btn ghost det-sec" data-det-otro>Analizar otro video</button><p class="det-pie" id="detMsg" role="status"></p>`);
+      ${detGestosHtml(r.elem, r.vari)}
+      <div id="detGuardado">${detGuardadoHtml()}</div>
+      <button type="button" class="wz-btn ghost det-sec" data-det-otro>Analizar otro video</button>`);
     detSincronizar(r);
   }
-  // Esqueleto sincronizado: en cada cuadro del video se dibujan los puntos de ese mismo instante.
+  // Recordatorios de ejecución: generales, no salen del video.
+  const DET_GESTOS = {
+    'front-lever': ['Baja los hombros, lejos de las orejas, antes de subir.', 'Brazos estirados: piensa en empujar la barra hacia tus caderas.', 'Aprieta glúteos y abdomen, con las costillas adentro.'],
+    planche: ['Brazos estirados, con los hombros por delante de las manos.', 'Empuja el suelo y redondea la parte alta de la espalda.', 'Aprieta glúteos y abdomen para que la cadera no caiga.'],
+    dominada: ['Parte colgado, con los brazos estirados.', 'Baja los hombros antes de tirar con los brazos.', 'Lleva los codos hacia las costillas.', 'Baja controlado hasta estirar otra vez.'],
+    'muscle-up': ['Tira fuerte, llevando la barra hacia la parte baja del pecho.', 'Mantén la barra cerca del cuerpo.', 'Pasa los dos codos al mismo tiempo y termina con los brazos estirados.'],
+    flexion: ['Cuerpo en línea de la cabeza a los talones.', 'Codos hacia atrás, no abiertos en cruz.', 'Baja controlado y termina con los brazos estirados.'],
+    fondo: ['Hombros lejos de las orejas.', 'Baja controlado, hasta donde no te moleste el hombro.', 'Termina con los brazos estirados.'],
+    handstand: ['Empuja el suelo, con los hombros hacia las orejas.', 'Costillas adentro y glúteos apretados.', 'Mira entre las manos y corrige el equilibrio con los dedos.']
+  };
+  const DET_GESTO_PIERNAS = {tuck: 'Rodillas al pecho y cadera a la altura de los hombros.', 'adv-tuck': 'Espalda plana, con las rodillas lejos del pecho.', half: 'Muslos en línea con el tronco y rodillas dobladas.', straddle: 'Piernas abiertas y estiradas, sin doblar la cadera.', full: 'Piernas juntas y estiradas, con las puntas de los pies largas.'};
+  const detGestos = (id, v) => (DET_GESTOS[id] || DET_GESTOS[v] || []).concat(DET_GESTO_PIERNAS[v] || []);
+  const detGestosHtml = (id, v) => `<section class="det-caja"><h2>Recuerda al hacerlo</h2><ul class="det-lista">${detGestos(id, v).map(t=>`<li>${ico('check')}<span>${t}</span></li>`).join('')}</ul><p class="det-tec">Recordatorios generales: no se miden en el video.</p></section>`;
+
+  // Reproduce los cuadros analizados (guardados en memoria), con el esqueleto de ese mismo instante.
   function detSincronizar(r){
-    const v = el('detVideo'), c = el('detCapa'), marco = el('detMarco'), {s, m} = r;
-    marco.style.setProperty('--prop', r.W/r.H);
-    c.width = Math.round(Math.min(960, r.W)); c.height = Math.round(c.width*r.H/r.W);
-    const cx = c.getContext('2d'), k = c.width/r.W, hold = m.tipo==='hold' && r.elem!=='handstand';
-    const dibujar = t => {
-      cx.clearRect(0, 0, c.width, c.height);
-      let a = 0, b = s.n-1; while(a < b){ const q = (a+b)>>1; if(s.t[q] < t) a = q+1; else b = q; }
-      if(a > 0 && t - s.t[a-1] < s.t[a] - t) a--;
-      if(!s.valido[a] || Math.abs(s.t[a]-t) > 0.2) return;
+    const c = el('detCapa'), {s, m} = r, F = det.cuadros, k0 = Math.min(1, 720/Math.max(r.W, r.H));
+    el('detMarco').style.setProperty('--prop', r.W/r.H);
+    c.width = Math.round(r.W*k0); c.height = Math.round(r.H*k0);
+    const cx = c.getContext('2d'), k = c.width/r.W, hold = m.tipo==='hold' && r.elem!=='handstand', play = el('detPlay'), pos = el('detPos');
+    const t0 = s.t[0], t1 = s.t[s.n-1], cerca = (T, t)=>{ let a = 0, b = T.length-1; while(a < b){ const q = (a+b)>>1; if(T[q] < t) a = q+1; else b = q; } return a > 0 && t-T[a-1] < T[a]-t ? a-1 : a; };
+    const TF = F.map(f=>f.t); let pedido = 0, sonando = null;
+    async function mostrar(t){
+      det.pos = t; const n = ++pedido, f = F[cerca(TF, t)], a = cerca(s.t, f ? f.t : t);
+      if(document.activeElement!==pos || sonando!=null) pos.value = Math.round((t-t0)/(t1-t0 || 1)*1000);
+      let img = null; try{ if(f && f.b) img = await createImageBitmap(f.b); }catch(e){}
+      if(n!==pedido || !c.isConnected){ if(img) img.close(); return; }
+      if(img){ cx.drawImage(img, 0, 0, c.width, c.height); img.close(); } else { cx.fillStyle = '#1C191F'; cx.fillRect(0, 0, c.width, c.height); }
       const dentro = a>=m.a && a<=m.b;
-      detEsqueleto(cx, c.width, DET_CADENA.map(p=>({x: s.P[p][a].x*k, y: s.P[p][a].y*k})), dentro ? '#FF7A1F' : '#F4F2EE', hold && dentro);
+      if(s.valido[a]) detEsqueleto(cx, c.width, DET_CADENA.map(p=>({x: s.P[p][a].x*k, y: s.P[p][a].y*k})), dentro ? '#FF7A1F' : '#F4F2EE', hold && dentro);
       const cur = el('detCursor'); if(cur){ cur.setAttribute('visibility', dentro ? 'visible' : 'hidden'); if(dentro) cur.setAttribute('transform', `translate(${(40 + (s.t[a]-m.t[0])/(m.seg || 1)*278).toFixed(1)} 0)`); }
-    };
-    if(v.requestVideoFrameCallback){ const paso = (n, i)=>{ if(!v.isConnected) return; dibujar(i.mediaTime); v.requestVideoFrameCallback(paso); }; v.requestVideoFrameCallback(paso); }
-    else { const paso = ()=>{ if(!v.isConnected) return; dibujar(v.currentTime); requestAnimationFrame(paso); }; paso(); }
-    const play = el('detPlay'), pos = el('detPos');
-    play.addEventListener('click', ()=>{ if(!v.paused){ v.pause(); return; } if(v.ended || v.currentTime >= v.duration - 0.05) v.currentTime = m.ini; v.play().catch(()=>{}); });
-    pos.addEventListener('input', ()=>{ v.pause(); v.currentTime = pos.value/1000*v.duration; });
-    ['play','pause','ended'].forEach(k2=>v.addEventListener(k2, ()=>{ play.innerHTML = ico(v.paused ? 'play' : 'pausa'); play.setAttribute('aria-label', v.paused ? 'Reproducir' : 'Pausar'); }));
-    ['timeupdate','loadeddata'].forEach(k2=>v.addEventListener(k2, ()=>{ if(v.duration && document.activeElement!==pos || !v.paused) pos.value = Math.round(v.currentTime/v.duration*1000); }));
-    ['seeked','loadeddata'].forEach(k2=>v.addEventListener(k2, ()=>dibujar(v.currentTime)));
-  }
-  function detGuardar(){
-    const r = det.r, m = r.m, f = el('detFecha').value, msg = el('detMsg'), red = x=>Math.round(x*10)/10;
-    if(!isValidIsoDate(f) || f > isoDate(new Date())){ msg.textContent = 'Revisa la fecha del video: no puede ser futura.'; return; }
-    r.fecha = f;
-    const med = {}; ['mejorSeg','ref','caida','cadera','rodilla','tronco','inclinacion'].forEach(k=>{ if(isFinite(m[k])) med[k] = red(m[k]); });
-    if(m.reps) med.reps = m.reps.map(x=>({recorrido: x.recorrido, velocidad: x.velocidad}));
-    const x = {id: Date.now().toString(36), fecha: f, elemento: r.elem, variante: r.vari, unidad: m.reps ? 'reps' : 's', valor: m.reps ? m.reps.length : red(m.seg),
-      mediciones: med, modelo: r.modelo, reglas: DET.VERSION_REGLAS, enPrueba: !detProbado(r.elem, r.vari)};
-    try{ localStorage.setItem(LS_DETECTOR, JSON.stringify([...detGuardados(), x])); }catch(e){ msg.textContent = 'No se pudo guardar: el almacenamiento del celular está lleno.'; return; }
-    det.guardado = x.id; detRepintar();
-  }
-  // Cambia los botones sin reiniciar el video.
-  function detRepintar(){
-    const y = window.scrollY, t = el('detVideo').currentTime; renderDetector(); window.scrollTo(0, y);
-    el('detVideo').addEventListener('loadeddata', ()=>{ el('detVideo').currentTime = t; }, {once: true});
-  }
-  // Para Progreso: solo lo probado se suma al mismo gráfico de tus tests; lo demás va aparte y rotulado.
-  function detSeries(sumar){
-    detGuardados().forEach(x=>{
-      if(!detElem(x.elemento)) return;
-      const n = detNombre(x.elemento, x.variante);
-      if(detProbado(x.elemento, x.variante)) sumar('skill-'+x.elemento, n, x.unidad, x.fecha, x.valor);
-      else sumar(['detector', x.elemento, x.variante || ''].join('-'), n + ' (Detector, en prueba)', x.unidad, x.fecha, x.valor);
+    }
+    const boton = ()=>{ play.innerHTML = ico(sonando==null ? 'play' : 'pausa'); play.setAttribute('aria-label', sonando==null ? 'Reproducir' : 'Pausar'); };
+    const parar = ()=>{ if(sonando!=null) cancelAnimationFrame(sonando); sonando = null; boton(); };
+    play.addEventListener('click', ()=>{
+      if(sonando!=null){ parar(); return; }
+      const desde = det.pos >= t1-0.05 ? m.ini : det.pos, z = performance.now(); let ult = -1;
+      const paso = ()=>{
+        if(!c.isConnected) return;
+        const t = Math.min(t1, desde + (performance.now()-z)/1000), i = cerca(TF, t);
+        if(i!==ult){ ult = i; mostrar(t); }
+        if(t >= t1){ parar(); return; }
+        sonando = requestAnimationFrame(paso);
+      };
+      sonando = requestAnimationFrame(paso); boton();
     });
+    pos.addEventListener('input', ()=>{ parar(); mostrar(t0 + pos.value/1000*(t1-t0)); });
+    mostrar(det.pos==null ? m.ini : det.pos);
   }
-  const detClave = x => detProbado(x.elemento, x.variante) ? ['skill-'+x.elemento, x.unidad, detNombre(x.elemento, x.variante).toLowerCase()].join('|') : [['detector', x.elemento, x.variante || ''].join('-'), x.unidad, ''].join('|');
+
+  // ---------- Análisis guardados: historial propio, aparte de Progreso ----------
+  function detGuardar(){
+    const r = det.r, m = r.m, red = x=>Math.round(x*10)/10, med = {};
+    ['mejorSeg','ref','caida','cadera','rodilla','tronco','inclinacion'].forEach(k=>{ if(isFinite(m[k])) med[k] = red(m[k]); });
+    if(m.reps) med.reps = m.reps.map(x=>({recorrido: x.recorrido, velocidad: x.velocidad}));
+    const x = {id: Date.now().toString(36), fecha: r.fecha, elemento: r.elem, variante: r.vari, unidad: m.reps ? 'reps' : 's', valor: m.reps ? m.reps.length : red(m.seg),
+      mediciones: med, consejo: detProbado(r.elem, r.vari) ? detConsejos(r) : '', modelo: r.modelo, reglas: DET.VERSION_REGLAS, enPrueba: !detProbado(r.elem, r.vari)};
+    if(!detEscribir([...detGuardados(), x])){ detAviso('No se pudo guardar: el almacenamiento del celular está lleno.'); return; }
+    det.guardado = x.id;
+    if(localStorage.getItem(LS_SHEETS_URL)) detEnviar(x.id); else detRefrescar();
+  }
+  function detEscribir(l){ try{ localStorage.setItem(LS_DETECTOR, JSON.stringify(l)); return true; }catch(e){ return false; } }
+  const detUno = id => detGuardados().find(x=>x.id===id);
+  const detAviso = t => { const n = el('detMsg'); if(n) n.textContent = t; };
+  function detRefrescar(){
+    if(tabActual!=='detector') return;
+    if(det.paso==='resultado') el('detGuardado').innerHTML = detGuardadoHtml();
+    else if(det.paso==='menu') renderDetector();
+  }
+  const detEnvios = {}; // id → 'enviando' | 'fallo'
+  // La hoja "Detector" es otra pestaña de la misma planilla. El script responde "Detector" solo si está actualizado:
+  // con uno antiguo no se escribe nada y aquí se avisa. Reenviar no duplica (el script revisa el ID).
+  async function detEnviar(id){
+    const x = detUno(id), url = localStorage.getItem(LS_SHEETS_URL); if(!x || !url || detEnvios[id]==='enviando') return;
+    detEnvios[id] = 'enviando'; detRefrescar();
+    const M = x.mediciones || {}, n = v => v==null ? '' : v;
+    const datos = {tipo: 'detector', id: x.id, fecha: x.fecha, elemento: detNombre(x.elemento, x.variante), resultado: x.valor, unidad: x.unidad, mejorSeg: n(M.mejorSeg), caida: n(M.caida),
+      troncoMejor: n(M.ref), tronco: n(M.tronco), cadera: n(M.cadera), rodilla: n(M.rodilla), inclinacion: n(M.inclinacion),
+      reps: arr(M.reps).map((r, i)=>`${i+1}: recorrido ${r.recorrido}%, velocidad ${r.velocidad}%`).join(' | '), consejo: x.consejo || '', gestos: detGestos(x.elemento, x.variante).join(' '),
+      enPrueba: !!x.enPrueba, modelo: x.modelo, reglas: x.reglas};
+    let ok = false;
+    const ab = new AbortController(), reloj = setTimeout(()=>ab.abort(), 30000);
+    try{ const r = await (await fetch(url, {method: 'POST', body: JSON.stringify(datos), signal: ab.signal})).json(); ok = r.status==='ok' && r.hoja==='Detector'; }catch(e){}
+    clearTimeout(reloj);
+    if(ok){ delete detEnvios[id]; detEscribir(detGuardados().map(y=>y.id===id ? Object.assign(y, {enviado: true}) : y)); } else detEnvios[id] = 'fallo';
+    detRefrescar();
+  }
+  function detEstado(x){
+    if(detEnvios[x.id]==='enviando') return 'Enviando a tu Google Sheet…';
+    if(x.enviado) return 'Está en tu Google Sheet, en la hoja «Detector».';
+    if(!localStorage.getItem(LS_SHEETS_URL)) return 'Guardado en este celular. Si conectas tu Google Sheet en Ajustes, también podrás enviarlo.';
+    return detEnvios[x.id]==='fallo' ? 'Guardado en este celular, pero la hoja no confirmó. Revisa tu internet y que el script de tu Google Sheet esté actualizado.' : 'Guardado en este celular. Aún no se envía a tu Google Sheet.';
+  }
+  const detBotones = x => `${!x.enviado && localStorage.getItem(LS_SHEETS_URL) && detEnvios[x.id]!=='enviando' ? `<button type="button" class="wz-btn ghost det-sec" data-det-enviar="${escapeHtml(x.id)}">Enviar a Google Sheets</button>` : ''}`;
+  function detGuardadoHtml(){
+    const x = det.guardado && detUno(det.guardado);
+    if(!x) return '<button type="button" class="art-btn det-btn" data-det-guardar>Guardar análisis</button><p class="det-pie" id="detMsg" role="status"></p>';
+    return `<p class="det-pie" id="detMsg" role="status">${detEstado(x)}</p>${detBotones(x)}<button type="button" class="art-btn det-btn" data-det-historial>Ver mis análisis</button>`;
+  }
+  function detHistorialHtml(){
+    const l = detGuardados().filter(x=>detElem(x.elemento)).reverse(); if(!l.length) return '';
+    const M = [['mejorSeg','Mejor posición',' s'],['caida','Caída final','°'],['cadera','Cadera','°'],['rodilla','Rodilla','°'],['tronco','Tronco','°'],['inclinacion','Inclinación','°']];
+    return `<h2 class="pr-h" id="detHist">Mis análisis</h2>${l.map(x=>{ const m = x.mediciones || {}, id = escapeHtml(x.id);
+      return `<details class="aj det-h" data-det-h="${id}"${det.abierto===x.id ? ' open' : ''}><summary><span class="man-t">${escapeHtml(detNombre(x.elemento, x.variante))}<small>${isValidIsoDate(x.fecha) ? fmtDate(parseDate(x.fecha)) : ''}${x.enPrueba ? ' · en prueba' : ''}</small></span><b>${valorCL(x.valor, x.unidad)}</b></summary>
+        <div class="det-hc"><div class="det-recs tres">${M.filter(([k])=>typeof m[k]==='number').map(([k, t, u])=>detCaja(t, detNum(m[k], u==='°' ? 0 : 1)+u)).join('')}${arr(m.reps).map((r, i)=>detCaja('Rep '+(i+1), `${+r.recorrido}%`)).join('')}</div>
+        ${x.consejo ? `<h3>Qué mejorar</h3><p>${escapeHtml(x.consejo)}</p>` : ''}<h3>Recuerda al hacerlo</h3><ul>${detGestos(x.elemento, x.variante).map(t=>`<li>${t}</li>`).join('')}</ul>
+        <p class="det-tec" role="status">${detEstado(x)}</p>${detBotones(x)}<button type="button" class="wz-btn ghost det-sec" data-det-quitar="${id}">Eliminar análisis</button></div></details>`; }).join('')}`;
+  }
   el('detectorBody').addEventListener('click', e=>{
     const q = s => e.target.closest(s);
     let b;
@@ -2957,14 +3018,18 @@
     else if(q('[data-det-reintentar]')) detAnalizar(det.archivo);
     else if(q('[data-det-cancelar]')){ if(det.aborto) det.aborto.abort(); det.aborto = null; detIr('subir'); }
     else if(q('[data-det-guardar]')) detGuardar();
-    else if(q('[data-det-quitar]')){ localStorage.setItem(LS_DETECTOR, JSON.stringify(detGuardados().filter(x=>x.id!==det.guardado))); det.guardado = null; detRepintar(); }
-    else if(q('[data-det-progreso]')){ const x = detGuardados().find(y=>y.id===det.guardado); if(x) progresoSel = detClave(x); showTab('progreso'); }
+    else if(b = q('[data-det-enviar]')) detEnviar(b.dataset.detEnviar);
+    else if(b = q('[data-det-quitar]')){
+      if(b.dataset.seguro){ detEscribir(detGuardados().filter(x=>x.id!==b.dataset.detQuitar)); renderDetector(); }
+      else { b.dataset.seguro = 1; b.textContent = 'Toca otra vez para eliminar'; }
+    }
+    else if(q('[data-det-historial]')){ det.abierto = det.guardado; detIr('menu'); el('detHist').scrollIntoView({block: 'start'}); }
     else if(q('[data-det-otro]')) detIr('subir');
   });
   el('detectorBody').addEventListener('change', e=>{
     if(e.target.id==='detHeavy'){ det.modelo = e.target.checked ? 'heavy' : 'full'; detPeso(); }
-    if(e.target.id==='detFecha' && isValidIsoDate(e.target.value)) el('detSub').textContent = fmtDate(parseDate(e.target.value));
   });
+  el('detectorBody').addEventListener('toggle', e=>{ const d = e.target.dataset && e.target.dataset.detH; if(d) det.abierto = e.target.open ? d : det.abierto===d ? null : det.abierto; }, true);
   el('detInput').addEventListener('change', ()=>{ const f = el('detInput').files[0]; if(f && tabActual==='detector') detAnalizar(f); });
 
   // ---------- Aprende: artículos (el contenido está en articulos.js) ----------
