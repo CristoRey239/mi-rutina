@@ -150,10 +150,13 @@
   // en un celular lento demora más, pero no se salta cuadros. "previo" es el tiempo del cuadro anterior.
   async function irA(v, t, previo = -1){
     await new Promise((ok, mal)=>{
-      const listo = ()=>{ clearTimeout(otra); clearTimeout(reloj); v.removeEventListener('seeked', listo); ok(); };
-      const otra = setTimeout(()=>{ v.currentTime = t + 0.002; }, 5000); // si no respondió, se pide de nuevo
-      const reloj = setTimeout(()=>{ v.removeEventListener('seeked', listo); mal(new ErrorDetector('lento', `no avanzó en ${t.toFixed(2)} s, estado ${v.readyState}`)); }, 15000);
-      v.addEventListener('seeked', listo);
+      const parar = ()=>{ clearTimeout(otra); clearTimeout(reloj); v.removeEventListener('seeked', listo); v.removeEventListener('error', falla); };
+      const listo = ()=>{ parar(); ok(); };
+      const falla = ()=>{ parar(); mal(new ErrorDetector('lento', `no avanzó en ${t.toFixed(2)} s, estado ${v.readyState}${v.error ? `, error ${v.error.code} ${v.error.message || ''}` : ''}`)); };
+      const otra = setTimeout(()=>{ v.currentTime = t + 0.002; }, 3000); // si no respondió, se pide de nuevo
+      const reloj = setTimeout(falla, 8000);
+      v.addEventListener('seeked', listo); v.addEventListener('error', falla);
+      if(v.error){ falla(); return; }
       v.currentTime = t;
     });
     let s = tiempoCuadro(v, t);
@@ -193,10 +196,27 @@
       cancelado(signal);
       await irA(v, 0.001); await abrir(); cancelado(signal);
       const n = Math.max(1, Math.floor(dur*FPS)), tiempos = [], puntos = [];
-      let ultimo = -1;
+      let ultimo = -1, reaperturas = 0, gpuOk = false, espera = 0;
+      // En algunos celulares la GPU no da error: simplemente no ve a nadie, o ve cualquier cosa. Se compara con la CPU
+      // la primera vez que ve a alguien y, mientras no vea a nadie, cada medio segundo.
+      const gpuMiente = async p => {
+        const cpu = await crearDetector(modelo, 'CPU');
+        try{
+          const r = cpu.detectForVideo(lienzo, 0), q = r.landmarks && r.landmarks[0];
+          if(!q) return false;
+          return !p || [11, 23].some(k=>Math.hypot((girar ? 1-p[k].x/W : p[k].x/W) - q[k].x, (girar ? 1-p[k].y/H : p[k].y/H) - q[k].y) > 0.15);
+        }finally{ cpu.close(); }
+      };
       for(let i=0; i<n; i++){
         cancelado(signal);
-        const t = await irA(v, Math.min(dur - 0.001, (i + 0.5)/FPS), ultimo); // al medio del cuadro: evita caer en el anterior
+        const pedido = Math.min(dur - 0.001, (i + 0.5)/FPS); // al medio del cuadro: evita caer en el anterior
+        let t;
+        try{ t = await irA(v, pedido, ultimo); }catch(e){
+          cancelado(signal);
+          if(dur - pedido < 0.7 && tiempos.length > 5) break; // ya casi terminaba: se sigue con lo leído
+          if(++reaperturas > 3) throw e;
+          const url = v.src; cerrarVideo(v); v = await cargarVideo(url); i--; continue; // se abre de nuevo y sigue donde iba
+        }
         if(t <= ultimo) continue; // mismo cuadro del video (grabado a menos de 30 por segundo)
         ultimo = t; ms = Math.max(ms + 1, Math.round(t*1000));
         dibujar();
@@ -204,6 +224,10 @@
         try{ p = detectar(); }catch(e){
           if(delegate!=='GPU') throw new ErrorDetector('navegador', e && e.message);
           try{ det.close(); }catch(x){} delegate = 'CPU'; det = await crearDetector(modelo, 'CPU'); p = detectar();
+        }
+        if(delegate==='GPU' && !gpuOk && (p || espera-- <= 0)){
+          if(await gpuMiente(p)){ try{ det.close(); }catch(x){} delegate = 'CPU'; det = await crearDetector(modelo, 'CPU'); p = detectar(); }
+          else if(p) gpuOk = true; else espera = 15;
         }
         tiempos.push(t); puntos.push(p);
         alCuadro({t, dur, puntos: p, lienzo, avance: (i+1)/n});
