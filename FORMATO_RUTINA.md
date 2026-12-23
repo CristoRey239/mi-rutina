@@ -403,9 +403,8 @@ en dos partes:
    semana y preferencias. Las preguntas opcionales sin responder van como `null`.
 2. **Sesión de entrada** (en el parque, 45-60 min, guiada por la app): chequeo previo,
    calentamiento, autotest de movilidad, tests armados desde la ficha (competencia, skills con
-   escalera de nivel, dinámicos de freestyle y tests base) y video. Mientras no se haga y no haya un
-   plan cargado, aparece en Inicio y en Registro como el entrenamiento del día (con un plan, queda en
-   Ajustes → Mi ficha). Si dura más de 60 min se puede dividir en
+   escalera de nivel, dinámicos de freestyle y tests base) y video. Se ofrece al terminar la ficha y se
+   abre desde Ajustes → Mi ficha. Si dura más de 60 min se puede dividir en
    Día A (movilidad y tests base) y Día B (skills y dinámicos), separados por al menos 48 h.
 
 ### 11.1 Cómo llega la ficha al entrenador

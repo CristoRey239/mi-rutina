@@ -1,0 +1,1 @@
+Deja aquí dos archivos: bienvenida.png (Baki sentado) y kanji.png (el kanji del círculo). El prompt los usa con esos nombres.

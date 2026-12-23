@@ -7,40 +7,46 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#29262C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mi Rutina">
 <style>
   :root{
-    /* Negro profundo + tarjetas carbón + degradado naranja (mismo naranja del ícono) */
-    --bg:#0B0B0D;
-    --surface:#17171B;
-    --surface-2:#222228;
-    --border:#2C2C33;
-    --accent:#FF6B1A;
-    --accent-2:#FFB238;
-    --accent-rgb:255,107,26;   /* para sombras y fondos tenues del color del modo */
+    /* Grafito, tarjetas claras y naranjo */
+    --claro:#E6E3DE; --negro:#0B0B0D; --hundido:#232026; --plano:#4A4652;
+    /* Relieve suave (luz desde arriba a la izquierda) */
+    --neu-claro:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 2px 2px 3px rgba(255,255,255,.75), inset -3px -4px 8px rgba(0,0,0,.14);
+    --neu-naranjo:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38);
+    --neu-oscuro:5px 5px 12px #17151A, -4px -4px 11px #38343D, inset 1px 1px 1px rgba(255,255,255,.07);
+    --neu-hundido:inset 3px 3px 7px #17151A, inset -3px -3px 7px #38343D;
+    --bg:#29262C;
+    --surface:#2D2A31;
+    --surface-2:#38343D;
+    --border:#46414C;
+    --accent:#FF7A1F;
+    --accent-2:#FF7A1F;
+    --accent-rgb:255,122,31;   /* para bordes y fondos tenues */
     --accent-soft:#FFB27A;
-    --grad:linear-gradient(135deg, #FF5A0F 0%, #FF8A1F 55%, #FFB238 100%);
-    --accent-text:#FFFFFF;
-    --mint:#34D399;
+    --grad:#FF7A1F;
+    --accent-text:#0B0B0D;
+    --mint:#5FD6A0;
     --mint-deep:#0F2A20;
     --mint-text:#062016;
-    --mint-on-dark:#6EE7B7;
+    --mint-on-dark:#5FD6A0;
     --coral:#EF4444;
     --coral-deep:#3A1515;
     --coral-text:#1A0606;
     --coral-on-dark:#FCA5A5;
-    --success:#34D399;
-    --text:#F5F5F7;
-    --text-muted:#A1A1AA;
-    --text-faint:#6B6B74;
+    --success:#5FD6A0;
+    --text:#F4F2EE;
+    --text-muted:#B4AFB8;
+    --text-faint:#A29DA7;
     --danger:#F87171;
-    --cat-especifico:#FF7A1A;
+    --cat-especifico:#FF7A1F;
     --cat-fuerza:#EF4444;
-    --cat-complementario:#34D399;
+    --cat-complementario:#5FD6A0;
     --radius:20px;
     --nav-h:68px;
   }
@@ -49,7 +55,7 @@
   body{
     background:var(--bg);
     color:var(--text);
-    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family:Archivo, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     min-height:100vh;
     -webkit-font-smoothing:antialiased;
   }
@@ -79,21 +85,6 @@
   }
   .empty h2{ font-size:16px; margin:0 0 8px; }
   .empty p{ color:var(--text-muted); font-size:14px; line-height:1.55; margin:0 0 18px; }
-
-  .mood-hero{
-    position:relative; border-radius:18px; overflow:hidden; margin-bottom:14px;
-    background:var(--surface); box-shadow:0 8px 28px rgba(0,0,0,0.35);
-  }
-  .mood-hero img{ width:100%; height:300px; object-fit:cover; display:block; }
-  .mood-hero .caption{
-    position:relative; padding:16px 18px 18px;
-    background:linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
-  }
-  .mood-hero .label{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; }
-  .mood-hero .title{ font-size:18px; font-weight:700; margin-bottom:5px; }
-  .mood-hero .chips{ margin:2px 0 8px; }
-  .mood-hero .chips .chip{ font-size:12px; padding:3px 10px; }
-  .mood-hero .desc{ font-size:13px; color:var(--text-muted); line-height:1.55; }
 
   /* Day switcher */
   .day-switcher{
@@ -295,7 +286,7 @@
     animation:spBeat 1.2s ease-in-out infinite;
   }
   #splash .sp-ripple{
-    position:absolute; inset:0; border-radius:50%; border:12px solid #FF5500; opacity:0;
+    position:absolute; inset:0; border-radius:50%; border:12px solid #FF7A1F; opacity:0;
     animation:spRipple 1.2s cubic-bezier(.15,.7,.3,1) infinite;
   }
   #splash .sp-ripple:nth-child(2){ animation-delay:.3s; }  /* segundo golpe del latido */
@@ -363,13 +354,13 @@
   .chip.alta, .chip.principal, .chip.competencia{ background:var(--coral-deep); color:var(--coral-on-dark); border-color:transparent; }
   .chip.media, .chip.carga, .chip.realizacion{ background:rgba(var(--accent-rgb),0.15); color:var(--accent-soft); border-color:transparent; }
   .chip.baja, .chip.descarga, .chip.transicion, .chip.taper{ background:var(--mint-deep); color:var(--mint-on-dark); border-color:transparent; }
-  .chip.now{ background:var(--accent); color:#fff; border-color:transparent; }
+  .chip.now{ background:var(--accent); color:var(--accent-text); border-color:transparent; }
   .micro{ display:grid; grid-template-columns:auto auto 1fr; gap:8px 10px; align-items:center; font-size:13.5px; }
   .micro .d{ color:var(--text); font-weight:700; }
   .micro .f{ color:var(--text-muted); }
   .block-group{ border:1.5px solid var(--border); border-radius:16px; padding:10px 8px 0; margin-bottom:12px; background:rgba(var(--accent-rgb),0.04); }
   .block-head{ display:flex; align-items:center; gap:8px; padding:0 6px; }
-  .block-id{ width:26px; height:26px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .block-id{ width:26px; height:26px; border-radius:8px; background:var(--accent); color:var(--accent-text); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
   .block-modo{ font-size:13.5px; font-weight:700; color:var(--text); }
   .block-meta{ font-size:12px; color:var(--text-muted); padding:4px 6px 10px; line-height:1.45; }
   .block-group .exercise{ margin-bottom:8px; }
@@ -381,7 +372,7 @@
   .ex-extra.metro{ border-left:3px solid var(--accent); border-radius:0 10px 10px 0; }
   .metro-ctrl{ display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
   .metro-play{ min-height:42px; padding:0 16px; border-radius:999px; border:1px solid rgba(var(--accent-rgb),.5); background:var(--surface-2); color:var(--text); font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; }
-  .metro-play.on{ background:var(--grad); border-color:transparent; color:#fff; }
+  .metro-play.on{ background:var(--grad); border-color:transparent; color:var(--accent-text); }
   .metro-dot{ width:12px; height:12px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border); transition:background .05s; }
   .metro-dot.on{ background:var(--accent); border-color:var(--accent); }
   .metro-count{ font-size:13.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
@@ -422,7 +413,7 @@
   .band-warn{ margin-top:8px; font-size:12.5px; color:var(--danger); font-weight:700; }
   .rpe-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin:4px 0 12px; }
   .rpe-h{ font-size:15px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; }
-  .rpe-val{ font-size:12.5px; background:var(--accent); color:#fff; border-radius:20px; padding:2px 9px; }
+  .rpe-val{ font-size:12.5px; background:var(--accent); color:var(--accent-text); border-radius:20px; padding:2px 9px; }
   .rpe-sub{ font-size:12.5px; color:var(--text-muted); line-height:1.5; margin:4px 0 10px; }
   .rpe-opts{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
   .rpe-opt{ min-height:46px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -435,7 +426,7 @@
   .ex-extra.cortes{ border-left:3px solid var(--danger); border-radius:0 10px 10px 0; }
   .prog-steps{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   .prog-step{ font-size:12.5px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:4px 8px; line-height:1.4; }
-  .prog-step.now{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .prog-step.now{ background:var(--accent); border-color:var(--accent); color:var(--accent-text); font-weight:700; }
   .prog-arrow{ color:var(--text-faint); font-size:12px; }
   .week-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px; }
   .week-card .wk-top{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; color:var(--text); }
@@ -518,18 +509,14 @@
   .how li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:6px; }
   .how li b{ color:var(--text); }
 
-  /* Selector Simple | Detallado */
+  /* Selector Registro | Ver */
   .mode-switch{ display:flex; gap:4px; padding:4px; margin-bottom:12px; background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:999px; }
-  .mode-opt, .reg-opt{ flex:1; min-height:42px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .25s ease, color .2s ease; }
-  .mode-opt.on, .reg-opt.on{ background:var(--grad); color:#fff; box-shadow:0 4px 14px rgba(var(--accent-rgb),.35); }
+  .reg-opt{ flex:1; min-height:42px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .25s ease, color .2s ease; }
+  .reg-opt.on{ background:var(--grad); color:var(--accent-text); box-shadow:0 4px 14px rgba(var(--accent-rgb),.35); }
   .set-sec .mode-switch{ margin:0; background:var(--surface-2); }
   .set-sec .mode-switch + .set-tip{ margin-top:12px; }
 
-  /* Modo Simple: se ocultan los extras; las tarjetas y el registro son los mismos */
-  body.modo-simple #btnAutoreg, body.modo-simple #btnCoach, body.modo-simple #dayBody .cat-legend,
-  body.modo-simple .ex-extra:not(.test-box):not(.metro), body.modo-simple .tecnica-line{ display:none !important; } /* el metrónomo se usa al entrenar: se ve en ambos modos */
-  .rir-info{ display:none; }
-  body.modo-simple .rir-info{
+  .rir-info{
     display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:6px; padding:0;
     border-radius:50%; border:1.5px solid var(--accent); background:transparent; color:var(--accent-soft);
     font:italic 700 12px/1 Georgia, serif; text-transform:none; letter-spacing:0; cursor:pointer; vertical-align:middle;
@@ -583,15 +570,15 @@
   .wz-err:empty{ display:none; }
   .chip-opts{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip-opt{ min-height:44px; padding:8px 14px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
-  .chip-opt.on{ background:var(--grad); border-color:transparent; color:#fff; }
+  .chip-opt.on{ background:var(--grad); border-color:transparent; color:var(--accent-text); }
   .wz-sec{ font-size:13px; font-weight:700; margin:6px 0 10px; }
   .wz-consent{ display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:14px; margin-top:6px; cursor:pointer; font-size:13.5px; line-height:1.5; color:var(--text); }
   .wz-consent input{ width:22px; height:22px; flex-shrink:0; margin:1px 0 0; accent-color:var(--accent); }
   .wizard .wz-foot{ position:fixed; left:0; right:0; bottom:0; display:flex; gap:10px; max-width:none; margin:0;
-    padding:14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(11,11,13,0), var(--bg) 35%); }
+    padding:14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(41,38,44,0), var(--bg) 35%); }
   .wz-btn{ flex:1; min-height:54px; border-radius:999px; font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; border:1px solid var(--border); }
   .wz-btn.ghost{ background:var(--surface); color:var(--text-muted); flex:0 0 34%; }
-  .wz-btn.primary{ background:var(--grad); color:#fff; border:none; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
+  .wz-btn.primary{ background:var(--grad); color:var(--accent-text); border:none; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
   .ficha-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
   .ficha-row span{ color:var(--text-muted); flex-shrink:0; }
   .ficha-row b{ text-align:right; font-weight:600; }
@@ -609,7 +596,7 @@
   .sk-sel{ background:var(--surface); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:12px; }
   .sk-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
   .sk-head b{ flex:1; font-size:15px; }
-  .sk-num{ width:26px; height:26px; border-radius:50%; background:var(--grad); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sk-num{ width:26px; height:26px; border-radius:50%; background:var(--grad); color:var(--accent-text); font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .sk-mv{ display:flex; gap:6px; }
   .sk-mv button{ width:40px; height:40px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-size:17px; cursor:pointer; }
   .sk-mv button:disabled{ opacity:.3; cursor:default; }
@@ -630,7 +617,7 @@
   .se-res{ font-size:14px; color:var(--text-muted); margin:4px 0 12px; }
   .se-res b{ color:var(--text); font-size:16px; }
   .se-btn{ display:block; width:100%; min-height:52px; border-radius:14px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; margin:4px 0 8px; }
-  .se-btn.prim{ background:var(--grad); border-color:transparent; color:#fff; }
+  .se-btn.prim{ background:var(--grad); border-color:transparent; color:var(--accent-text); }
   .se-acc{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; }
   .se-acc .se-btn{ flex:1 1 140px; margin:0; }
   .se-link{ display:block; background:none; border:none; padding:6px 0 10px; font-family:inherit; font-size:13px; font-weight:700; color:var(--accent-soft); text-decoration:underline; cursor:pointer; }
@@ -647,9 +634,6 @@
   .esc-row b{ color:var(--text); }
   .cal-fase{ display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; color:var(--text-muted); }
   .cal-fase b{ color:var(--text); font-size:13.5px; }
-  .entrada-go{ margin:0 0 14px; }
-  .welcome.con-entrada .w-top{ display:none; }
-  .welcome .entrada-hero{ margin:0 -16px; }
   /* Pantalla completa: calentamiento, conteo de reps y cronómetro */
   .sf-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
   .sf-fase{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--accent-soft); margin-top:18px; }
@@ -658,7 +642,7 @@
   .sf-big{ font-size:88px; font-weight:800; text-align:center; line-height:1; margin:22px 0 8px; font-variant-numeric:tabular-nums; }
   .sf-u{ font-size:32px; color:var(--text-muted); margin-left:4px; }
   .sf-sub{ text-align:center; color:var(--text-muted); font-size:14px; margin-bottom:18px; }
-  .sf-rep{ display:block; width:100%; min-height:120px; border-radius:24px; border:none; background:var(--grad); color:#fff; font-family:inherit; font-size:30px; font-weight:800; cursor:pointer; margin:8px 0 12px; touch-action:manipulation; }
+  .sf-rep{ display:block; width:100%; min-height:120px; border-radius:24px; border:none; background:var(--grad); color:var(--accent-text); font-family:inherit; font-size:30px; font-weight:800; cursor:pointer; margin:8px 0 12px; touch-action:manipulation; }
   .sf-rep.stop{ background:var(--danger); }
   .sf-row{ display:flex; gap:10px; margin-bottom:10px; }
   .sf-row button{ flex:1; min-height:54px; border-radius:14px; background:var(--surface); border:1.5px solid var(--border); color:var(--text); font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; touch-action:manipulation; }
@@ -687,26 +671,9 @@
   /* Elección de modo */
   .mc-hello{ font-size:14px; color:var(--mint-on-dark); font-weight:700; margin-top:6px; }
   .mc-card{ background:var(--surface); border:1.5px solid rgba(255,255,255,.06); border-radius:22px; padding:14px; margin-bottom:14px; }
-  .mc-simple{ --c1:#1E5BFF; --c2:#38BDF8; --crgb:47,123,255; }
-  .mc-detallado{ --c1:#FF5A0F; --c2:#FFB238; --crgb:255,107,26; }
-  .mc-card{ border-color:rgba(var(--crgb),.35); }
   .mc-name{ font-size:20px; font-weight:800; margin:12px 0 4px; color:var(--text); }
   .mc-txt{ font-size:13.5px; color:var(--text-muted); line-height:1.5; margin:0 0 12px; }
-  .mc-btn{ width:100%; min-height:52px; border:none; border-radius:999px; background:linear-gradient(135deg, var(--c1), var(--c2)); color:#fff; font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 8px 22px rgba(var(--crgb),.35); }
-  /* Vista previa en miniatura de cada modo */
-  .mp{ background:var(--bg); border-radius:16px; padding:12px; border:1px solid rgba(255,255,255,.05); }
-  .mp-pill{ display:inline-block; font-size:10.5px; font-weight:700; color:#fff; background:linear-gradient(135deg, var(--c1), var(--c2)); border-radius:999px; padding:3px 9px; }
-  .mp-week{ display:flex; flex-direction:column; gap:2px; background:var(--surface-2); border-radius:10px; padding:7px 9px; margin-top:8px; font-size:11px; color:var(--text-muted); }
-  .mp-week b{ color:var(--text); font-size:11.5px; }
-  .mp-bar{ height:6px; background:var(--surface-2); border-radius:6px; margin:9px 0 6px; overflow:hidden; }
-  .mp-bar span{ display:block; width:40%; height:100%; background:linear-gradient(135deg, var(--c1), var(--c2)); }
-  .mp-row{ display:flex; gap:8px; align-items:center; background:var(--surface); border-left:3px solid var(--c2); border-radius:10px; padding:7px 9px; margin-top:6px; }
-  .mp-dot{ width:12px; height:12px; border-radius:50%; border:1.5px solid var(--border); flex-shrink:0; }
-  .mp-n{ font-size:12px; font-weight:700; color:var(--text); }
-  .mp-m{ font-size:10.5px; color:var(--text-muted); }
-  .mp-steps{ display:flex; gap:5px; margin:5px 0 0 10px; }
-  .mp-steps span{ font-size:10px; border:1px solid var(--border); border-radius:6px; padding:2px 6px; color:var(--text-muted); }
-  .mp-steps span.on{ background:linear-gradient(135deg, var(--c1), var(--c2)); color:#fff; border-color:transparent; }
+  .mc-btn{ width:100%; min-height:52px; border:none; border-radius:999px; background:var(--grad); color:var(--accent-text); font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 8px 22px rgba(var(--accent-rgb),.35); }
 
   /* Recorrido con globos */
   .tour{ position:fixed; inset:0; z-index:90; display:none; }
@@ -725,18 +692,14 @@
   .tp-text{ font-size:13.5px; color:var(--text-muted); line-height:1.55; }
   .tp-btns{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
   .tp-skip{ background:none; border:none; color:var(--text-muted); font-family:inherit; font-size:14px; font-weight:700; min-height:44px; padding:0 6px; cursor:pointer; }
-  .tp-next{ min-height:44px; padding:0 22px; border:none; border-radius:999px; background:var(--grad); color:#fff; font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
+  .tp-next{ min-height:44px; padding:0 22px; border:none; border-radius:999px; background:var(--grad); color:var(--accent-text); font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
   @media (prefers-reduced-motion: reduce){ .tour-hole, .tour-pop{ transition:none; } }
 
   /* Inicio: tarjeta para cambiar de día (bajo la imagen) */
-  .day-nav{ position:relative; z-index:2; display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid rgba(255,255,255,.05); border-radius:var(--radius); padding:10px; margin:14px 0 0; }
-  .dn-btn{ width:48px; height:48px; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); font-size:22px; cursor:pointer; flex-shrink:0; }
-  .dn-btn:disabled{ opacity:.3; cursor:default; }
   .dn-center{ flex:1; text-align:center; min-width:0; }
   .dn-rel{ font-size:17px; font-weight:800; }
   .dn-date{ font-size:12px; color:var(--text-muted); margin-top:2px; }
   .dn-ok{ font-size:12px; color:var(--mint-on-dark); margin-top:4px; font-weight:700; }
-  .day-nav .today-pill{ margin-top:8px; }
   /* Registro: encabezado del día elegido */
   .reg-head{ background:var(--surface); border:1px solid rgba(255,255,255,.05); border-radius:var(--radius); padding:12px 14px; margin-bottom:14px; }
   .rh-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -795,42 +758,22 @@
   .pv-ex .n{ font-size:13.5px; color:var(--text); }
   .pv-ex .m{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
 
-  /* ================= Modo Simple: mismo diseño, acento azul ================= */
-  body.modo-simple{
-    --accent:#2F7BFF;
-    --accent-2:#38BDF8;
-    --accent-rgb:47,123,255;
-    --accent-soft:#93C5FD;
-    --grad:linear-gradient(135deg, #1E5BFF 0%, #2F8BFF 55%, #38BDF8 100%);
-    --cat-especifico:#38BDF8;
-  }
-
   /* ================= Rediseño: negro + degradado naranja, barra inferior, tarjetas redondeadas ================= */
-  header.top{ position:relative; z-index:3; align-items:center; height:44px; margin-bottom:16px; }
-  header.top h1{ font-size:21px; font-weight:800; letter-spacing:-0.3px; text-shadow:0 1px 14px rgba(0,0,0,.6); }
-  header.top h1.brand{ line-height:0; }
-  header.top h1.brand img{ width:40px; height:40px; border-radius:50%; display:block; box-shadow:0 4px 16px rgba(0,0,0,.5); }
-  .brand-btn{ padding:0; border:none; background:none; border-radius:50%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .brand-btn.spin img{ animation:brandSpin .7s cubic-bezier(.3,.7,.3,1); }
-  @keyframes brandSpin{ 0%{ transform:rotate(0) scale(1); } 45%{ transform:rotate(200deg) scale(1.15); } 100%{ transform:rotate(360deg) scale(1); } }
   .zen-bubble{
-    position:absolute; top:52px; left:0; z-index:46; max-width:min(320px, calc(100vw - 32px));
-    background:rgba(23,23,27,.97); border:1px solid rgba(var(--accent-rgb),.45); border-radius:18px; padding:14px 16px;
-    box-shadow:0 12px 32px rgba(0,0,0,.6); opacity:0; transform:translateY(-6px) scale(.97); transform-origin:20px 0;
+    position:absolute; top:62px; right:0; z-index:46; max-width:min(320px, calc(100vw - 32px));
+    background:rgba(45,42,49,.97); border:1px solid rgba(var(--accent-rgb),.45); border-radius:18px; padding:14px 16px;
+    box-shadow:0 12px 32px rgba(0,0,0,.6); opacity:0; transform:translateY(-6px) scale(.97); transform-origin:calc(100% - 24px) 0;
     pointer-events:none; transition:opacity .25s ease, transform .25s ease;
   }
-  .zen-bubble::before{ content:""; position:absolute; top:-7px; left:14px; width:12px; height:12px; background:inherit; border-left:1px solid rgba(var(--accent-rgb),.45); border-top:1px solid rgba(var(--accent-rgb),.45); transform:rotate(45deg); }
+  .zen-bubble::before{ content:""; position:absolute; top:-7px; right:18px; width:12px; height:12px; background:inherit; border-left:1px solid rgba(var(--accent-rgb),.45); border-top:1px solid rgba(var(--accent-rgb),.45); transform:rotate(45deg); }
   .zen-bubble.show{ opacity:1; transform:none; pointer-events:auto; }
   .zen-bubble .zt{ font-size:15px; line-height:1.5; color:var(--text); }
   .zen-bubble .zf{ font-size:12px; color:var(--accent-soft); margin-top:6px; }
-  @media (prefers-reduced-motion: reduce){ .brand-btn.spin img{ animation:none; } }
-  header.top h1 span{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
-
   /* Barra de pestañas flotante: la activa se vuelve una píldora con degradado */
   .bottom-nav{
     position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); z-index:45;
     width:calc(100% - 24px); max-width:440px; height:var(--nav-h); padding:8px; border-radius:34px;
-    background:rgba(23,23,27,0.94); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    background:rgba(45,42,49,0.94); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
     border:1px solid rgba(255,255,255,0.07); box-shadow:0 12px 32px rgba(0,0,0,.6);
     align-items:center; justify-content:space-between; gap:8px;
   }
@@ -842,17 +785,17 @@
   }
   .nav-btn svg{ width:22px; height:22px; flex-shrink:0; }
   .nav-btn span{ display:none; white-space:nowrap; }
-  .nav-btn.active{ flex:1 1 auto; background:var(--grad); color:#fff; box-shadow:0 6px 20px rgba(var(--accent-rgb),.38); }
+  .nav-btn.active{ flex:1 1 auto; background:var(--grad); color:var(--accent-text); box-shadow:0 6px 20px rgba(var(--accent-rgb),.38); }
   .nav-btn.active span{ display:inline; }
   .nav-btn:active{ transform:scale(.97); }
 
   /* Botones principales con degradado */
   .save-bar{ position:static; background:none; padding:12px 0 0; margin-bottom:calc(var(--nav-h) + 12px); } /* al final de la pestaña, no fijo en pantalla; el margen deja verlo sobre la barra de pestañas */
   .save-hint{ font-size:12px; color:var(--text-faint); text-align:center; margin:8px 0 0; }
-  .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:#fff; box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
+  .save-btn, .sheet .primary{ background:var(--grad); border:none; border-radius:999px; min-height:54px; font-size:16px; color:var(--accent-text); box-shadow:0 8px 24px rgba(var(--accent-rgb),.35); }
   .sheet .row-btns button{ border-radius:999px; min-height:50px; }
   .today-pill, .day-switcher button.today-pill{ background:var(--grad); box-shadow:0 4px 14px rgba(var(--accent-rgb),.3); }
-  .chip.now, .rpe-val, .block-id, .prog-step.now{ background:var(--grad); border-color:transparent; color:#fff; }
+  .chip.now, .rpe-val, .block-id, .prog-step.now{ background:var(--grad); border-color:transparent; color:var(--accent-text); }
   .progress-track{ background:var(--surface-2); height:10px; border-radius:10px; }
   .progress-fill{ background:var(--grad); border-radius:10px; }
 
@@ -874,7 +817,7 @@
   .exercise{ border-left:4px solid var(--cat-complementario); }
   .exercise.open{ box-shadow:0 10px 28px rgba(0,0,0,.45); }
   .ex-summary{ border-radius:0 var(--radius) var(--radius) 0; }
-  .day-info{ border:1px solid rgba(var(--accent-rgb),.22); border-radius:var(--radius); background:linear-gradient(135deg, rgba(var(--accent-rgb),.10), rgba(23,23,27,1) 60%); }
+  .day-info{ border:1px solid rgba(var(--accent-rgb),.22); border-radius:var(--radius); background:linear-gradient(135deg, rgba(var(--accent-rgb),.10), rgba(45,42,49,1) 60%); }
   .warm-box{ border:1px solid rgba(52,211,153,.18); border-radius:var(--radius); }
   .plan-banner{ border-color:rgba(var(--accent-rgb),.5); }
   .day-switcher{ padding:12px; }
@@ -898,32 +841,102 @@
   .overlay{ z-index:60; background:rgba(0,0,0,.72); }
   .sheet{ border-radius:28px 28px 0 0; background:var(--surface); border-color:rgba(255,255,255,0.06); }
 
-  /* Inicio: imagen a pantalla completa (sube detrás del encabezado) que se funde con el fondo */
-  .mood-hero{
-    position:relative; overflow:hidden; background:none; box-shadow:none; border-radius:0;
-    margin:calc(-1 * (74px + env(safe-area-inset-top, 0px))) -16px 0;
+  /* ================= Rediseño 2026-12: grafito, tarjetas claras y naranjo ================= */
+  @font-face{ font-family:Archivo; src:url(assets/archivo.woff2) format("woff2"); font-weight:400 900; font-stretch:75% 125%; font-display:swap; }
+  :focus-visible{ outline:3px solid var(--text); outline-offset:2px; }
+
+  /* Pantallas: cada .pane ocupa todo el ancho; la vecina se ve solo mientras se desliza */
+  .wrap{ position:relative; max-width:620px; min-height:100vh; padding:0; overflow-x:hidden; overflow-x:clip; }
+  body.principal .wrap{ touch-action:pan-y; }
+  .pane, .settings-view.sheet.pane{ padding:calc(20px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)); }
+  .pane.vecina{ position:absolute; left:0; width:100%; min-height:100vh; }
+  .pane .save-bar{ margin-bottom:12px; }
+
+  /* Cabecera: volver, título, bajada e insignia con el kanji */
+  .ph{ position:relative; padding-right:64px; margin-bottom:22px; min-height:50px; }
+  .ph.con-atras{ padding-top:52px; }
+  .ph-atras{ position:absolute; left:-10px; top:2px; width:46px; height:46px; border:none; border-radius:50%; background:none; color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .ph-atras svg{ width:26px; height:26px; }
+  .ph-t{ margin:0; font-size:34px; line-height:38px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .ph-sub{ margin:6px 0 0; font-size:15px; line-height:1.45; color:var(--text-muted); }
+  .ph-sub:empty{ display:none; }
+  .kanji-btn{ position:absolute; right:0; top:0; width:50px; height:50px; padding:0; border:none; border-radius:50%; background:#312E35; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .kanji{ width:42px; height:42px; background:var(--accent); -webkit-mask:url(assets/kanji.png) center/contain no-repeat; mask:url(assets/kanji.png) center/contain no-repeat; }
+  .kanji-btn.spin .kanji{ animation:brandSpin .7s cubic-bezier(.3,.7,.3,1); }
+  @keyframes brandSpin{ 0%{ transform:rotate(0) scale(1); } 45%{ transform:rotate(200deg) scale(1.15); } 100%{ transform:rotate(360deg) scale(1); } }
+
+  /* Tarjeta grande que abre una pantalla */
+  .tj{
+    display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; min-height:84px; padding:14px 20px; border:none; border-radius:26px;
+    background:var(--claro); color:var(--negro); box-shadow:var(--neu-claro); font-family:inherit; text-align:left; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; transition:transform .12s ease, box-shadow .12s ease;
   }
-  .mood-hero img{ width:100%; height:68vh; min-height:400px; max-height:560px; object-fit:cover; object-position:center 20%; display:block; }
-  .mood-hero .hero-media{ position:relative; transform-origin:50% 0; will-change:transform, opacity; }
-  .mood-hero .hero-media::after{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(180deg, rgba(11,11,13,.92) 0%, rgba(11,11,13,.55) 13%, rgba(11,11,13,0) 30%, rgba(11,11,13,0) 42%, rgba(11,11,13,.8) 72%, var(--bg) 97%);
+  .tj.naranjo{ background:var(--accent); box-shadow:var(--neu-naranjo); }
+  .tj.grande{ min-height:104px; }
+  .tj b{ display:block; font-size:25px; line-height:28px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; }
+  .tj.grande b{ font-size:31px; line-height:34px; }
+  .tj small{ display:block; margin-top:3px; font-size:14px; line-height:1.35; font-weight:550; }
+  .tj-ico{ width:46px; height:46px; flex-shrink:0; }
+  .tj-flecha{ width:24px; height:24px; flex-shrink:0; }
+  .tj:active{ transform:scale(.985); box-shadow:inset 4px 4px 9px rgba(0,0,0,.28), inset -3px -3px 7px rgba(255,255,255,.35); }
+  .vacio{ background:var(--surface); border-radius:24px; box-shadow:var(--neu-oscuro); padding:22px 20px; margin-bottom:16px; font-size:15px; line-height:1.55; color:var(--text-muted); }
+  #emptyState .w-opt{ border:none; border-radius:24px; box-shadow:var(--neu-oscuro); margin-bottom:16px; padding:16px 18px; }
+
+  /* Inicio */
+  #dashboardView{ position:relative; padding-top:0; --ini-alto:clamp(420px, 64vh, 580px); }
+  .ini-fondo{ position:absolute; left:0; right:0; top:0; height:calc(var(--ini-alto) + 76px); overflow:hidden; background:var(--bg); -webkit-mask:linear-gradient(#000 calc(100% - 6px), transparent); mask:linear-gradient(#000 calc(100% - 6px), transparent); }
+  .hero-media{ position:absolute; inset:0; transform-origin:50% 0; will-change:transform, opacity; }
+  .hero-media img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block; }
+  .ini-velo{ position:absolute; inset:0 0 -2px; background:linear-gradient(180deg, rgba(41,38,44,.88) 0%, rgba(41,38,44,.62) 22%, rgba(41,38,44,.12) 40%, rgba(41,38,44,.12) 50%, rgba(41,38,44,.82) 72%, var(--bg) 90%); }
+  .ini-sup{ position:relative; display:flex; flex-direction:column; min-height:var(--ini-alto); margin:0 -16px; }
+  .ini-frase{ align-self:center; max-width:330px; margin:0; padding:calc(9px + env(safe-area-inset-top, 0px)) 20px 10px; background:var(--accent); color:var(--negro); border-radius:0 0 18px 18px; font-size:13px; line-height:1.35; font-weight:650; text-align:center; }
+  .ini-semana{ display:flex; align-items:center; justify-content:center; gap:12px; padding:10px 16px 12px; font-size:15px; font-weight:750; }
+  .ini-flecha{ width:44px; height:44px; padding:0; border:none; border-radius:50%; background:var(--plano); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .ini-flecha svg{ width:20px; height:20px; }
+  .ini-flecha:disabled{ opacity:.4; cursor:default; }
+  .ini-dias{ display:flex; justify-content:space-between; gap:4px; padding:0 16px; }
+  .ini-dia{ position:relative; flex:0 1 46px; min-width:0; height:56px; padding:0; border:none; border-radius:23px; background:var(--claro); color:var(--negro); font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ini-dia span{ font-size:12px; line-height:15px; font-weight:600; text-transform:capitalize; }
+  .ini-dia b{ font-size:18px; line-height:21px; font-weight:800; }
+  .ini-dia.desc{ background:var(--plano); color:var(--text); }
+  .ini-dia.sel{ background:var(--accent); color:var(--negro); }
+  .ini-dia:disabled{ cursor:default; }
+  .ini-dia i{ position:absolute; bottom:5px; width:5px; height:5px; border-radius:50%; background:currentColor; } /* hoy */
+  .ini-volver{ display:flex; align-items:center; justify-content:center; gap:10px; padding-top:8px; font-size:13px; font-weight:600; }
+  .ini-volver button{ min-height:44px; padding:0 18px; border:none; border-radius:22px; background:var(--plano); color:var(--text); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ini-titulo{ margin-top:auto; padding:24px 16px 14px; }
+  .ini-titulo p{ margin:0; font-size:14px; font-weight:600; color:var(--accent-soft); }
+  .ini-titulo h1{ margin:2px 0 0; font-size:34px; line-height:36px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; overflow-wrap:break-word; }
+  .ini-titulo h1.largo{ font-size:26px; line-height:29px; }
+  .ini-datos{ position:relative; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+  .ini-dato{ padding:10px 12px; border-radius:18px; background:var(--claro); color:var(--negro); box-shadow:var(--neu-claro); }
+  .ini-dato .k{ font-size:13px; font-weight:600; white-space:nowrap; }
+  .ini-dato .v{ font-size:24px; line-height:28px; font-weight:850; white-space:nowrap; }
+  .ini-dato .v.largo{ font-size:16px; }
+  .ini-dato small{ font-size:12px; font-weight:600; }
+  .ini-tarjetas{ position:relative; display:flex; flex-direction:column; gap:16px; padding-top:16px; }
+  .ini-aviso{ padding:14px 18px; border-radius:24px; background:var(--surface); box-shadow:var(--neu-oscuro); font-size:14px; line-height:1.5; color:var(--text-muted); }
+  .ini-aviso b{ color:var(--text); }
+
+  /* Barra de pestañas */
+  .bottom-nav{ height:66px; padding:0 8px; border:none; border-radius:33px; background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--neu-oscuro); }
+  .nav-btn{ width:50px; min-width:50px; height:50px; padding:0; border-radius:25px; background:#312E35; color:var(--text); box-shadow:var(--neu-oscuro); font-size:16px; font-weight:800; transition:none; }
+  .nav-btn svg{ width:24px; height:24px; }
+  .nav-btn.active{ flex:0 1 auto; width:auto; padding:0 24px; background:var(--accent); color:var(--negro); box-shadow:var(--neu-naranjo); }
+
+  /* Selector Registro / Ver y "Antes de empezar" */
+  .mode-switch{ background:var(--hundido); border:none; box-shadow:var(--neu-hundido); margin-bottom:16px; }
+  .reg-opt.on{ box-shadow:none; }
+  .antes{ margin-bottom:14px; }
+  .antes > summary{ min-height:44px; display:flex; align-items:center; font-size:15.5px; font-weight:700; cursor:pointer; }
+
+  @media (max-width:374px){
+    .nav-btn.active{ padding:0 18px; }
+    .ini-dato{ padding:10px; }
+    .ini-dato .v{ font-size:21px; }
+    .ph-t{ font-size:31px; line-height:35px; }
   }
-  .mood-hero .caption{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 20px 6px; background:none; }
-  .mood-hero .label{ color:rgba(255,255,255,.78); font-weight:700; letter-spacing:.6px; font-size:12px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
-  .mood-hero .title{ font-size:32px; font-weight:800; letter-spacing:-.6px; line-height:1.05; margin:6px 0 10px; text-shadow:0 2px 18px rgba(0,0,0,.55); }
-  .mood-hero .desc{ color:rgba(255,255,255,.75); font-size:13.5px; }
-  .mood-hero .chip.alta{ background:var(--grad); color:#fff; }
-  .has-banner .mood-hero{ margin:0; border-radius:var(--radius); }
-  .mood-hero ~ *, .hero-stats{ position:relative; z-index:2; }
-  /* Espacio extra al final del Inicio: siempre hay recorrido suficiente para que la imagen quede detrás */
-  #dashboardView{ min-height:calc(100vh + clamp(400px, 68vh, 560px) - 60px); }
-  .has-banner #dashboardView{ min-height:0; }
-  .hero-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:14px 0 18px; position:relative; z-index:2; }
-  .hero-stats .stat{ background:var(--surface); border:1px solid rgba(255,255,255,0.05); border-radius:18px; padding:12px 14px 10px; }
-  .hero-stats .k{ font-size:12px; color:var(--text-muted); }
-  .hero-stats .v{ font-size:22px; font-weight:800; margin-top:8px; text-align:right; letter-spacing:-.3px; }
-  .mood-hero.rest + * { margin-top:18px; }
+  @media (prefers-reduced-motion: reduce){ .tj{ transition:none; } .kanji-btn.spin .kanji{ animation:none; } }
 </style>
 </head>
 <body>
@@ -932,54 +945,57 @@
   <div class="sp-wrap">
     <span class="sp-ripple"></span><span class="sp-ripple"></span><span class="sp-ripple"></span>
     <svg class="sp-orbit" viewBox="0 0 212 212" fill="none">
-      <circle cx="106" cy="106" r="100" stroke="#FF5500" stroke-opacity="0.22" stroke-width="11"/>
-      <circle cx="106" cy="106" r="100" stroke="#FF5500" stroke-width="11" stroke-linecap="round" stroke-dasharray="170 459"/>
+      <circle cx="106" cy="106" r="100" stroke="#FF7A1F" stroke-opacity="0.22" stroke-width="11"/>
+      <circle cx="106" cy="106" r="100" stroke="#FF7A1F" stroke-width="11" stroke-linecap="round" stroke-dasharray="170 459"/>
     </svg>
     <img class="sp-icon" src="assets/icon-512.png" alt="">
   </div>
 </div>
 
-<div class="wrap">
-  <header class="top">
-    <h1 class="brand"><button type="button" class="brand-btn" id="brandBtn" aria-label="Mi Rutina: mostrar un mensaje"><img src="assets/icon-192.png" alt="" width="40" height="40"></button></h1>
-    <div class="zen-bubble" id="zenBubble" role="status" aria-live="polite"></div>
-  </header>
+<div class="wrap" id="pager">
+  <div class="zen-bubble" id="zenBubble" role="status" aria-live="polite"></div>
 
-  <!-- Bienvenida (sin plan cargado) -->
-  <div id="emptyState" class="welcome" style="display:none;">
-    <div id="entradaEmpty"></div>
-    <div class="w-top">
-      <div class="w-emoji">👋</div>
-      <h2>Bienvenido a Mi Rutina</h2>
-      <p>Tu plan de calistenia día a día: qué te toca hoy, cuántas series y repeticiones, y el registro de cómo te fue.</p>
+  <!-- Pantallas principales: Inicio, Progreso, Aprende y Ajustes (se cambian con la barra o deslizando) -->
+  <main class="pane" id="dashboardView" data-pane="dashboard"></main>
+
+  <main class="pane" id="progresoView" data-pane="progreso" style="display:none;">
+    <header class="ph"><h1 class="ph-t">Progreso</h1><p class="ph-sub">Los resultados de tus tests.</p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <div id="progresoBody"></div>
+  </main>
+
+  <main class="pane" id="aprendeView" data-pane="aprende" style="display:none;">
+    <header class="ph"><h1 class="ph-t">Aprende</h1><p class="ph-sub">Entiende tu plan y el porqué de cada fase.</p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <button type="button" class="tj naranjo" data-ir="plan" id="btnMiPlan"><span class="tj-txt"><b>Mi plan</b><small>Fases, microciclo, reglas y tests</small></span><svg class="tj-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </main>
+
+  <!-- Pantallas secundarias: se abren desde una principal y no se deslizan -->
+  <main class="pane" id="planView" data-pane="plan" style="display:none;">
+    <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t">Mi plan</h1><p class="ph-sub" id="planSub"></p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <div id="planBody"></div>
+  </main>
+
+  <main class="pane" id="detectorView" data-pane="detector" style="display:none;">
+    <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t">Detector</h1><p class="ph-sub">Analiza tu técnica en video.</p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <div class="vacio">Esta pantalla se arma en la Etapa 5.</div>
+  </main>
+
+  <main class="pane" id="movilidadView" data-pane="movilidad" style="display:none;">
+    <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t">Movilidad</h1><p class="ph-sub">Ejercicios agrupados por zona del cuerpo.</p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <div class="vacio">Esta pantalla se arma en la Etapa 4.</div>
+  </main>
+
+  <main class="pane" id="diaView" data-pane="dia" style="display:none;">
+    <header class="ph con-atras"><button type="button" class="ph-atras" data-atras aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="ph-t">Tu sesión</h1><p class="ph-sub" id="diaSub"></p><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
+    <!-- Sin plan cargado no hay entrenamiento que mostrar -->
+    <div id="emptyState" style="display:none;">
+      <div class="vacio">Todavía no hay un plan cargado, así que no hay entrenamiento que mostrar.</div>
+      <button type="button" class="w-opt" id="btnOpenSettingsEmpty"><span class="w-txt"><b>Ya tengo un plan</b><small>Cárgalo desde un archivo o pégalo desde el portapapeles.</small></span><span class="w-arrow">›</span></button>
+      <button type="button" class="w-opt" id="btnNoPlan"><span class="w-txt"><b>Aún no tengo plan</b><small>Créalo con una IA (ChatGPT, Claude, Gemini…) en pocos minutos.</small></span><span class="w-arrow">›</span></button>
     </div>
-    <button class="w-opt" id="btnOpenSettingsEmpty">
-      <span class="ico">📂</span>
-      <span class="w-txt"><b>Ya tengo un plan</b><small>Cárgalo desde un archivo o pégalo desde el portapapeles.</small></span>
-      <span class="w-arrow">›</span>
-    </button>
-    <button class="w-opt" id="btnNoPlan">
-      <span class="ico">✨</span>
-      <span class="w-txt"><b>Aún no tengo plan</b><small>Créalo con una IA (ChatGPT, Claude, Gemini…) en pocos minutos.</small></span>
-      <span class="w-arrow">›</span>
-    </button>
-  </div>
-
-  <div id="appContent" style="display:none;">
-    <div class="plan-banner" id="planBanner" style="display:none;"></div>
-
-    <div id="dashboardView"></div>
-
-    <!-- Pestaña Plan (solo modo Detallado): el manual del plan -->
-    <div id="planView" style="display:none;">
-      <h2 class="view-title">Plan</h2>
-      <div id="planBody"></div>
-    </div>
-
-    <div id="diaView" style="display:none;">
-      <div class="mode-switch" role="radiogroup" aria-label="Modo de visualización" data-switch="hoy">
-        <button type="button" class="mode-opt" data-modo="simple" role="radio">Simple</button>
-        <button type="button" class="mode-opt" data-modo="detallado" role="radio">Detallado</button>
+    <div id="diaContenido">
+      <div class="mode-switch" role="radiogroup" aria-label="Modo de la sesión">
+        <button type="button" class="reg-opt" data-reg="registrar" role="radio">Registro</button>
+        <button type="button" class="reg-opt" data-reg="ver" role="radio">Ver</button>
       </div>
       <div class="reg-head" id="regHead"></div>
       <div class="progress-bar-card">
@@ -998,11 +1014,11 @@
         <div class="save-status" id="saveStatus"></div>
       </div>
     </div>
-  </div>
-  <!-- Pestaña Ajustes: secciones con los mismos id que tenía la hoja anterior -->
-  <div id="ajustesView" class="sheet settings-view" style="display:none;">
-    <h2 class="view-title">Ajustes</h2>
+  </main>
 
+  <!-- Pestaña Ajustes: secciones con los mismos id que tenía la hoja anterior -->
+  <main id="ajustesView" class="pane sheet settings-view" data-pane="ajustes" style="display:none;">
+    <header class="ph"><h1 class="ph-t">Ajustes</h1><button type="button" class="kanji-btn" aria-label="Mostrar un mensaje"><span class="kanji" aria-hidden="true"></span></button></header>
 
     <section class="set-sec">
       <div class="set-head"><span class="ico">📋</span><div><div class="t">Mi plan</div><div class="s" id="planActualInfo">Todavía no has cargado un plan.</div></div></div>
@@ -1026,7 +1042,7 @@
         <button type="button" class="reg-opt" data-reg="ver" role="radio">Solo ver</button>
       </div>
       <p class="set-tip"><b>Registrar:</b> anotas reps, RIR y notas de cada serie; se guarda y se envía a tu Google Sheet.<br>
-        <b>Solo ver:</b> ves tu entrenamiento con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Lo que ya registraste no se borra, y la vista Simple o Detallado sigue igual.</p>
+        <b>Solo ver:</b> ves tu entrenamiento con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Lo que ya registraste no se borra.</p>
       <p class="set-tip">Con <b>Solo ver</b> los tests del plan no guardan resultados; para medir tus máximos usa la sesión de entrada (Mi ficha).</p>
     </section>
 
@@ -1062,7 +1078,7 @@
       <div class="set-head"><span class="ico">⌚</span><div><div class="t">Reloj</div><div class="s">App Mi Rutina en tu reloj Wear OS.</div></div></div>
       <button class="file-btn" id="btnSyncReloj">Sincronizar con el reloj</button>
       <div class="set-status" id="relojStatus"></div>
-      <p class="set-tip">El plan, la fecha de inicio y el modo se envían solos cada vez que cambian. Usa este botón si el reloj no muestra lo mismo que el celular.</p>
+      <p class="set-tip">El plan y la fecha de inicio se envían solos cada vez que cambian. Usa este botón si el reloj no muestra lo mismo que el celular.</p>
     </section>
 
     <section class="set-sec">
@@ -1109,7 +1125,7 @@
           <li>¿Solo quieres ver tu plan, sin anotar? En Ajustes → <b>Registro</b> elige <b>Solo ver</b>.</li>
         </ol>
       </details>
-      <button class="file-btn" id="btnVerTutorial" style="margin-top:12px;">🧭 Ver tutorial del modo actual</button>
+      <button class="file-btn" id="btnVerTutorial" style="margin-top:12px;">Ver el recorrido de la app</button>
       <button class="file-btn" id="btnPlanIA">✨ Crear un plan con IA</button>
       <details>
         <summary>Formato del JSON (para quien arma el plan)</summary>
@@ -1145,24 +1161,24 @@
       <div class="help" style="margin-top:0;">Borra el checklist, reps y RIR guardados en este celular (no afecta tu Google Sheet).</div>
       <button class="file-btn" id="btnResetProgress" style="margin-top:10px;border-color:var(--danger);color:var(--danger);">Borrar todo mi progreso local</button>
     </section>
-  </div>
+  </main>
 </div>
 
 <nav class="bottom-nav" id="bottomNav" style="display:none;" aria-label="Secciones">
   <button class="nav-btn active" id="tabDashboard" aria-label="Inicio">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4Z"/></svg>
     <span>Inicio</span>
   </button>
-  <button class="nav-btn" id="tabDia" aria-label="Registro">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
-    <span>Registro</span>
+  <button class="nav-btn" id="tabProgreso" aria-label="Progreso">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5M12 20v-8M19 20V10M4 10l6-4 4 2 6-5"/></svg>
+    <span>Progreso</span>
   </button>
-  <button class="nav-btn" id="tabPlan" aria-label="Plan">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg>
-    <span>Plan</span>
+  <button class="nav-btn" id="tabAprende" aria-label="Aprende">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6ZM9.5 11h6M9.5 15h6"/></svg>
+    <span>Aprende</span>
   </button>
   <button class="nav-btn" id="btnSettings" aria-label="Ajustes">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>
     <span>Ajustes</span>
   </button>
 </nav>
@@ -1252,16 +1268,12 @@
   function rawTodayOffset(sd){ return daysBetween(sd || startDate, new Date()); }
   function planEndDate(sd){ const e = new Date(sd || startDate); e.setDate(e.getDate()+flatDays.length-1); return e; }
 
-  function renderPlanBanner(){
+  function planBannerHtml(){
     const off = rawTodayOffset();
-    const banner = el('planBanner');
-    if(off < 0){
-      banner.innerHTML = `📅 Tu plan empieza el <b>${fmtDate(startDate)}</b> (faltan ${-off} ${-off===1?'día':'días'}). Mientras tanto ves el primer día. Puedes cambiar la fecha de inicio en ⚙.`;
-    } else if(off >= flatDays.length){
-      banner.innerHTML = `🏁 Tu plan terminó el <b>${fmtDate(planEndDate())}</b>. Ves el último día; carga un plan nuevo desde ⚙ o compártelo desde tu entrenador.`;
-    } else { banner.style.display = 'none'; el('appContent').classList.remove('has-banner'); return; }
-    banner.style.display = 'block';
-    el('appContent').classList.add('has-banner'); // la imagen del Inicio no sube detrás del aviso
+    let h = '';
+    if(off < 0) h = `Tu plan empieza el <b>${fmtDate(startDate)}</b> (faltan ${-off} ${-off===1?'día':'días'}). Mientras tanto ves el primer día. Puedes cambiar la fecha de inicio en Ajustes.`;
+    else if(off >= flatDays.length) h = `Tu plan terminó el <b>${fmtDate(planEndDate())}</b>. Ves el último día; carga un plan nuevo desde Ajustes o compártelo desde tu entrenador.`;
+    return h ? `<div class="ini-aviso">${h}</div>` : '';
   }
 
   const DIAS_SEMANA = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
@@ -1288,7 +1300,6 @@
   // Navegación entre días de entrenamiento y "día enfocado" del Inicio.
   const esEntreno = i => !!(flatDays[i] && !flatDays[i].descanso && flatDays[i].ejercicios.length);
   function siguienteEntreno(desde){ for(let i=desde+1; i<flatDays.length; i++) if(esEntreno(i)) return i; return -1; }
-  function anteriorEntreno(desde){ for(let i=desde-1; i>=0; i--) if(esEntreno(i)) return i; return -1; }
   function diaGuardado(i){ const st = allLogs()[i]; return !!(st && st.guardado); }
   // Si el entrenamiento de hoy ya se guardó, el Inicio avanza solo al próximo entrenamiento.
   function computeFocusIndex(){
@@ -1410,52 +1421,182 @@
     return m ? parseFloat(m[0]) : null;
   }
 
-  // ---------- Tabs ----------
-  el('tabDashboard').addEventListener('click', ()=>{ showTab('dashboard'); });
-  el('tabDia').addEventListener('click', ()=>{ showTab('dia'); });
-  el('tabPlan').addEventListener('click', ()=>{ showTab('plan'); });
-  // Pestañas: Inicio (dashboard), Hoy (dia) y Ajustes. Sin plan, Inicio/Hoy muestran el aviso vacío.
+  // ---------- Pantallas ----------
+  // Cuatro principales (barra inferior y deslizar) y secundarias, que se abren desde una principal ("padre").
+  const PRINCIPALES = ['dashboard','progreso','aprende','ajustes'];
+  const PANTALLAS = {
+    dashboard: {vista: 'dashboardView', boton: 'tabDashboard', pinta: ()=>renderDashboard()},
+    progreso: {vista: 'progresoView', boton: 'tabProgreso', pinta: ()=>renderProgreso()},
+    aprende: {vista: 'aprendeView', boton: 'tabAprende'},
+    ajustes: {vista: 'ajustesView', boton: 'btnSettings', pinta: ()=>fillSettings()},
+    dia: {vista: 'diaView', boton: 'tabDashboard', padre: 'dashboard'},
+    detector: {vista: 'detectorView', boton: 'tabDashboard', padre: 'dashboard'},
+    movilidad: {vista: 'movilidadView', boton: 'tabDashboard', padre: 'dashboard'},
+    plan: {vista: 'planView', boton: 'tabAprende', padre: 'aprende', pinta: ()=>renderPlanView()}
+  };
   let tabActual = 'dashboard';
-  let entradaActiva = false; // la sesión de entrada (test inicial) se está haciendo en Registro
-  let entradaPospuesta = false; // con un plan cargado, el atleta eligió ver el plan en vez de la sesión pendiente
-  function showTab(which){
-    const cambia = which !== tabActual;
-    if(which!=='dia') salirEntrada(); // al ir a otra pestaña se deja la sesión (queda el borrador)
-    // Con ficha, sin sesión de entrada y sin plan, Registro la muestra sola, como el entrenamiento del día.
-    // Con un plan cargado manda el plan: la sesión queda en Ajustes → Mi ficha.
-    if(which==='dia' && !entradaActiva && !entradaPospuesta && entradaPendiente() && !(routine && flatDays.length)) prepararEntrada();
+  let entradaActiva = false; // la sesión de entrada (test inicial) se está haciendo en Tu sesión
+  const scrollDe = {}; // hasta dónde estaba desplazada cada pantalla principal
+  function showTab(which, pintada){
+    if(!PANTALLAS[which]) which = 'dashboard';
+    const cambia = which !== tabActual, p = PANTALLAS[which];
+    if(cambia && PRINCIPALES.includes(tabActual)) scrollDe[tabActual] = window.scrollY;
+    if(which!=='dia') salirEntrada(); // al ir a otra pantalla se deja la sesión (queda el borrador)
     tabActual = which;
-    el('tabDashboard').classList.toggle('active', which==='dashboard');
-    el('tabDia').classList.toggle('active', which==='dia');
-    el('tabPlan').classList.toggle('active', which==='plan');
-    el('btnSettings').classList.toggle('active', which==='ajustes');
     applyTabVisibility();
     if(cambia) pararMetro();
-    if(which==='dashboard' && routine && flatDays.length) renderDashboard();
-    if(which==='ajustes') fillSettings();
-    if(which==='plan') renderPlanView();
+    if(p.pinta && !pintada) p.pinta();
     if(which==='dia' && entradaActiva){
       renderEntradaDia();
       if(seTourPendiente){ seTourPendiente = false; setTimeout(()=>{ if(entradaActiva && !tour) startTour('entrada'); }, 450); }
     }
-    if(cambia) window.scrollTo(0,0);
+    if(cambia) window.scrollTo(0, p.padre ? 0 : scrollDe[which] || 0);
+    if(which==='dashboard') updateParallax();
+    ajustarAtras();
   }
   function applyTabVisibility(){
-    const conPlan = !!(routine && flatDays.length) || entradaActiva, enAjustes = tabActual==='ajustes';
+    const conPlan = !!(routine && flatDays.length) || entradaActiva;
+    Object.keys(PANTALLAS).forEach(k=>{ el(PANTALLAS[k].vista).style.display = k===tabActual ? 'block' : 'none'; });
+    document.querySelectorAll('.nav-btn').forEach(b=>{
+      const on = b.id===PANTALLAS[tabActual].boton;
+      b.classList.toggle('active', on);
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.body.classList.toggle('principal', PRINCIPALES.includes(tabActual));
     el('diaView').classList.toggle('modo-entrada', entradaActiva);
-    el('ajustesView').style.display = enAjustes ? 'block' : 'none';
-    el('appContent').style.display = !enAjustes && conPlan ? 'block' : 'none';
-    el('emptyState').style.display = !enAjustes && !conPlan ? 'block' : 'none';
-    if(!enAjustes && !conPlan){
-      const h = entradaInicioHtml();
-      el('entradaEmpty').innerHTML = h;
-      el('emptyState').classList.toggle('con-entrada', !!h);
-    }
-    el('dashboardView').style.display = tabActual==='dashboard' ? 'block' : 'none';
-    el('diaView').style.display = tabActual==='dia' ? 'block' : 'none';
-    el('planView').style.display = tabActual==='plan' ? 'block' : 'none';
+    el('diaContenido').style.display = conPlan ? 'block' : 'none';
+    el('emptyState').style.display = conPlan ? 'none' : 'block';
     el('bottomNav').style.display = 'flex';
   }
+  PRINCIPALES.forEach(k=>el(PANTALLAS[k].boton).addEventListener('click', ()=>showTab(k)));
+  document.addEventListener('click', e=>{
+    if(e.target.closest('[data-atras]')){ showTab(PANTALLAS[tabActual].padre); return; }
+    const b = e.target.closest('[data-ir]'); if(b) showTab(b.dataset.ir);
+  });
+
+  // ---------- Botón atrás del celular ----------
+  // Mientras no se esté en Inicio (o haya una ventana abierta) hay una entrada extra en el historial: "atrás" la
+  // consume y aquí se decide qué hacer: cerrar la ventana, volver a la pantalla de origen o ir a Inicio.
+  const CAPAS = ['infoOverlay','previewOverlay','fichaWizard','modoChooser','seFull','tour'];
+  const capaAbierta = () => CAPAS.find(id=>el(id).classList.contains('show')) || null;
+  let guardiaAtras = !!(history.state && history.state.miRutina), ignorarPop = false, atrasTimer = null;
+  function ajustarAtras(){
+    clearTimeout(atrasTimer);
+    if(tabActual!=='dashboard' || capaAbierta()){
+      if(!guardiaAtras){ history.pushState({miRutina: 1}, ''); guardiaAtras = true; }
+    } else if(guardiaAtras){
+      // Con espera: si enseguida se abre otra ventana, se aprovecha la misma entrada.
+      atrasTimer = setTimeout(()=>{
+        if(tabActual==='dashboard' && !capaAbierta() && guardiaAtras){ guardiaAtras = false; ignorarPop = true; history.back(); }
+      }, 300);
+    }
+  }
+  window.addEventListener('popstate', ()=>{
+    if(ignorarPop){ ignorarPop = false; return; }
+    guardiaAtras = false;
+    const capa = capaAbierta();
+    if(capa==='infoOverlay') closeInfoSheet();
+    else if(capa==='previewOverlay') closePreview();
+    else if(capa==='tour') endTour();
+    else if(capa==='fichaWizard'){ const b = el('wzBack'); if(b && b.style.visibility!=='hidden') b.click(); }
+    else if(!capa && tabActual!=='dashboard') showTab(PANTALLAS[tabActual].padre || 'dashboard');
+    ajustarAtras(); // en las pantallas completas (elección de modo, conteo) "atrás" no hace nada, para no perder datos
+  });
+  CAPAS.forEach(id=>new MutationObserver(ajustarAtras).observe(el(id), {attributes: true, attributeFilter: ['class']}));
+
+  // ---------- Deslizar entre las pantallas principales ----------
+  // La pantalla sigue al dedo y la vecina entra por el lado. Solo mueve los .pane: el parallax mueve la foto, aparte.
+  (function deslizarPestanas(){
+    const pager = el('pager'), BORDE = 24, MS = 250;
+    let g = null; // {id, x, y, dx, fase: 0 decidiendo | 1 arrastrando | 2 terminando, vecina, puntos}
+    const vistaDe = k => el(PANTALLAS[k].vista);
+    // Campos, video y zonas que ya se desplazan de lado conservan su propio gesto.
+    function ocupado(nodo){
+      if(nodo.closest('input, textarea, select, video, [contenteditable]')) return true;
+      for(let n=nodo; n && n!==pager; n=n.parentElement){
+        if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+      }
+      return false;
+    }
+    function soltarVecina(){
+      if(!g.vecina) return;
+      const v = vistaDe(g.vecina);
+      v.classList.remove('vecina'); v.style.cssText = 'display:none;'; v.inert = false;
+      g.vecina = null;
+    }
+    function elegirVecina(dir){
+      const k = PRINCIPALES[PRINCIPALES.indexOf(tabActual) + dir] || null;
+      if(k===g.vecina) return;
+      soltarVecina();
+      g.vecina = k; g.dir = dir;
+      if(!k || reduceMotion) return;
+      if(PANTALLAS[k].pinta) PANTALLAS[k].pinta();
+      const v = vistaDe(k);
+      v.classList.add('vecina'); v.inert = true;
+      v.style.display = 'block';
+      v.style.top = (window.scrollY - (scrollDe[k] || 0)) + 'px'; // entra tal como quedó la última vez
+      if(k==='dashboard') updateParallax(scrollDe.dashboard || 0);
+    }
+    function mover(x){
+      if(reduceMotion) return;
+      vistaDe(tabActual).style.transform = `translate3d(${x}px, 0, 0)`;
+      if(g.vecina) vistaDe(g.vecina).style.transform = `translate3d(${x + g.dir*pager.clientWidth}px, 0, 0)`;
+    }
+    pager.addEventListener('pointerdown', e=>{
+      if(g || !e.isPrimary || e.pointerType==='mouse' || !PRINCIPALES.includes(tabActual) || capaAbierta()) return;
+      if(e.clientX < BORDE || e.clientX > window.innerWidth - BORDE || ocupado(e.target)) return;
+      g = {id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, fase: 0, vecina: null, dir: 0, puntos: []};
+    });
+    pager.addEventListener('pointermove', e=>{
+      if(!g || e.pointerId!==g.id || g.fase===2) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if(g.fase===0){
+        if(Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+        if(Math.abs(dx) <= Math.abs(dy)*1.2){ g = null; return; } // más vertical que horizontal: solo se desplaza la página
+        g.fase = 1;
+        g.x = e.clientX;
+        try{ pager.setPointerCapture(g.id); }catch(err){}
+        return;
+      }
+      g.dx = dx;
+      g.puntos.push([e.timeStamp, dx]); if(g.puntos.length > 6) g.puntos.shift();
+      if(dx) elegirVecina(dx < 0 ? 1 : -1);
+      mover(g.vecina ? dx : dx*0.22); // en los extremos, tope suave
+    });
+    function terminar(e, cancelado){
+      if(!g || e.pointerId!==g.id || g.fase===2) return;
+      if(g.fase===0){ g = null; return; }
+      const ancho = pager.clientWidth, a = g.puntos[0], b = g.puntos[g.puntos.length-1];
+      const vel = a && b && e.timeStamp - a[0] > 0 ? (b[1]-a[1]) / (e.timeStamp - a[0]) : 0; // px por ms
+      const rapido = Math.abs(vel) > 0.45 && Math.abs(g.dx) > 30 && Math.sign(vel)===Math.sign(g.dx);
+      const cambia = !cancelado && !!g.vecina && (Math.abs(g.dx) > ancho*0.25 || rapido), destino = g.vecina;
+      g.fase = 2;
+      const actual = vistaDe(tabActual), vistas = [actual].concat(destino ? vistaDe(destino) : []);
+      const listo = ()=>{
+        if(cambia && destino) g.vecina = null; else soltarVecina();
+        vistas.forEach(v=>{ v.style.transition = ''; v.style.transform = ''; });
+        if(cambia){
+          const v = vistaDe(destino);
+          v.classList.remove('vecina'); v.style.top = ''; v.inert = false;
+          showTab(destino, !reduceMotion);
+        }
+        g = null;
+      };
+      if(reduceMotion){ listo(); return; }
+      vistas.forEach(v=>{ v.style.transition = `transform ${MS}ms cubic-bezier(.2,.7,.3,1)`; });
+      void actual.offsetWidth;
+      mover(cambia ? -g.dir*ancho : 0);
+      setTimeout(listo, MS + 10);
+    }
+    pager.addEventListener('pointerup', e=>{
+      if(g && g.fase===1) noTocar = e.timeStamp + 400;
+      terminar(e, false);
+    });
+    pager.addEventListener('pointercancel', e=>terminar(e, true));
+    // Un deslizamiento nunca cuenta como toque sobre una tarjeta o botón.
+    let noTocar = 0;
+    pager.addEventListener('click', e=>{ if(e.timeStamp < noTocar){ e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
 
   // ---------- Mensaje al tocar el ícono (悟: "despertar", "comprensión") ----------
   const MENSAJES_ZEN = [
@@ -1483,60 +1624,32 @@
     {t:'Gota a gota se llena la vasija.', f:'Inspirado en el Dhammapada'}
   ];
   let zenUltimo = -1, zenTimer = null;
-  el('brandBtn').addEventListener('click', e=>{
-    e.stopPropagation();
-    const btn = el('brandBtn'), bubble = el('zenBubble');
+  document.addEventListener('click', e=>{
+    const btn = e.target.closest('.kanji-btn'), bubble = el('zenBubble');
+    if(!btn){ bubble.classList.remove('show'); return; } // se cierra al tocar el globo o cualquier otro lugar
     let i; do{ i = Math.floor(Math.random()*MENSAJES_ZEN.length); } while(i===zenUltimo && MENSAJES_ZEN.length>1);
     zenUltimo = i;
-    bubble.innerHTML = `<div class="zt">${escapeHtml(MENSAJES_ZEN[i].t)}</div><div class="zf">悟 · ${escapeHtml(MENSAJES_ZEN[i].f)}</div>`;
-    bubble.classList.add('show');
+    bubble.innerHTML = `<div class="zt">${escapeHtml(MENSAJES_ZEN[i].t)}</div><div class="zf">${escapeHtml(MENSAJES_ZEN[i].f)}</div>`;
+    btn.parentNode.appendChild(bubble); // cuelga de la cabecera de la pantalla que se está viendo
+    void bubble.offsetWidth; bubble.classList.add('show');
     btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
     if(navigator.vibrate) navigator.vibrate(15);
     clearTimeout(zenTimer);
     zenTimer = setTimeout(()=>bubble.classList.remove('show'), 7000);
   });
-  // Se cierra al tocar el globo o en cualquier otro lugar
-  document.addEventListener('click', e=>{ if(!e.target.closest('#brandBtn')) el('zenBubble').classList.remove('show'); });
 
-  // ---------- Modo de visualización (Simple / Detallado) ----------
-  // Un solo conjunto de vistas y de lógica: el modo es una clase en <body> que el CSS usa para ocultar extras.
-  const LS_MODO = 'calistenia_modo';
-  const MODO_DESC = {
-    simple: 'Solo el entrenamiento del día: ejercicios, series, reps, RIR y descanso. Acento azul.',
-    detallado: 'Todo el plan: fases, objetivos, manual, progresiones y criterios de cada ejercicio. Acento naranja.'
-  };
-  let modo = localStorage.getItem(LS_MODO)==='simple' ? 'simple' : 'detallado';
-  function applyModo(){
-    document.body.classList.toggle('modo-simple', modo==='simple');
-    document.body.classList.toggle('modo-detallado', modo==='detallado');
-    document.querySelectorAll('.mode-opt').forEach(b=>{ const on = b.dataset.modo===modo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    el('tabPlan').style.display = modo==='detallado' ? '' : 'none';
-  }
-  function setModo(m, opts = {}){
-    if(!MODO_DESC[m]) return;
-    if(m===modo){ applyModo(); return; }
-    modo = m;
-    localStorage.setItem(LS_MODO, m);
-    applyModo();
-    if(modo==='simple' && tabActual==='plan') showTab('dashboard');
-    if(routine && flatDays.length){ renderDay(); if(tabActual==='dashboard') renderDashboard(); }
-    sincronizarReloj();
-    if(!opts.sinOferta) ofrecerTour(m);
-  }
-  document.addEventListener('click', e=>{ const b = e.target.closest('.mode-opt'); if(b) setModo(b.dataset.modo); });
-  applyModo();
+  // Simple/Detallado ya no se elige: siempre se trabaja como detallado (también lo que se envía al reloj).
+  // La clave calistenia_modo de versiones anteriores se conserva sin usarse.
+  const modo = 'detallado';
 
   // ---------- Registrar o "Solo ver" ----------
-  // Independiente de Simple/Detallado. Con "Solo ver" no se piden datos, no se escribe en el registro ni se
+  // Con "Ver" no se piden datos, no se escribe en el registro ni se
   // envía nada a la Google Sheet; lo ya registrado se conserva intacto para cuando se vuelva a registrar.
   const LS_REGISTRO = 'calistenia_registro';
   let soloVer = localStorage.getItem(LS_REGISTRO)==='ver';
   function applyRegistro(){
     document.body.classList.toggle('solo-ver', soloVer);
     document.querySelectorAll('.reg-opt').forEach(b=>{ const on = (b.dataset.reg==='ver')===soloVer; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    const lbl = soloVer ? 'Entreno' : 'Registro';
-    el('tabDia').setAttribute('aria-label', lbl);
-    el('tabDia').querySelector('span').textContent = lbl;
   }
   function setRegistro(ver){
     if(!!ver===soloVer) return;
@@ -1977,62 +2090,27 @@
     </div>`;
   }
 
-  // ---------- Inicio: "Tu sesión de hoy" (solo información; se entrena desde la pestaña Hoy) ----------
-  function proximoEventoHtml(){
-    const m = manual();
-    if(!m || !isObj(m.macrociclo)) return '';
-    const hoy = new Date();
-    const ev = arr(m.macrociclo.eventos)
-      .filter(e=>isObj(e) && isValidIsoDate(e.fecha) && daysBetween(hoy, parseDate(e.fecha))>=0)
-      .sort((a,b)=> a.fecha<b.fecha ? -1 : 1)[0];
-    if(!ev) return '';
-    const n = daysBetween(hoy, parseDate(ev.fecha));
-    return `<div class="ses-card"><div class="ses-h">🏁 Próximo evento</div>
-      <div class="ses-next"><b>${md(ev.nombre)} ${chip(ev.importancia)}</b><span>${fmtDate(parseDate(ev.fecha))} · ${n===0 ? 'hoy' : 'en '+n+' '+(n===1?'día':'días')}</span></div></div>`;
-  }
-  function sesionHtml(d){
-    if(d.descanso || !d.ejercicios.length){
-      const sig = siguienteEntreno(viewIndex);
-      const notaDescanso = d.nota ? `<div class="ses-card ses-mat">📌 <span>${md(d.nota)}</span></div>` : '';
-      const semana = modo==='detallado' ? weekInfoHtml(d) + microcicloHtml(d) : '';
-      if(sig<0) return notaDescanso + semana;
-      const fecha = new Date(startDate); fecha.setDate(fecha.getDate()+sig);
-      return `<div class="ses-card"><div class="ses-h">Próximo entrenamiento</div>
-        <div class="ses-next"><b>${escapeHtml(flatDays[sig].nombre)}</b><span>${fmtDate(fecha)} · Semana ${flatDays[sig].semana}</span></div></div>` + notaDescanso
-        + semana + (modo==='detallado' ? proximoEventoHtml() : '');
-    }
-    const st = estadoDia(viewIndex);
-    let filas = '', bloqueAnt = null;
-    d.ejercicios.forEach((ex, i)=>{
-      const b = isObj(ex.bloque) && ex.bloque.id!=null ? ex.bloque : null;
-      const bid = b ? txt(b.id) : null;
-      if(bid && bid!==bloqueAnt) filas += `<div class="ses-block">Bloque ${escapeHtml(bid)} · ${(MODO_BLOQUE[b.modo] || ['Bloque'])[0].replace(/^\S+\s/, '')}</div>`;
-      bloqueAnt = bid;
-      const metro = metroTarget(ex);
-      const reps = metro && metro.target!=null ? metro.target+' reps' : txt(ex.repeticiones);
-      const meta = [(ex.series!=null ? ex.series+' × ' : '') + escapeHtml(reps), ex.descansoEntreSeries ? escapeHtml(fmtRestSeconds(ex.descansoEntreSeries)) : null].filter(Boolean).join(' · ');
-      const extra = (isObj(ex.test) ? `<span class="ex-chip test">📏 Test</span>` : '')
-        + (isObj(ex.banda) && typeof ex.banda.sugerida==='string' ? `<span class="ses-band">${bandDot(ex.banda.sugerida)}${escapeHtml(bandaLabel(ex.banda.sugerida).split(' · ')[0])}</span>` : '');
-      filas += `<div class="ses-row${st[i] && st[i].completado ? ' done' : ''}"><span class="ses-dot">✓</span>
-        <div class="ses-main"><div class="ses-name">${escapeHtml(ex.nombre)}</div><div class="ses-meta">${meta}${extra ? ' '+extra : ''}</div></div></div>`;
-    });
-    const material = arr(d.material).filter(x=>x!=null);
-    let html = '';
-    if(modo==='detallado') html += dayInfoHtml(d);
-    else if(material.length) html += `<div class="ses-card ses-mat">🧰 <span>Lleva: ${material.map(md).join(' · ')}</span></div>`;
-    html += `<div class="ses-card"><div class="ses-h">${viewIndex===computeTodayIndex() ? 'Tu sesión de hoy' : 'Tu sesión · '+relativoDia(viewIndex)} <span class="count">${d.ejercicios.length} ejercicios</span></div>${filas}</div>`;
-    if(modo==='detallado') html += weekInfoHtml(d) + microcicloHtml(d) + proximoEventoHtml();
-    return html;
-  }
-
-  // ---------- Pestaña Plan: el manual (modo Detallado) ----------
+  // ---------- Aprende → Mi plan: la semana (fase y microciclo) y el manual ----------
   function renderPlanView(){
+    if(!routine || !flatDays.length){
+      el('planSub').textContent = '';
+      el('planBody').innerHTML = '<div class="vacio">Todavía no hay un plan cargado. Cuando cargues uno, aquí verás sus fases, la semana y las reglas.</div>';
+      return;
+    }
+    const d = flatDays[viewIndex];
+    el('planSub').textContent = textoSemana(d);
     const abiertas = new Set([...el('planBody').querySelectorAll('details[open]')].map(x=>x.dataset.k));
-    el('planBody').innerHTML = manualSectionsHtml(abiertas)
-      || '<div class="ses-card"><p class="man-p" style="margin:0;">Este plan no trae manual (fases, reglas, tests…). Si tu entrenador lo agrega, aparecerá aquí.</p></div>';
+    el('planBody').innerHTML = weekInfoHtml(d) + microcicloHtml(d) + (manualSectionsHtml(abiertas)
+      || '<div class="vacio">Este plan no trae manual (fases, reglas, tests…). Si tu entrenador lo agrega, aparecerá aquí.</div>');
   }
 
-  // ⓘ junto al RIR (modo Simple): explica qué es, sin abrir ni cerrar la tarjeta.
+  // ---------- Progreso ----------
+  function renderProgreso(){
+    const h = routine ? testResultsHtml() : '';
+    el('progresoBody').innerHTML = h ? `<div class="ses-card">${h}</div>` : '<div class="vacio">Aún no hay resultados. Cuando hagas un test de tu plan, aparecerá aquí.</div>';
+  }
+
+  // ⓘ junto al RIR: explica qué es, sin abrir ni cerrar la tarjeta.
   const RIR_TEXTO = 'RIR = repeticiones en reserva. RIR 2 significa que terminaste la serie sintiendo que podías hacer 2 más con buena técnica.';
   el('dayBody').addEventListener('click', e=>{
     if(!e.target.closest('.rir-info')) return;
@@ -2083,7 +2161,7 @@
   function setFotos(o){
     localStorage.setItem(LS_FOTOS, JSON.stringify(o)); // puede fallar si el celular no tiene espacio: lo atrapa quien llama
     fotosCache = null;
-    if(routine && flatDays.length) renderDashboard();
+    renderDashboard();
   }
   function renderFotosBox(){
     const f = getFotos();
@@ -2166,82 +2244,141 @@
       : (esPierna ? null : (intenso ? {nivel: "alta", texto: "Intensidad alta"} : {nivel: "media", texto: "Intensidad media o baja"}));
     return {esPierna, mode, titulo, desc, intensidad};
   }
+  // Una frase por día (propias, sin autor). Cambia sola a medianoche.
+  const FRASES = [
+    'Una serie limpia vale más que tres a medias.', 'Hoy no tienes que ser el mejor, solo estar.', 'La barra no se mueve: te mueves tú.', 'Haz bien lo fácil y lo difícil llega solo.',
+    'Descansar también es parte del plan.', 'La técnica primero, el número después.', 'Un segundo más que ayer ya es avanzar.', 'Lo que repites con calma, te queda.',
+    'Entrena para volver mañana.', 'No busques ganas, busca costumbre.', 'Baja lento: ahí se construye la fuerza.', 'La última rep limpia es la que cuenta.',
+    'Si la forma se rompe, la serie terminó.', 'Paciencia: los tendones van a su ritmo.', 'Poco y seguido le gana a mucho y nunca.', 'Hoy toca sumar, no demostrar.',
+    'Aprieta el abdomen y confía.', 'El progreso se nota mirando hacia atrás.', 'Calienta como si fuera importante, porque lo es.', 'Anota lo que haces: tu memoria exagera.',
+    'Un mal día entrenado sigue siendo un día entrenado.', 'Hombros abajo, cabeza en lo tuyo.', 'Nadie ve los básicos, todos ven el resultado.', 'Empieza por la primera serie.',
+    'Respira antes de colgarte.', 'La fuerza se guarda, no se gasta toda hoy.', 'Tu ritmo también es un buen ritmo.', 'Controla la bajada y mandarás en la subida.',
+    'Deja una rep en el tanque y vuelve por ella.', 'Hazlo simple, hazlo bien, hazlo de nuevo.', 'El cuerpo aprende lo que le muestras seguido.', 'Menos apuro, más control.',
+    'Cada hold empieza en la cabeza.', 'Hoy se construye lo que mostrarás después.', 'Escucha la molestia antes de que grite.', 'Dormir bien también suma series.',
+    'La constancia no hace ruido.', 'Llegaste: lo más difícil ya pasó.', 'Mira tu línea, no la del lado.', 'Un básico fuerte sostiene cualquier truco.',
+    'No todos los días son récord, y está bien.', 'Codos firmes, mente tranquila.', 'Sube con fuerza, baja con cuidado.', 'Tu plan funciona si lo haces.',
+    'Cansado no es lo mismo que terminado.', 'Afina un detalle hoy, solo uno.', 'La gravedad no falta nunca. Tú tampoco.', 'Quédate en la posición un respiro más.',
+    'Entrena con ganas de aprender.', 'La calidad cansa distinto.', 'Prepara el descanso como preparas la serie.', 'Los atajos se pagan en los codos.',
+    'Calienta hasta que la primera serie se sienta fácil.', 'Lo aburrido bien hecho es un superpoder.', 'Vuelve a lo básico cuando dudes.', 'Suelta el teléfono, agarra la barra.',
+    'Un paso atrás también es entrenar.', 'Hoy, prolijo.', 'Fuerza sin control es solo suerte.', 'Lo que hagas hoy se nota en unos meses.',
+    'Termina la sesión con algo guardado.', 'La próxima serie parte de cero.', 'Hazlo por cómo te sientes al terminar.', 'Suma días, después suma kilos.'
+  ];
+  function fraseDelDia(){
+    const h = new Date();
+    return FRASES[Math.floor(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate())/864e5) % FRASES.length];
+  }
+
+  // Días de la semana que se está viendo (índices en flatDays, seguidos y con el mismo número de semana).
+  function diasDeSemana(i){
+    let a = i, b = i;
+    while(a>0 && flatDays[a-1].semana===flatDays[i].semana) a--;
+    while(b<flatDays.length-1 && flatDays[b+1].semana===flatDays[i].semana) b++;
+    return Array.from({length: b-a+1}, (x, k)=>a+k);
+  }
+  // Mismo día de la semana anterior (-1) o siguiente (1); -1 si no hay.
+  function diaEnSemana(paso){
+    const s = diasDeSemana(viewIndex), otra = paso<0 ? s[0]-1 : s[s.length-1]+1;
+    if(!flatDays[otra]) return -1;
+    const o = diasDeSemana(otra);
+    return o[Math.min(s.indexOf(viewIndex), o.length-1)];
+  }
+  const textoSemana = d => `Semana ${d.semana} de ${Math.max(...flatDays.map(x=>+x.semana || 0))}`;
+  const volumenSemana = i => diasDeSemana(i).reduce((s, k)=>s + flatDays[k].ejercicios.reduce((n, ex)=>n + (Number.isInteger(ex.series) ? ex.series : 0), 0), 0);
+  const nombreDiaLargo = f => { const s = f.toLocaleDateString('es-CL', {weekday: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1); };
+  // "Miércoles — Media · Handstand y entradas" → "Handstand y entradas" (el día y la intensidad ya se ven arriba).
+  function tituloDia(d){
+    let s = String(d.nombre || '').trim();
+    const partes = s.split(/\s+[—–-]\s+/);
+    if(partes.length > 1 && DIAS_SEMANA.includes(sinTildes(partes[0]))) s = partes.slice(1).join(' — ');
+    return s.replace(/^(alta|media|baja)\s*·\s*/i, '') || String(d.nombre);
+  }
+
+  // ---------- Inicio ----------
+  const ICO_PLAY = '<svg class="tj-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#0B0B0D"/><path d="M19 15.5v15l12-7.5Z" fill="#FF7A1F"/></svg>';
+  const ICO_DETECTOR = '<svg class="tj-ico" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V8a3 3 0 0 1 3-3h6M32 5h6a3 3 0 0 1 3 3v6M41 32v6a3 3 0 0 1-3 3h-6M14 41H8a3 3 0 0 1-3-3v-6"/><path d="M11 26h13l9-1M33 25 26 13"/><g fill="currentColor"><circle cx="11" cy="26" r="2"/><circle cx="24" cy="26" r="2"/><circle cx="33" cy="25" r="2"/><circle cx="26" cy="13" r="2"/></g></svg>';
+  const ICO_MOVILIDAD = '<svg class="tj-ico" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="31" cy="12" r="4"/><path d="M6 35h30M10 34c4-10 9-14 17-14l9 11M27 20 13 27"/></svg>';
+  const tarjetaIr = (ir, titulo, sub, ico, cls = '') => `<button type="button" class="tj ${cls}" data-ir="${ir}"><span class="tj-txt"><b>${titulo}</b><small>${sub}</small></span>${ico}</button>`;
+
   function renderDashboard(){
-    todayIndex = computeTodayIndex();
-    const today = flatDays[viewIndex]; // el día elegido con ‹ › (por defecto, hoy o el próximo entrenamiento)
-    const esDiaDescanso = today.descanso || !today.ejercicios.length;
-    const {esPierna, mode, titulo: moodTitle, desc: moodDesc, intensidad} = animoDia(today);
-    const intensidadChip = intensidad ? chip(intensidad.nivel, intensidad.texto) : "";
-
-    // Imagen a pantalla completa que se funde con el fondo (estilo póster) + recuadros de datos.
-    const st = estadoDia(viewIndex);
-    const hechos = today.ejercicios.filter((ex,i)=>st[i] && st[i].completado).length;
-    const stats = esDiaDescanso ? "" : `<div class="hero-stats">
-        <div class="stat"><div class="k">Ejercicios</div><div class="v">${today.ejercicios.length}</div></div>
-        <div class="stat"><div class="k">Duración</div><div class="v">${today.duracionEstimada ? escapeHtml(txt(today.duracionEstimada)) : fmtMinutes(today.ejercicios.reduce((s,ex)=>s+estimateExerciseSeconds(ex),0)).replace("~","")}</div></div>
-        <div class="stat"><div class="k">Completado</div><div class="v">${today.ejercicios.length ? Math.round(hechos/today.ejercicios.length*100) : 0}%</div></div>
+    const conPlan = !!(routine && flatDays.length), hoy = new Date();
+    let v; // lo que se muestra: con plan, el día elegido; sin plan, la misma pantalla con la semana actual y todo en cero
+    if(conPlan){
+      todayIndex = computeTodayIndex();
+      const d = flatDays[viewIndex], descanso = !esEntreno(viewIndex), a = animoDia(d), st = estadoDia(viewIndex);
+      const total = descanso ? 0 : d.ejercicios.length, hechos = descanso ? 0 : d.ejercicios.filter((ex, i)=>st[i] && st[i].completado).length;
+      const s = diasDeSemana(viewIndex), hoyReal = rawTodayOffset();
+      v = {
+        semana: textoSemana(d), prev: s[0] > 0, next: s[s.length-1] < flatDays.length-1,
+        dias: s.map(i=>({i, n: flatDays[i].diaSemana, fecha: fechaDe(i), sel: i===viewIndex, descanso: !esEntreno(i), hoy: i===hoyReal})),
+        volver: viewIndex!==todayIndex, avanzado: !soloVer && viewIndex>todayIndex && esEntreno(todayIndex) && diaGuardado(todayIndex),
+        foto: moodImg(descanso ? 'calma' : a.mode, viewIndex),
+        detalle: `${nombreDiaLargo(fechaDe(viewIndex))} · ${descanso ? 'Recupera' : a.intensidad ? a.intensidad.texto : 'Pierna y core'}`,
+        titulo: descanso ? 'Descanso' : tituloDia(d), ejercicios: total, volumen: volumenSemana(viewIndex),
+        duracion: descanso ? '—' : d.duracionEstimada ? txt(d.duracionEstimada) : fmtMinutes(d.ejercicios.reduce((n, ex)=>n + estimateExerciseSeconds(ex), 0)).replace('~', ''),
+        pie: descanso ? (viewIndex===hoyReal ? 'Hoy no entrenas' : 'Ese día no entrenas')
+          : `${total} ${total===1 ? 'ejercicio' : 'ejercicios'} · ${hechos===total ? 'completada' : hechos ? `${hechos} de ${total} listos` : 'sin empezar'}`,
+        aviso: planBannerHtml()
+      };
+    } else {
+      const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7);
+      v = {
+        semana: 'Esta semana', prev: false, next: false,
+        dias: Array.from({length: 7}, (x, k)=>{ const f = new Date(lunes); f.setDate(f.getDate()+k); const es = isoDate(f)===isoDate(hoy); return {n: k+1, fecha: f, sel: es, hoy: es, fijo: true}; }),
+        foto: moodImg('calma', hoy.getDate()), detalle: nombreDiaLargo(hoy), titulo: 'Sin plan cargado',
+        ejercicios: 0, duracion: '0 min', volumen: 0, pie: 'Carga un plan para empezar', aviso: ''
+      };
+    }
+    const flecha = (nav, txtNav, ok, trazo) => `<button type="button" class="ini-flecha" data-nav="${nav}" aria-label="${txtNav}" ${ok ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg></button>`;
+    const dato = (k, val, extra = '') => `<div class="ini-dato"><div class="k">${k}</div><div class="v${String(val).length > 7 ? ' largo' : ''}">${escapeHtml(String(val))}${extra}</div></div>`;
+    el('dashboardView').innerHTML = `
+      <div class="ini-fondo" aria-hidden="true"><div class="hero-media">${v.foto}</div><div class="ini-velo"></div></div>
+      <div class="ini-sup">
+        <p class="ini-frase">${fraseDelDia()}</p>
+        <div class="ini-semana">${flecha('prev', 'Semana anterior', v.prev, 'M15 5l-7 7 7 7')}<span aria-live="polite">${v.semana}</span>${flecha('next', 'Semana siguiente', v.next, 'M9 5l7 7-7 7')}</div>
+        <div class="ini-dias">${v.dias.map(x=>`<button type="button" class="ini-dia${x.sel ? ' sel' : ''}${x.descanso ? ' desc' : ''}" ${x.fijo ? 'disabled' : `data-dia="${x.i}"`} aria-pressed="${x.sel}" aria-label="${nombreDiaLargo(x.fecha)} ${x.fecha.getDate()}${x.hoy ? ', hoy' : ''}${x.descanso ? ', descanso' : ''}"><span>${fmtDiaCorto(x.fecha)}</span><b>${x.n}</b>${x.hoy ? '<i></i>' : ''}</button>`).join('')}</div>
+        ${v.volver ? `<div class="ini-volver">${v.avanzado ? '<span>Hoy ya registraste</span>' : ''}<button type="button" data-nav="hoy">Volver a hoy</button></div>` : ''}
+        <div class="ini-titulo"><p>${escapeHtml(v.detalle)}</p><h1${v.titulo.length > 20 ? ' class="largo"' : ''}>${escapeHtml(v.titulo)}</h1></div>
+      </div>
+      <div class="ini-datos">${dato('Ejercicios', v.ejercicios)}${dato('Duración', v.duracion)}${dato('Volumen sem.', v.volumen, ' <small>series</small>')}</div>
+      <div class="ini-tarjetas">${v.aviso}
+        ${tarjetaIr('dia', 'Tu sesión', v.pie, ICO_PLAY, 'naranjo grande')}
+        ${tarjetaIr('detector', 'Detector', 'Analiza tu técnica en video', ICO_DETECTOR)}
+        ${tarjetaIr('movilidad', 'Movilidad', 'Ejercicios por zona del cuerpo', ICO_MOVILIDAD)}
       </div>`;
-    const heroHtml = `<div class="mood-hero${esDiaDescanso ? " rest" : ""}">
-        <div class="hero-media">${moodImg(esDiaDescanso ? "calma" : mode, viewIndex)}</div>
-        <div class="caption">
-          <div class="label">Semana ${today.semana} · ${escapeHtml(esDiaDescanso ? today.nombre.split(/\s+[—-]\s+/)[0] : today.nombre)}</div>
-          <div class="title">${esDiaDescanso ? "Día de descanso" : moodTitle}</div>
-          ${intensidadChip && !esDiaDescanso ? `<div class="chips">${intensidadChip}</div>` : ""}
-          <div class="desc">${esDiaDescanso ? "Sin entrenamiento este día. Aprovecha para recuperar." : moodDesc}</div>
-        </div>
-      </div>${dayNavHtml()}${stats}`;
-
-    el("dashboardView").innerHTML = heroHtml + sesionHtml(today);
     updateParallax();
   }
 
-  // Tarjeta para cambiar de día (bajo la imagen): salta entre días de entrenamiento.
-  function dayNavHtml(){
-    const prev = anteriorEntreno(viewIndex), next = siguienteEntreno(viewIndex);
-    const d = flatDays[viewIndex], t = computeTodayIndex();
-    const avanzado = !soloVer && viewIndex>t && esEntreno(t) && diaGuardado(t);
-    return `<div class="day-nav">
-      <button type="button" class="dn-btn" data-nav="prev" ${prev<0 ? 'disabled' : ''} aria-label="Entrenamiento anterior">‹</button>
-      <div class="dn-center">
-        <div class="dn-rel">${relativoDia(viewIndex)}</div>
-        <div class="dn-date">${fmtDate(fechaDe(viewIndex))} · Semana ${d.semana} · Día ${d.diaSemana}</div>
-        ${avanzado ? '<div class="dn-ok">✓ Hoy ya registraste tu entrenamiento</div>' : ''}
-        ${viewIndex!==t ? '<button type="button" class="today-pill" data-nav="hoy">Volver a hoy</button>' : ''}
-      </div>
-      <button type="button" class="dn-btn" data-nav="next" ${next<0 ? 'disabled' : ''} aria-label="Próximo entrenamiento">›</button>
-    </div>`;
-  }
-
-  // Parallax del Inicio: al deslizar, la imagen avanza a la mitad de velocidad, se aleja y se oscurece,
-  // y el contenido de abajo pasa por encima de ella (el contenedor la recorta).
-  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Parallax del Inicio: al bajar, la foto avanza a la mitad de velocidad, se acerca y se oscurece; las tarjetas pasan
+  // por encima. Solo se mueve .hero-media; el velo que la funde con el fondo queda quieto, así nunca se ve un corte.
+  const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let parallaxRaf = null;
-  function updateParallax(){
+  function updateParallax(desde){
     parallaxRaf = null;
     const media = document.querySelector("#dashboardView .hero-media");
     if(!media || reduceMotion || el("dashboardView").style.display==="none") return;
-    const y = Math.max(0, window.scrollY);
-    const alto = media.offsetHeight || 1;
-    const p = Math.min(y / alto, 1);
+    const y = Math.max(0, typeof desde==='number' ? desde : window.scrollY);
+    const p = Math.min(y / (media.offsetHeight || 1), 1);
     media.style.transform = `translate3d(0, ${y * 0.5}px, 0) scale(${1 + p * 0.08})`;
-    media.style.opacity = String(Math.max(0.2, 1 - p * 1.1));
+    media.style.opacity = String(Math.max(0.25, 1 - p * 1.1));
   }
-  window.addEventListener("scroll", ()=>{ if(!parallaxRaf) parallaxRaf = requestAnimationFrame(updateParallax); }, {passive: true});
+  window.addEventListener("scroll", ()=>{ if(tabActual==='dashboard' && !parallaxRaf) parallaxRaf = requestAnimationFrame(()=>updateParallax()); }, {passive: true});
 
   // ---------- Day view ----------
+  // "Antes de empezar": objetivo, material, nota y calentamiento del día, en una tarjeta desplegable.
+  function antesHtml(d){
+    const cal = arr(d.calentamiento).length ? `<div class="warm-box"><div class="h">Calentamiento</div><ul>${d.calentamiento.map(w=>`<li>${escapeHtml(w)}</li>`).join('')}</ul></div>` : '';
+    const cuerpo = dayInfoHtml(d) + cal;
+    return cuerpo ? `<details class="antes" open><summary>Antes de empezar</summary>${cuerpo}</details>` : '';
+  }
   function renderDay(){
     if(entradaActiva){ renderEntradaDia(); return; }
     pararMetro();
     programarRecordatorios();
-    if(!routine || !flatDays.length){
-      applyTabVisibility();
-      return;
-    }
     applyTabVisibility();
+    if(!routine || !flatDays.length) return;
 
     todayIndex = computeTodayIndex();
     viewIndex = Math.min(Math.max(viewIndex,0), flatDays.length-1);
-    renderPlanBanner();
 
     const d = flatDays[viewIndex];
     const viewDate = new Date(startDate);
@@ -2257,7 +2394,8 @@
     body.innerHTML='';
 
     if(d.descanso || !d.ejercicios.length){
-      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar. Mañana seguimos.</p></div>`;
+      const sig = siguienteEntreno(viewIndex);
+      body.innerHTML = `<div class="rest-card"><h3>Día de descanso</h3><p style="margin:0;font-size:13px;">Aprovecha para recuperar.${sig>=0 ? ` Próximo entrenamiento: <b>${escapeHtml(flatDays[sig].nombre)}</b>, ${fmtDate(fechaDe(sig))}.` : ''}</p></div>` + antesHtml(d);
       el('saveBar').style.display='none';
       el('btnCoach').style.display='none';
       el('btnAutoreg').style.display='none';
@@ -2273,10 +2411,7 @@
       body.innerHTML += `<div class="warm-box" style="border-left-color:var(--text-faint);"><div class="h" style="color:var(--text-faint);">ℹ️ No se registra en Google Sheets</div></div>`;
     }
 
-    if(d.calentamiento && d.calentamiento.length){
-      const items = d.calentamiento.map(w=>`<li>${escapeHtml(w)}</li>`).join('');
-      body.innerHTML += `<div class="warm-box"><div class="h">Calentamiento</div><ul>${items}</ul></div>`;
-    }
+    body.innerHTML += antesHtml(d);
 
     body.innerHTML += `<div class="cat-legend">
       <div class="item"><span class="dot especifico"></span>Específico</div>
@@ -2876,13 +3011,15 @@
     renderDashboard();
   }
   el('dashboardView').addEventListener('click', e=>{
-    const mc = e.target.closest('[data-mc-dia]');
-    if(mc){ entradaPospuesta = true; irADia(+mc.dataset.mcDia); return; }
+    const dia = e.target.closest('[data-dia]'); if(dia){ irADia(+dia.dataset.dia); return; }
     const b = e.target.closest('[data-nav]'); if(!b) return;
-    entradaPospuesta = true;
-    if(b.dataset.nav==='prev') irADia(anteriorEntreno(viewIndex));
-    else if(b.dataset.nav==='next') irADia(siguienteEntreno(viewIndex));
-    else if(b.dataset.nav==='hoy') irADia(computeTodayIndex());
+    if(b.dataset.nav==='hoy') irADia(computeTodayIndex());
+    else irADia(diaEnSemana(b.dataset.nav==='next' ? 1 : -1));
+  });
+  // Microciclo (Mi plan): tocar un día lo muestra en Inicio.
+  el('planBody').addEventListener('click', e=>{
+    const mc = e.target.closest('[data-mc-dia]'); if(!mc) return;
+    irADia(+mc.dataset.mcDia); scrollDe.dashboard = 0; showTab('dashboard');
   });
 
   let settingsInitialStart = '';
@@ -3307,6 +3444,7 @@
     try{ const b = JSON.parse(localStorage.getItem(LS_BACKUP)||'null'); return b && b.rutina ? b : null; }catch(e){ return null; }
   }
   function afterPlanChange(quedarse){
+    scrollDe.dashboard = 0;
     salirEntrada(); // si la sesión de entrada estaba abierta en Registro: queda su borrador y manda el plan
     routine = null; flatDays = [];
     loadFromStorage();
@@ -4174,7 +4312,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
         <li>Estar en el parque (o donde tengas barra y paralelas).</li>
         <li>Llegar descansado y calentar antes.</li>
         <li>Tu celular para cronometrar y anotar.</li></ul></div>
-      <p class="wz-help">Si no es buen momento, aparece sola en Inicio y en Registro como tu entrenamiento del día. Puedes dejarla a medias y seguir después.</p>
+      <p class="wz-help">Si no es buen momento, la encuentras en Ajustes → Mi ficha. Puedes dejarla a medias y seguir después.</p>
       <div class="wz-foot">
         <button type="button" class="wz-btn ghost" id="wzOfLuego">Más tarde</button>
         <button type="button" class="wz-btn primary" id="wzOfAhora">Empezar ahora</button>
@@ -4227,7 +4365,7 @@ Cuando tengas todo, responde SOLO con el JSON`;
     if(!wz) return;
     if(e.target.closest('#wzOfAhora')){ closeFichaWizard(null, true); abrirEntrada(); return; }
     if(e.target.closest('#wzOfLuego')){
-      closeFichaWizard(`¡Listo, ${wz.oferta}! Tu ficha quedó guardada. Haz la sesión de entrada cuando vayas al parque: aparece en Inicio y en Registro como tu entrenamiento del día.`);
+      closeFichaWizard(`¡Listo, ${wz.oferta}! Tu ficha quedó guardada. Haz la sesión de entrada cuando vayas al parque: la encuentras en Ajustes → Mi ficha.`);
       return;
     }
     if(wz.oferta) return;
@@ -4906,7 +5044,6 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   // ---- Tarjetas de la sesión (en Registro, como un entrenamiento) ----
   let se = null; // estado de la sesión mientras está abierta en Registro (mismo formato que el borrador)
   let seTourPendiente = false;
-  const entradaPendiente = () => { const f = getFicha(); return !!(f && !f.estado.sesionEntrada); };
   function guardarBorradorEntrada(){
     se.ultima = Date.now();
     if(!se.inicio) se.inicio = new Date().toISOString();
@@ -5214,7 +5351,6 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   }
   function abrirEntrada(){
     if(!getFicha()){ alert('Primero completa tu ficha en Ajustes → Mi ficha.'); return; }
-    entradaPospuesta = false;
     if(entradaActiva && tabActual==='dia'){ renderEntradaDia(); return; }
     if(!entradaActiva) prepararEntrada(); // a mano se abre aunque haya un plan cargado
     showTab('dia');
@@ -5270,7 +5406,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     localStorage.setItem(LS_ENTRADA_BORRADOR, JSON.stringify(se)); // el Día B toma su propia hora de inicio
     const desde = new Date(Date.now() + 48*3600e3);
     cerrarEntrada();
-    openInfoSheet('✅ Día A listo', `<p class="sub" style="margin-top:4px;">Tus tests base quedaron anotados. El <b>Día B</b> (${testsSesion(f).filter(p=>enDiaB(p) && !situacion(p, f, se).omitido).map(p=>tituloPaso(p, f)).join(', ') || 'tus skills'}) va desde el <b>${fmtDate(desde)}</b>: lo encuentras en Inicio y en Registro.</p>`);
+    openInfoSheet('✅ Día A listo', `<p class="sub" style="margin-top:4px;">Tus tests base quedaron anotados. El <b>Día B</b> (${testsSesion(f).filter(p=>enDiaB(p) && !situacion(p, f, se).omitido).map(p=>tituloPaso(p, f)).join(', ') || 'tus skills'}) va desde el <b>${fmtDate(desde)}</b>: lo encuentras en Ajustes → Mi ficha.</p>`);
   }
   // Resumen para el atleta: sus números, su nivel, sus puntos fuertes y 2-3 prioridades.
   function resumenEntradaHtml(t){
@@ -5638,34 +5774,9 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   });
   el('regHead').addEventListener('click', e=>{
     if(e.target.closest('#seLater')) cerrarEntrada();
-    if(e.target.closest('#seVerPlan')){ entradaPospuesta = true; salirEntrada(); }
+    if(e.target.closest('#seVerPlan'))salirEntrada();
   });
 
-  // ---- Inicio: la sesión pendiente se muestra como el entrenamiento del día ----
-  // Solo sin plan: con un plan cargado manda el plan y la sesión queda en Ajustes → Mi ficha.
-  function entradaInicioHtml(){
-    const f = getFicha();
-    if(!f || f.estado.sesionEntrada) return '';
-    const s = se || cargarSe(f), pasos = pasosSesion(f, s);
-    const cerrados = pasos.filter(p=>cerrado(p, f, s)).length, pct = Math.round(cerrados/pasos.length*100);
-    const empezada = !!s.inicio || cerrados > 0, dia = s.draft.division==='si' ? ` · Día ${s.dia}` : '';
-    const filas = pasos.map(p=>{
-      const om = omitido(p, f, s), hecho = !!s.hechos[p.id];
-      const meta = hecho && p.tipo ? resultadoCorto(p, f, s) : om ? 'Se omite hoy' : p.id==='chequeo' ? '3 preguntas · 30 s' : p.id==='calentamiento' ? `${minCalent(calentItems(f))} min · guiado`
-        : p.id==='movilidad' ? '3 pruebas · 2 min' : p.id==='video' ? 'Opcional' : p.tipo==='skill' ? 'Escalera de nivel · hasta 3 intentos' : p.tipo==='din' ? 'Hasta 3 intentos' : '1 serie máxima · descanso 3-5 min';
-      return `<div class="ses-row${hecho || om ? ' done' : ''}"><span class="ses-dot">${om ? '–' : '✓'}</span><div class="ses-main"><div class="ses-name">${escapeHtml(tituloPaso(p, f))}</div><div class="ses-meta">${escapeHtml(meta)}</div></div></div>`;
-    }).join('');
-    const stats = `<div class="hero-stats">
-        <div class="stat"><div class="k">Tests</div><div class="v">${pasos.filter(p=>p.tipo).length}</div></div>
-        <div class="stat"><div class="k">Minutos</div><div class="v">~${minutosSesion(f, s)}</div></div>
-        <div class="stat"><div class="k">Completado</div><div class="v">${pct}%</div></div></div>`;
-    const btn = `<button type="button" class="save-btn entrada-go" data-entrada="1">${empezada ? '▶ Seguir mi sesión de entrada' : '▶ Empezar en Registro'}</button>`;
-    const lista = `<div class="ses-card"><div class="ses-h">Tu sesión de hoy${dia} <span class="count">${pasos.length} pasos</span></div>${filas}</div>`;
-    return `<div class="mood-hero entrada-hero"><div class="hero-media">${moodImg('intenso', 0)}</div>
-        <div class="caption"><div class="label">Mi ficha · Test inicial${dia}</div><div class="title">Sesión de entrada</div>
-        <div class="desc">Mide tus máximos, tu movilidad y tus skills. Con esos números tu primer plan parte de tu nivel real.</div></div></div>
-      ${stats}${btn}${lista}`;
-  }
   document.addEventListener('click', e=>{ if(e.target.closest('[data-entrada]')) abrirEntrada(); });
 
   // ---- Ajustes → Mi ficha ----
@@ -5789,72 +5900,35 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     localStorage.setItem(LS_TUTORIALES, JSON.stringify(t));
   }
 
-  // ---- "¿Cómo quieres ver tu entrenamiento?" ----
-  const MODO_FRASE = {
-    simple: 'Lo justo para entrenar: ejercicios, series, reps, RIR y descanso. Ideal si quieres ir directo al grano.',
-    detallado: 'Todo el contexto del plan: fases, objetivos, manual, progresiones y criterios técnicos. Ideal si te gusta entender el porqué.'
+  // ---- "¿Cómo quieres usar la app?" ----
+  const REG_FRASE = {
+    registrar: 'Anotas reps, RIR y cómo te fue en cada ejercicio; se guarda y se envía a tu Google Sheet. Ideal para seguir tu progreso.',
+    ver: 'Ves tu plan día a día con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Ideal si solo quieres saber qué te toca.'
   };
-  function previewModoHtml(m){
-    const fila = (n, meta) => `<div class="mp-row"><span class="mp-dot"></span><div><div class="mp-n">${n}</div><div class="mp-m">${meta}</div></div></div>`;
-    return `<div class="mp mp-${m}" aria-hidden="true">
-      <div class="mp-pill">Semana 9 · Día 5</div>
-      ${m==='detallado' ? '<div class="mp-week"><b>Meso 3 · Carga</b><span>🎯 Fuerza máxima de skills</span></div>' : ''}
-      <div class="mp-bar"><span></span></div>
-      ${fila('Dominadas', m==='detallado' ? '4 × 6 · 2 min · RIR 2' : '4 × 6 · 2 min · RIR 2 ⓘ')}
-      ${m==='detallado' ? '<div class="mp-steps"><span class="on">S11: 4×2</span><span>S12: 4×3</span></div>' : ''}
-      ${fila('Fondos', '3 × 8 · 90 s · RIR 2')}
-      ${m==='simple' ? fila('Plancha lean', '3 × 12 s · 60 s') : ''}
-    </div>`;
-  }
   function openModoChooser(saludo){
     const c = el('modoChooser');
     c.innerHTML = `
       ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
-      <h2 class="wz-title" style="margin-top:6px;">¿Cómo quieres ver tu entrenamiento?</h2>
-      <p class="wz-sub">Ambos modos usan el mismo plan; solo cambia cuánta información ves. Puedes cambiarlo cuando quieras arriba en la pestaña <b>${soloVer ? 'Entreno' : 'Registro'}</b>.</p>
-      ${['simple','detallado'].map(m=>`
-        <div class="mc-card mc-${m}">
-          ${previewModoHtml(m)}
-          <div class="mc-name">${m==='simple' ? 'Simple' : 'Detallado'}</div>
-          <p class="mc-txt">${MODO_FRASE[m]}</p>
-          <button type="button" class="mc-btn" data-elegir="${m}">Elegir ${m==='simple' ? 'Simple' : 'Detallado'}</button>
+      <h2 class="wz-title" style="margin-top:6px;">¿Cómo quieres usar la app?</h2>
+      <p class="wz-sub">Puedes cambiarlo cuando quieras dentro de Tu sesión.</p>
+      ${['registrar','ver'].map(r=>`
+        <div class="mc-card">
+          <div class="mc-name">${r==='registrar' ? 'Modo registro' : 'Modo ver'}</div>
+          <p class="mc-txt">${REG_FRASE[r]}</p>
+          <button type="button" class="mc-btn" data-elegir-reg="${r}">${r==='registrar' ? 'Quiero registrar' : 'Solo quiero ver'}</button>
         </div>`).join('')}`;
     c.classList.add('show');
     c.scrollTop = 0;
     document.body.classList.add('wz-open');
   }
   el('modoChooser').addEventListener('click', e=>{
-    const b = e.target.closest('[data-elegir]'); if(!b) return;
-    const m = b.dataset.elegir;
-    setModo(m, {sinOferta: true});
-    preguntarRegistro(m);
-  });
-  const REG_FRASE = {
-    registrar: 'Anotas reps, RIR y cómo te fue en cada ejercicio; se guarda y se envía a tu Google Sheet. Ideal para seguir tu progreso.',
-    ver: 'Ves tu plan día a día con el cronómetro de descanso, el metrónomo y un ✓ para guiarte, sin anotar nada. Ideal si solo quieres saber qué te toca.'
-  };
-  function preguntarRegistro(m){
-    const c = el('modoChooser');
-    c.innerHTML = `
-      <h2 class="wz-title" style="margin-top:6px;">¿Vas a registrar tus entrenamientos?</h2>
-      <p class="wz-sub">Puedes cambiarlo cuando quieras en Ajustes → Registro.</p>
-      ${['registrar','ver'].map(r=>`
-        <div class="mc-card mc-${m}">
-          <div class="mc-name">${r==='registrar' ? '📝 Registrar' : '👀 Solo ver'}</div>
-          <p class="mc-txt">${REG_FRASE[r]}</p>
-          <button type="button" class="mc-btn" data-elegir-reg="${r}" data-modo-elegido="${m}">${r==='registrar' ? 'Quiero registrar' : 'Solo quiero ver'}</button>
-        </div>`).join('')}`;
-    c.scrollTop = 0;
-  }
-  el('modoChooser').addEventListener('click', e=>{
     const b = e.target.closest('[data-elegir-reg]'); if(!b) return;
-    const m = b.dataset.modoElegido;
-    setOnboarding({modoElegido: m, registroElegido: b.dataset.elegirReg});
+    setOnboarding({modoElegido: modo, registroElegido: b.dataset.elegirReg});
     setRegistro(b.dataset.elegirReg==='ver');
     el('modoChooser').classList.remove('show');
     document.body.classList.remove('wz-open');
     showTab('dashboard');
-    if(routine && flatDays.length) setTimeout(()=>startTour(m), 250);
+    if(routine && flatDays.length) setTimeout(()=>startTour(modo), 250);
   });
 
   // ---- Recorrido con globos sobre los elementos reales ----
@@ -5873,45 +5947,31 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     return card;
   }
   const tarjetas = () => [...document.querySelectorAll('#dayBody .exercise')];
-  const tarjetaSimple = () => tarjetas().find(c=>c.querySelector('.rir-info')) || tarjetas()[0];
   const tarjetaConExtra = () => tarjetas().find(c=>c.querySelector('.ex-extra:not(.test-box)')) || tarjetas()[0];
-  const PASO_DIA = {prep: ()=>{ showTab('dashboard'); }, target: ()=>document.querySelector('#dashboardView .day-nav'),
-    titulo: 'Elige el día', texto: ()=>'Con ‹ › pasas entre tus entrenamientos y todo el Inicio cambia: imagen, objetivos y ejercicios. «Volver a hoy» te trae de regreso.' + (soloVer ? '' : ' Lo que registres va al día que elijas aquí.')};
-  const PASO_PLAN_NUEVO = {prep: ()=>{}, target: ()=>el('btnSettings'),
-    titulo: 'Cargar un plan nuevo', texto: ()=>'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan».' + (isNative ? ' También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina.' : '') + ' Siempre verás una vista previa antes de cargarlo.'};
   const TOURS = {
-    simple: [
-      PASO_DIA,
-      {prep: irADiaConEjercicios, target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.ex-summary'); },
-        titulo: ()=>soloVer ? 'Entreno: toca un ejercicio' : 'Registro: toca un ejercicio',
-        texto: ()=>(soloVer ? 'En la pestaña Entreno ves el día elegido.' : 'En la pestaña Registro anotas el día elegido.') + ' Cada tarjeta muestra series, repeticiones, descanso y RIR; tócala para abrirla (al abrir otra, la anterior se cierra).'},
-      {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
-        target: ()=>{ const c = tarjetaSimple(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
-        titulo: 'Registra reps y RIR', texto: 'Anota lo que hiciste en cada serie. El RIR son las repeticiones que te quedaron en reserva: si tienes dudas, toca la ⓘ junto al RIR, arriba en la tarjeta. Con ⏱ inicias el descanso.'},
-      {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaSimple()); }, espera: 320,
-        target: ()=>{ const c = tarjetaSimple(); return c && c.querySelector('.done-btn'); },
-        titulo: ()=>soloVer ? 'Marca lo que vas haciendo' : 'Completa el ejercicio',
-        texto: ()=>soloVer ? 'Con ⏱ inicias el descanso. Cuando termines un ejercicio, márcalo como hecho para no perderte: en Solo ver no se anota ni se envía nada.' : 'Cuando termines, márcalo como completado. Al final toca «Guardar entrenamiento»: verás un resumen y el Inicio pasará solo a tu próximo entrenamiento.'},
-      PASO_PLAN_NUEVO
-    ],
     detallado: [
-      {prep: ()=>showTab('dashboard'), target: ()=>document.querySelector('#dashboardView .week-card') || document.querySelector('#dashboardView .day-info') || document.querySelector('#dashboardView .hero-stats'),
-        titulo: 'El objetivo de tu semana', texto: 'En Inicio ves la fase y el objetivo de la semana, el objetivo del día, el material y tu sesión completa.'},
-      {prep: ()=>showTab('dashboard'), target: ()=>el('tabPlan'),
-        titulo: 'Mesociclo y microciclo', texto: 'En Plan está el manual: el macrociclo con la fase actual, el microciclo de la semana, las reglas de autorregulación y más.'},
-      PASO_DIA,
+      {prep: ()=>showTab('dashboard'), target: ()=>document.querySelector('#dashboardView .ini-dias'),
+        titulo: 'Elige el día', texto: 'Los círculos son los días de la semana: toca uno para verlo. Con las flechas cambias de semana y «Volver a hoy» te trae de regreso.'},
+      {prep: ()=>showTab('dashboard'), target: ()=>document.querySelector('#dashboardView [data-ir="dia"]'),
+        titulo: 'Tu sesión', texto: 'Desde aquí abres el entrenamiento del día que elegiste.'},
+      {prep: irADiaConEjercicios, target: ()=>document.querySelector('#diaContenido .mode-switch'),
+        titulo: 'Registro o Ver', texto: 'En Registro anotas reps y RIR. En Ver solo sigues el entrenamiento, sin anotar nada. Puedes cambiar cuando quieras.'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaConExtra()); }, espera: 320,
         target: ()=>{ const c = tarjetaConExtra(); return c && (c.querySelector('.ex-extra:not(.test-box)') || c.querySelector('.ex-summary')); },
-        titulo: 'Información extra de cada ejercicio', texto: 'Toca un ejercicio para abrirlo: verás la técnica, la progresión con tu semana destacada, los criterios para cortar la serie y más.'},
+        titulo: 'Información de cada ejercicio', texto: 'Toca un ejercicio para abrirlo: verás la técnica, la progresión con tu semana destacada, los criterios para cortar la serie y más.'},
       {prep: ()=>{ irADiaConEjercicios(); abrirTarjeta(tarjetaConExtra()); }, espera: 320,
-        target: ()=>{ const c = tarjetaConExtra(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid')); },
-        titulo: 'Registra y completa', texto: 'Anota reps y RIR de cada serie, usa ⏱ para el descanso y marca el ejercicio como completado. Al final, «Guardar entrenamiento».'},
-      PASO_PLAN_NUEVO
+        target: ()=>{ const c = tarjetaConExtra(); return c && (c.querySelector('.series-block') || c.querySelector('.actual-grid') || c.querySelector('.done-btn')); },
+        titulo: ()=>soloVer ? 'Marca lo que vas haciendo' : 'Registra y completa',
+        texto: ()=>soloVer ? 'Inicia el descanso con su botón y marca el ejercicio como hecho para no perderte.' : 'Anota reps y RIR de cada serie, usa el descanso y marca el ejercicio como completado. Al final, «Guardar entrenamiento».'},
+      {prep: ()=>showTab('aprende'), target: ()=>el('btnMiPlan'),
+        titulo: 'Tu plan completo', texto: 'En Aprende → Mi plan están las fases, el microciclo de la semana, las reglas de autorregulación y los tests.'},
+      {prep: ()=>{}, target: ()=>el('btnSettings'),
+        titulo: 'Cargar un plan nuevo', texto: ()=>'En Ajustes → Mi plan eliges el archivo o usas «Pegar plan».' + (isNative ? ' También puedes compartir el archivo desde cualquier app con Compartir → Mi Rutina.' : '') + ' Siempre verás una vista previa antes de cargarlo.'}
     ],
     // Primera vez en la sesión de entrada (test inicial): se hace igual que un entrenamiento.
     entrada: [
       {prep: ()=>{}, target: ()=>el('regHead'),
-        titulo: 'Tu test inicial', texto: 'La sesión de entrada se hace como un entrenamiento: cada tarjeta es un paso. Hazla en el parque, en orden y descansado. Aparece aquí y en Inicio hasta que la guardes.'},
+        titulo: 'Tu test inicial', texto: 'La sesión de entrada se hace como un entrenamiento: cada tarjeta es un paso. Hazla en el parque, en orden y descansado. La abres desde Ajustes → Mi ficha.'},
       {prep: ()=>{}, target: ()=>{ const c = cardEntrada('chequeo'); return c && c.querySelector('.ex-summary'); },
         titulo: 'Chequeo previo', texto: 'Tres preguntas rápidas: si entrenaste ayer, cómo dormiste y si te duele algo. Si algo duele, los tests que cargan esa zona se omiten hoy.'},
       {prep: ()=>{}, target: ()=>{ const c = cardEntrada('calentamiento'); return c && c.querySelector('.ex-summary'); },
@@ -5982,13 +6042,13 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   });
   window.addEventListener('resize', ()=>{ if(tour){ const p = tour.pasos[tour.i], t = p.target(); if(t) posicionarTour(t, p); } });
 
-  // Al cambiar a un modo cuyo recorrido nunca se vio, se ofrece una sola vez.
+  // Si el recorrido nunca se vio, se ofrece una sola vez.
   function ofrecerTour(m){
     const t = getTutoriales();
     if(tour || t.vistos[m] || t.ofrecidos[m] || !routine) return;
     marcarTutorial(m, 'ofrecidos');
-    openInfoSheet('🧭 ¿Quieres ver un recorrido rápido?', `
-      <p class="sub" style="margin-top:4px;">Te mostramos en ${TOURS[m].length} pasos cómo se usa el modo ${m==='simple' ? 'Simple' : 'Detallado'}.</p>
+    openInfoSheet('¿Quieres ver un recorrido rápido?', `
+      <p class="sub" style="margin-top:4px;">Te mostramos en ${TOURS[m].length} pasos cómo se usa la app.</p>
       <button class="save-btn" id="ofTour" style="margin-top:6px;">Ver recorrido</button>`);
     el('ofTour').addEventListener('click', ()=>{ closeInfoSheet(); startTour(m); });
   }
@@ -6340,7 +6400,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   loadFromStorage();
   if(routine) viewIndex = computeFocusIndex();
   renderDay();
-  if(routine) renderDashboard();
+  renderDashboard();
   applyTabVisibility();
   sincronizarReloj(); // al abrir: por si los tests cambiaron las reps objetivo o el reloj se reinstaló
   // Una sola vez: la ficha si no existe; si ya existía y nunca se eligió modo, la elección de modo.
