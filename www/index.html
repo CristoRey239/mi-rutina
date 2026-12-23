@@ -16,11 +16,12 @@
   :root{
     /* Grafito, tarjetas claras y naranjo */
     --claro:#E6E3DE; --negro:#0B0B0D; --hundido:#232026; --plano:#4A4652;
-    /* Relieve suave (luz desde arriba a la izquierda) */
-    --neu-claro:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 2px 2px 3px rgba(255,255,255,.75), inset -3px -4px 8px rgba(0,0,0,.14);
-    --neu-naranjo:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38);
-    --neu-oscuro:5px 5px 12px #17151A, -4px -4px 11px #38343D, inset 1px 1px 1px rgba(255,255,255,.07);
-    --neu-hundido:inset 3px 3px 7px #17151A, inset -3px -3px 7px #38343D;
+    /* Relieve suave (luz desde arriba a la izquierda). La parte interior va en escalones finos y sin difuminar:
+       las sombras interiores difuminadas son lo más lento de dibujar en el celular y trababan los movimientos. */
+    --neu-claro:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 1px 1px 0 rgba(255,255,255,.75), inset -1px -2px 0 rgba(0,0,0,.07), inset -3px -4px 0 rgba(0,0,0,.05);
+    --neu-naranjo:7px 7px 16px #17151A, -5px -5px 14px #38343D, inset 1px 1px 0 rgba(255,255,255,.36), inset -1px -2px 0 rgba(130,45,0,.2), inset -3px -4px 0 rgba(130,45,0,.14);
+    --neu-oscuro:5px 5px 12px #17151A, -4px -4px 11px #38343D, inset 1px 1px 0 rgba(255,255,255,.07);
+    --neu-hundido:inset 1px 1px 0 #17151A, inset 3px 3px 0 rgba(23,21,26,.55), inset -1px -1px 0 #38343D, inset -3px -3px 0 rgba(56,52,61,.45);
     --bg:#29262C;
     --surface:#2D2A31;
     --surface-2:#38343D;
@@ -192,8 +193,7 @@
   .ex-chevron{ width:20px; height:20px; color:var(--text-faint); transition:transform .25s ease; }
   .exercise.open .ex-chevron{ transform:rotate(180deg); }
 
-  .ex-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
-  .exercise.open .ex-body{ grid-template-rows:1fr; }
+  .exercise:not(.open) > .ex-body{ display:none; }
   .ex-body-inner{ overflow:hidden; min-height:0; }
   .ex-body-content{ margin:0 14px 0 16px; padding:14px 0 16px; border-top:1px solid var(--border); }
   .tecnica-line{ font-size:12.5px; color:var(--text-muted); font-style:italic; margin-bottom:12px; line-height:1.5; }
@@ -881,7 +881,7 @@
   .tj small{ display:block; margin-top:3px; font-size:14px; line-height:1.35; font-weight:550; }
   .tj-ico{ width:46px; height:46px; flex-shrink:0; }
   .tj-flecha{ width:24px; height:24px; flex-shrink:0; }
-  .tj:active{ transform:scale(.985); box-shadow:inset 4px 4px 9px rgba(0,0,0,.28), inset -3px -3px 7px rgba(255,255,255,.35); }
+  .tj:active{ transform:scale(.985); box-shadow:inset 1px 1px 0 rgba(0,0,0,.064), inset 2px 2px 0 rgba(0,0,0,.064), inset 3px 3px 0 rgba(0,0,0,.064), inset 4px 4px 0 rgba(0,0,0,.064), inset 5px 5px 0 rgba(0,0,0,.064), inset -1px -1px 0 rgba(255,255,255,.102), inset -2px -2px 0 rgba(255,255,255,.102), inset -3px -3px 0 rgba(255,255,255,.102), inset -4px -4px 0 rgba(255,255,255,.102); }
   .vacio{ background:var(--surface); border-radius:24px; box-shadow:var(--neu-oscuro); padding:22px 20px; margin-bottom:16px; font-size:15px; line-height:1.55; color:var(--text-muted); }
   #emptyState .w-opt{ border:none; border-radius:24px; box-shadow:var(--neu-oscuro); margin-bottom:16px; padding:16px 18px; }
 
@@ -941,7 +941,7 @@
   .rh-dato.ok{ background:var(--mint-deep); color:var(--mint-on-dark); }
   .progress-bar-card{ padding:0; margin-bottom:18px; border:none; border-radius:0; background:none; }
   .progress-top{ font-size:15px; font-weight:700; gap:10px; }
-  .progress-track{ height:10px; border-radius:5px; background:#1C191F; box-shadow:inset 1px 2px 3px #0F0D11, 0 1px 1px #45404B; }
+  .progress-track{ height:10px; border-radius:5px; background:#1C191F; box-shadow:inset 1px 1px 0 rgba(15,13,17,.684), inset 2px 2px 0 rgba(15,13,17,.684), 0 1px 1px #45404B; }
   .progress-fill{ background:var(--accent); border-radius:5px; }
   .quick-btn, .coach-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; margin:0 0 16px; border:none; border-radius:26px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:15px; font-weight:750; }
   .quick-btn .ico-l, .coach-btn .ico-l{ color:var(--accent); }
@@ -976,6 +976,8 @@
     --accent-soft:#0B0B0D; --mint:#0F5C3D; --mint-deep:#BFE0D0; --mint-on-dark:#0B4730; --danger:#A32015;
     margin-bottom:16px; border:none; border-radius:26px; background:var(--claro); color:var(--negro); opacity:1; box-shadow:var(--neu-claro); transition:none;
   }
+  #dayBody{ overflow-anchor:none; } /* toggleExercise decide dónde queda la tarjeta */
+  .exercise.ej{ will-change:transform; } /* ya dibujada: al abrir o cerrar otra, solo se mueve */
   .ej .ex-summary{ padding:16px 18px; border-radius:26px; min-height:0; }
   .ej .ex-summary:active{ background:rgba(11,11,13,.05); }
   .ej .ex-sum-main h3{ font-size:20px; line-height:24px; font-weight:850; font-stretch:112%; letter-spacing:-.02em; overflow-wrap:break-word; }
@@ -1008,11 +1010,11 @@
   .ej .ex-extra .sub{ font-size:13px; }
   .ej .rest-btn, .ej .metro-play{
     display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:0; padding:8px 18px; border:none; border-radius:24px; background:var(--negro); color:#F4F2EE; font-size:15px; font-weight:750;
-    box-shadow:4px 4px 9px rgba(0,0,0,.28), -3px -3px 7px rgba(255,255,255,.8), inset 1px 1px 2px rgba(255,255,255,.18);
+    box-shadow:4px 4px 9px rgba(0,0,0,.28), -3px -3px 7px rgba(255,255,255,.8), inset 1px 1px 0 rgba(255,255,255,.094), inset 2px 2px 0 rgba(255,255,255,.094);
   }
   .ej .rest-btn{ width:100%; margin:2px 0 14px; }
   .ej .rest-btn .ico-l{ color:var(--accent); }
-  .ej .rest-btn:active, .ej .metro-play:active{ box-shadow:inset 3px 3px 7px #000, inset -2px -2px 5px rgba(255,255,255,.14); }
+  .ej .rest-btn:active, .ej .metro-play:active{ box-shadow:inset 1px 1px 0 rgba(0,0,0,.438), inset 2px 2px 0 rgba(0,0,0,.438), inset 3px 3px 0 rgba(0,0,0,.438), inset 4px 4px 0 rgba(0,0,0,.438), inset -1px -1px 0 rgba(255,255,255,.073), inset -2px -2px 0 rgba(255,255,255,.073); }
   .ej .metro-play.on{ background:var(--accent); color:var(--negro); }
   .ej .series-block{ margin-bottom:14px; }
   .ej .series-lado{ margin-bottom:6px; font-size:14px; font-weight:800; }
@@ -1028,10 +1030,10 @@
   .ej .field label{ margin-bottom:6px; font-size:14px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--text); }
   .ej .done-btn{
     min-height:50px; margin-top:14px; border:none; border-radius:25px; background:var(--accent); color:var(--negro); font-size:16px; font-weight:800; transition:none;
-    box-shadow:4px 4px 10px rgba(60,40,20,.32), -3px -3px 8px rgba(255,255,255,.85), inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38);
+    box-shadow:4px 4px 10px rgba(60,40,20,.32), -3px -3px 8px rgba(255,255,255,.85), inset 1px 1px 0 rgba(255,255,255,.213), inset 2px 2px 0 rgba(255,255,255,.213), inset -1px -1px 0 rgba(130,45,0,.091), inset -2px -2px 0 rgba(130,45,0,.091), inset -3px -3px 0 rgba(130,45,0,.091), inset -4px -4px 0 rgba(130,45,0,.091), inset -5px -5px 0 rgba(130,45,0,.091);
   }
-  .ej .done-btn:active{ box-shadow:inset 4px 4px 9px rgba(130,45,0,.5), inset -3px -3px 7px rgba(255,255,255,.3); }
-  .exercise.ej.done .done-btn, .block-card.ej.done .blk-done{ background:#CFCBC4; color:var(--negro); box-shadow:inset 3px 3px 7px rgba(0,0,0,.22), inset -3px -3px 7px rgba(255,255,255,.7); }
+  .ej .done-btn:active{ box-shadow:inset 1px 1px 0 rgba(130,45,0,.129), inset 2px 2px 0 rgba(130,45,0,.129), inset 3px 3px 0 rgba(130,45,0,.129), inset 4px 4px 0 rgba(130,45,0,.129), inset 5px 5px 0 rgba(130,45,0,.129), inset -1px -1px 0 rgba(255,255,255,.085), inset -2px -2px 0 rgba(255,255,255,.085), inset -3px -3px 0 rgba(255,255,255,.085), inset -4px -4px 0 rgba(255,255,255,.085); }
+  .exercise.ej.done .done-btn, .block-card.ej.done .blk-done{ background:#5FD6A0; color:var(--negro); box-shadow:inset 1px 1px 0 rgba(10,80,50,.139), inset 2px 2px 0 rgba(10,80,50,.139), inset 3px 3px 0 rgba(10,80,50,.139), inset 4px 4px 0 rgba(10,80,50,.139), inset -1px -1px 0 rgba(255,255,255,.12), inset -2px -2px 0 rgba(255,255,255,.12), inset -3px -3px 0 rgba(255,255,255,.12), inset -4px -4px 0 rgba(255,255,255,.12); }
   .ej .band-opt{ border:2px solid #A9A49D; border-radius:22px; background:#FFF; color:var(--text); }
   .ej .band-opt small{ color:var(--text-muted); }
   .ej .band-opt.on{ border-color:var(--negro); background:var(--accent); color:var(--negro); }
@@ -1063,10 +1065,10 @@
   .rpe-sub{ font-size:14px; margin:6px 0 14px; }
   .rpe-opts{ gap:10px; }
   .rpe-opt{ border:none; border-radius:16px; background:#312E35; box-shadow:var(--neu-oscuro); font-size:17px; font-weight:800; }
-  .rpe-opt[class].on{ background:var(--accent); color:var(--negro); box-shadow:inset 2px 2px 4px rgba(255,255,255,.38), inset -3px -4px 9px rgba(130,45,0,.38); }
+  .rpe-opt[class].on{ background:var(--accent); color:var(--negro); box-shadow:inset 1px 1px 0 rgba(255,255,255,.213), inset 2px 2px 0 rgba(255,255,255,.213), inset -1px -1px 0 rgba(130,45,0,.091), inset -2px -2px 0 rgba(130,45,0,.091), inset -3px -3px 0 rgba(130,45,0,.091), inset -4px -4px 0 rgba(130,45,0,.091), inset -5px -5px 0 rgba(130,45,0,.091); }
   .rpe-scale{ font-size:13px; margin-top:14px; }
   .save-btn{ min-height:56px; border-radius:28px; font-size:17px; font-weight:800; box-shadow:var(--neu-naranjo); }
-  .save-btn:active{ box-shadow:inset 4px 4px 9px rgba(130,45,0,.5), inset -3px -3px 7px rgba(255,255,255,.3); }
+  .save-btn:active{ box-shadow:inset 1px 1px 0 rgba(130,45,0,.129), inset 2px 2px 0 rgba(130,45,0,.129), inset 3px 3px 0 rgba(130,45,0,.129), inset 4px 4px 0 rgba(130,45,0,.129), inset 5px 5px 0 rgba(130,45,0,.129), inset -1px -1px 0 rgba(255,255,255,.085), inset -2px -2px 0 rgba(255,255,255,.085), inset -3px -3px 0 rgba(255,255,255,.085), inset -4px -4px 0 rgba(255,255,255,.085); }
   .save-hint, .save-status{ font-size:13.5px; line-height:1.4; color:var(--text-muted); }
   .ses-next .dn-cuando{ display:inline; font-size:inherit; }
   .rest-timer-bar{ gap:12px; border:none; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 0 0 2px var(--accent); }
@@ -1475,7 +1477,7 @@
     const d = flatDays[viewIndex]; if(!d) return;
     el('regHead').innerHTML = [
       viewIndex!==computeTodayIndex() ? `<span class="rh-dato">${relativoDia(viewIndex)} · ${fmtDate(fechaDe(viewIndex))}</span>` : '',
-      !soloVer && diaGuardado(viewIndex) ? `<span class="rh-dato ok">${ico('check')}Guardado</span>` : '',
+      !soloVer && diaGuardado(viewIndex) ? `<span class="rh-dato ok">${ico('check')}${(allLogs()[viewIndex] || {}).enviado===false ? 'Guardado solo en el celular' : 'Guardado'}</span>` : '',
       d.sinRegistro && !soloVer && !d.descanso && d.ejercicios.length ? '<span class="rh-dato">No se registra en Google Sheets</span>' : ''
     ].join('');
   }
@@ -2886,19 +2888,28 @@
     card.querySelector('.ex-summary').setAttribute('aria-expanded', open);
     card.querySelector('.ex-body').inert = !open;
   }
+  // El alto cambia de una vez y lo que se mueve son las tarjetas, ya dibujadas, desde donde estaban hasta su nuevo
+  // lugar. Animar el alto obligaba a redibujar todas las de abajo en cada cuadro.
   function toggleExercise(card){
-    const key = card.dataset.key;
+    const key = card.dataset.key, body = el('dayBody');
     const willOpen = !card.classList.contains('open');
-    el('dayBody').querySelectorAll('.exercise.open').forEach(c=>{ if(c!==card) setCardOpen(c, false); });
+    const piezas = [...body.children, el('saveBar'), el('btnCoach')].filter(n=>n.offsetParent);
+    const antes = piezas.map(n=>n.getBoundingClientRect().top), arriba = card.getBoundingClientRect().top;
+    body.querySelectorAll('.exercise.open').forEach(c=>{ if(c!==card) setCardOpen(c, false); });
     setCardOpen(card, willOpen);
     openEx = willOpen ? {day: viewIndex, key} : null;
-    if(willOpen){
-      // Cuando termina la animación (y la anterior se cerró), asegurar que el inicio de la tarjeta se vea.
-      setTimeout(()=>{
-        const top = card.getBoundingClientRect().top;
-        if(top < 0 || top > window.innerHeight*0.6) card.scrollIntoView({block:'start', behavior:'smooth'});
-      }, 270);
-    }
+    // La tarjeta tocada queda donde estaba; si al abrirla casi no se vería, sube.
+    const alto = window.innerHeight, meta = willOpen && (arriba < 0 || arriba > alto*0.6) ? 16 : arriba;
+    window.scrollBy(0, card.getBoundingClientRect().top - meta);
+    if(reduceMotion || !card.animate) return;
+    const op = {duration: 240, easing: 'cubic-bezier(.25,.7,.3,1)'};
+    const ahora = piezas.map(n=>n.getBoundingClientRect());
+    piezas.forEach((n, i)=>{
+      const dy = antes[i] - ahora[i].top;
+      if(Math.abs(dy) < 1 || Math.min(antes[i], ahora[i].top) > alto || Math.max(antes[i], ahora[i].top) + ahora[i].height < 0) return; // fuera de la pantalla
+      n.animate([{transform: `translate3d(0, ${dy}px, 0)`}, {transform: 'none'}], op);
+    });
+    if(willOpen) card.querySelector('.ex-body').animate([{opacity: 0}, {opacity: 1}], op);
   }
 
   function updateProgressBar(d){
@@ -6372,13 +6383,14 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   });
 
   // Marca el día como guardado (dentro de su registro local; no cambia lo que se envía a Sheets).
-  function marcarGuardado(){
+  function marcarGuardado(enviado){ // enviado: true a Sheets · false quedó solo en el celular · sin valor: ese día no se envía
     dayState.guardado = new Date().toISOString();
+    if(enviado===undefined) delete dayState.enviado; else dayState.enviado = enviado;
     saveDayState(viewIndex, dayState);
     programarRecordatorios(); // ya no hace falta el aviso de "no lo has guardado" de este día
   }
   // Resumen al guardar + próximo entrenamiento; al cerrarlo, el Inicio avanza a ese día.
-  function resumenSesion(estado, sinBanda = []){
+  function resumenSesion(estado, sinBanda = [], enviado){
     const d = flatDays[viewIndex], i0 = viewIndex;
     const hechos = d.ejercicios.filter((ex,i)=>dayState[i] && dayState[i].completado).length;
     const n = siguienteEntreno(i0);
@@ -6390,13 +6402,14 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <div class="ses-next"><b>${escapeHtml(p.nombre)} ${p.intensidad ? chip(p.intensidad, ETIQUETA_INTENSIDAD[p.intensidad]) : ''}</b>
         <span>${fmtDate(fechaDe(n))} · Semana ${p.semana} · <b class="dn-cuando">${cuando}</b> · ${p.ejercicios.length} ejercicios${p.duracionEstimada ? ' · '+escapeHtml(txt(p.duracionEstimada)) : ''}</span></div></div>`;
     }
-    openInfoSheet('¡Sesión guardada!', `
+    openInfoSheet(enviado===false ? 'Guardada solo en este celular' : '¡Sesión guardada!', `
       <div class="pv-stats" style="margin-top:8px;">
         <div class="pv-stat"><div class="k">Completados</div><div class="v">${hechos} de ${d.ejercicios.length}</div></div>
         <div class="pv-stat"><div class="k">RPE de la sesión</div><div class="v">${dayState.rpeSesion!=null ? dayState.rpeSesion+'/10' : '—'}</div></div>
       </div>
       ${dayState.motivoIncompleto ? `<p class="set-tip" style="margin:0 0 8px;">Sin completar: ${escapeHtml(dayState.motivoIncompleto)}</p>` : ''}
       <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
+      ${enviado===false ? '<button type="button" class="quick-btn" id="resSheets">Conectar Google Sheets</button>' : ''}
       ${prox}
       <button class="save-btn" id="resIr">${n>=0 ? 'Ver próximo entrenamiento' : 'Ir al Inicio'}</button>`);
     let hecho = false;
@@ -6407,6 +6420,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     };
     el('resIr').addEventListener('click', ()=>{ closeInfoSheet(); avanzar(); });
     el('infoClose').addEventListener('click', avanzar);
+    if(enviado===false) el('resSheets').addEventListener('click', ()=>{ hecho = true; closeInfoSheet(); showTab('ajustes'); el('sheetsUrlInput').scrollIntoView({block: 'center'}); });
   }
 
   // Ejercicios o bloques sin completar (un bloque cuenta como uno solo).
@@ -6494,12 +6508,15 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     // Aviso (no bloquea): ejercicios que registran banda, con datos, pero sin banda marcada.
     const sinBanda = d.ejercicios.filter((ex,i)=> isObj(ex.banda) && ex.banda.registrar===true && !(dayState[i]||{}).banda && ((dayState[i]||{}).completado || tieneRegistro(dayState[i])));
     const avisoBanda = sinBanda.length ? ' · ⚠️ ¿Qué banda usaste? Falta en: ' + sinBanda.map(ex=>ex.nombre).join(', ') : '';
-    if(!url){ statusEl.textContent = 'Guardado en el celular. Conecta tu Google Sheet en Ajustes para sincronizar.' + avisoBanda; statusEl.className='save-status'; marcarGuardado(); resumenSesion('Guardado en el celular. Conecta tu Google Sheet en Ajustes → Google Sheets para sincronizar.', sinBanda); return; }
+    if(!url){
+      statusEl.textContent = 'Guardado solo en este celular: no hay una Google Sheet conectada.' + avisoBanda; statusEl.className = 'save-status';
+      marcarGuardado(false); resumenSesion('No se envió a Google Sheets, porque no hay una planilla conectada. Cuando la conectes, abre este día y toca «Guardar entrenamiento» para enviarlo.', sinBanda, false); return;
+    }
     statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
     try{
       await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
       statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet ✓' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
-      marcarGuardado(); resumenSesion('Enviado a tu Google Sheet ✓', sinBanda);
+      marcarGuardado(true); resumenSesion('Enviado a tu Google Sheet ✓', sinBanda);
     }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
   }
 
