@@ -10,14 +10,16 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - El JSON llega a la app por "Compartir" / "Abrir con" de Android (plugin nativo `SharedPlan`) o cargando el archivo.
 - El día se calcula desde `fechaInicio`; se puede navegar manualmente a otro día/semana.
 - Los registros van a Google Sheets mediante Apps Script (`google-sheets/Code.gs`). Columnas fijas: Fecha, Semana, Día, Nombre día, Ejercicio, Series plan, Reps plan, Descanso plan, RIR plan, Completado, Reps real, RIR real, Notas, Banda, RPE sesión. **No cambiar el orden de columnas existentes**: lo nuevo va al final.
-- Idea futura: versión para amigos del parque (ficha de atleta + envío de sus datos para que él los analice). Ya existen modos Simple/Detallado y ficha de atleta v2.
+- Idea futura: versión para amigos del parque (ficha de atleta + envío de sus datos para que él los analice). Ya existe la ficha de atleta v2.
 
 ## Estructura
 
-- `www/index.html` — **toda la app** (HTML + CSS + JS en un solo archivo, ~5.200 líneas). Datos en `localStorage` (claves `LS_*`, p. ej. `LS_LOGS`, `LS_FICHA`, `LS_MODO`, `LS_BACKUP`).
+- `www/index.html` — **la app** (HTML + CSS + JS, ~7.500 líneas). Datos en `localStorage` (claves `calistenia_*`, constantes `LS_*`). El respaldo toma todas las claves `calistenia_*`.
+- `www/articulos.js` — textos de Aprende (`window.ARTICULOS`). `www/detector.js` — motor del Detector (`window.DetectorTecnica`), sin interfaz.
+- `www/sw.js` — uso sin internet de la versión web. Al agregar un archivo a `www/`, sumarlo a su lista y subir el número de `CACHE`.
 - `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
 - `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
-- `google-sheets/Code.gs` — Apps Script receptor. Al cambiarlo, recordar al usuario que debe re-implementarlo ("Nueva versión") sin cambiar la URL /exec.
+- `google-sheets/Code.gs` — Apps Script receptor: hoja `Registro` (entrenamientos) y hoja `Detector` (análisis de video, `tipo: 'detector'`, no duplica por ID). Al cambiarlo, recordar al usuario que debe re-implementarlo ("Nueva versión") sin cambiar la URL /exec.
 - `android/` — proyecto Capacitor 8. Plugins nativos propios: `SharedPlanPlugin.java` (recibir plan), `WearSyncPlugin.java` (enviar al reloj) y `WidgetPlugin.java` (datos de los widgets), en `android/app/src/main/java/com/mirutina/calistenia/`.
 - `android/wear/` — **app del reloj** (Wear OS, Kotlin + Compose for Wear OS Material 3). Ver sección "Reloj".
 - Plugins Capacitor usados: Clipboard, Filesystem, LocalNotifications, Share.
@@ -47,9 +49,26 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - Emulador: AVD `Wear_Small_Round` (Wear OS 5, API 34). Previews en `wear/.../ui/Previews.kt`.
 - Instalar en el reloj real: Ajustes → Opciones de desarrollador → Depuración ADB + Depuración inalámbrica → `adb pair IP:PUERTO` (código) → `adb connect IP:PUERTO` (el otro puerto) → `adb -s IP:PUERTO install -r MiRutina-Reloj.apk` → `adb -s IP:PUERTO shell cmd package compile -m speed -f com.mirutina.calistenia`.
 
+## Navegación y modos (rediseño, rama `rediseno-web`, dic-2026)
+
+- `PANTALLAS` / `PRINCIPALES` en `www/index.html`. Pestañas (se deslizan): **Inicio, Progreso, Aprende, Ajustes**. Desde Inicio: Tu sesión (`dia`), Detector, Movilidad. Desde Aprende: Mi plan (`plan`) y artículos (`articulo`). `showTab()` cambia de pantalla; `data-ir` y `data-atras` en botones.
+- Las pestañas vecinas esperan dibujadas a los lados (`.pane.vecina`, `prepararLuego`): al deslizar solo se mueven. No volver a dibujarlas al terminar el gesto (se siente como un tirón).
+- Modos, dentro de Tu sesión: **Registro** (anota, guarda y envía a Sheets) y **Ver** (`soloVer`: no escribe registro ni envía). Ya no existe el modo Simple en el celular; el reloj aún lo admite.
+- Usuario nuevo: Bienvenida → ficha → modo → Carga tu plan (`pintarInicial`).
+- Progreso usa solo el registro y los tests. **El Detector no lo alimenta** (decisión del usuario).
+
+## Detector de técnica
+
+- Analiza un video en el propio dispositivo (MediaPipe); **el video nunca sale de ahí**, solo se guardan números. Para uso ocasional: calidad del elemento y recordatorios, no para registrar series.
+- `@mediapipe/tasks-vision` **fijo en 0.10.35**: desde 1.0.0 envía métricas de uso a Google; no subir sin revisar. Descarga única de 21 MB (o 42 MB, modelo preciso), verificada con SHA-256 y guardada en la caché `mirutina-detector-0.10.35`.
+- Umbrales en `U` de `detector.js`; si cambian las reglas, subir `VERSION_REGLAS`. No ajustar umbrales solo para que calce un video.
+- Verificado con video real solo front lever half y full. El resto está "En prueba": muestra mediciones, sin veredicto. No evaluar escápulas ni activación muscular; el codo no se usa para corregir. `DET_GESTOS` son recordatorios generales, no medidos.
+- La GPU de algunos Android no detecta a nadie sin avisar: se compara con CPU. El resultado se reproduce con cuadros guardados en memoria, porque reabrir el video quedaba en negro.
+- Historial en `calistenia_detector`; se envía a la hoja `Detector` al guardar. Los videos de prueba no van a git.
+
 ## Diseño
 
-Fondo negro (#0B0B0D) con degradado naranja (#FF6B1A), pestañas abajo, tarjetas redondeadas y desplegables por ejercicio. Modo Simple usa acento azul.
+Fondo gris oscuro (#29262C), relieves suaves (`--neu-*`), naranja como acento y tarjetas claras; fuente Archivo local (`assets/archivo.woff2`). Íconos SVG con `ico()`, sin emojis en la interfaz. Diseño de referencia en `rediseno/`.
 
 ## Compilar (Mac)
 
@@ -66,9 +85,10 @@ npm install          # solo la primera vez
 
 - Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
+- `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
 - También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-01 (commit 3d5e0b0).
 
-## Historial resumido (hasta 2026-12-01)
+## Historial resumido (hasta 2026-12-23)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
 - 14-oct: rediseño negro + naranja.
@@ -82,6 +102,7 @@ npm install          # solo la primera vez
 - 14-nov: app del reloj Wear OS (módulo `android/wear`) con temporizador de descanso en servicio y sincronización desde el celular (ver sección "Reloj").
 - 17-nov: widgets del celular "Qué llevar hoy" y "Entrenamiento de hoy" (ver sección "Widgets del celular").
 - 01-dic: con un plan cargado manda el plan: la sesión de entrada pendiente ya no aparece en Inicio ni se abre sola en Registro (solo desde Ajustes → Mi ficha), al cargar un plan se cierra si estaba abierta, y la ficha no se abre sola al iniciar.
+- 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Sin publicar en Netlify ni compilar en APK.
 
 ## Notas para trabajar
 

@@ -1898,6 +1898,7 @@
 
   // ---------- Pantallas ----------
   // Cuatro principales (barra inferior y deslizar) y secundarias, que se abren desde una principal ("padre").
+  const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const PRINCIPALES = ['dashboard','progreso','aprende','ajustes'];
   const PANTALLAS = {
     dashboard: {vista: 'dashboardView', boton: 'tabDashboard', pinta: ()=>renderDashboard()},
@@ -1947,8 +1948,18 @@
   ['click', 'change'].forEach(k=>document.addEventListener(k, prepararLuego)); // por si ese toque cambió sus datos
   function applyTabVisibility(){
     const conPlan = !!(routine && flatDays.length) || entradaActiva;
+    const yo = PRINCIPALES.indexOf(tabActual), ancho = el('pager').clientWidth;
     Object.keys(PANTALLAS).forEach(k=>{
-      const v = el(PANTALLAS[k].vista);
+      const v = el(PANTALLAS[k].vista), lado = PRINCIPALES.indexOf(k) - yo;
+      // Entre pantallas principales, la que queda al lado y ya estaba dibujada solo cambia de lugar: volver a dibujarla
+      // justo al terminar el deslizamiento se notaba como un tirón.
+      if(!reduceMotion && yo >= 0 && PRINCIPALES.includes(k) && Math.abs(lado)===1 && v.style.display==='block'){
+        const nueva = !v.classList.contains('vecina');
+        v.classList.add('vecina'); v.inert = true;
+        v.style.transition = v.style.top = ''; v.style.transform = `translate3d(${lado*ancho}px, 0, 0)`;
+        if(nueva) v.scrollTop = scrollDe[k] || 0;
+        return;
+      }
       v.classList.remove('vecina'); v.inert = false;
       v.style.transition = v.style.transform = v.style.top = '';
       v.style.display = k===tabActual ? 'block' : 'none';
@@ -2060,7 +2071,7 @@
       if(!g || e.pointerId!==g.id || g.fase===2) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if(g.fase===0){
-        if(Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+        if(Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
         if(Math.abs(dx) <= Math.abs(dy)*1.2){ g = null; return; } // más vertical que horizontal: solo se desplaza la página
         g.fase = 1;
         g.x = e.clientX;
@@ -3366,8 +3377,11 @@
 
   // Parallax del Inicio: al bajar, la foto avanza a la mitad de velocidad, se acerca y se oscurece; las tarjetas pasan
   // por encima. Solo se mueve .hero-media; el velo que la funde con el fondo queda quieto, así nunca se ve un corte.
-  const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let parallaxRaf = null;
+  // Uso sin internet (solo en la web publicada): sw.js guarda la app; ahí se explica cómo.
+  if('serviceWorker' in navigator && location.protocol==='https:' && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())){
+    window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
   function updateParallax(desde){
     parallaxRaf = null;
     const media = document.querySelector("#dashboardView .hero-media");
