@@ -119,6 +119,13 @@ npm install          # solo la primera vez
 - 23-dic: el Detector reconoce solo el ejercicio (primera opción). Reglas v2: sobre 45° el tronco ya no cuenta como hold de front lever.
 - 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Publicado en Netlify y compilado en APK el mismo día. En `MainActivity`, Atrás vuelve dentro de la app (usa el historial web de `ajustarAtras`) y desde el Inicio la deja en segundo plano.
 
+- 28-dic: Inicio muestra el día del calendario; la duración sale de `duracionTexto` en Inicio y en Tu sesión, y lo que falta de `tiempoRestante` (reparte la duración del plan); registros al cambiar de plan (ver abajo).
+
+## Registros y cambio de plan
+
+- `calistenia_logsLocal` guarda por **posición del día** en el plan, no por fecha. Al cargar otro plan con «Mantener mi progreso», `pasarRegistros` los mueve por fecha y nombre de ejercicio; lo que no coincide parte en blanco (el plan anterior queda en `calistenia_respaldo`). No volver a copiarlos tal cual.
+- `revisarRegistrosMezclados` corre una vez por celular (`calistenia_logsRevisados`) y limpia lo que versiones anteriores mezclaron; deja la copia en `calistenia_logsAntesDeRevisar`.
+
 ## Notas para trabajar
 
 - El proyecto se movió de un PC con Windows a un MacBook (nov-2026). El historial de sesiones anteriores de Claude Code se perdió; este archivo lo reemplaza.

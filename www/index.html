@@ -1623,9 +1623,9 @@
   function flattenRoutine(r){
     const out = [];
     (r.semanas||[]).forEach(sem=>{
-      (sem.dias||[]).forEach((d, di)=>{
+      (sem.dias||[]).forEach(d=>{
         out.push({
-          semana: sem.semana, dia: d.dia, diaSemana: di+1, nombre: d.nombre || ('Día '+d.dia),
+          semana: sem.semana, dia: d.dia, nombre: d.nombre || ('Día '+d.dia),
           descanso: !!d.descanso, calentamiento: d.calentamiento || [], ejercicios: d.ejercicios || [],
           tipo: d.tipo || null, sinRegistro: !!d.sinRegistro, intensidad: d.intensidad || null,
           // Extensión "manual": info de la semana y del día
@@ -1645,8 +1645,9 @@
         routine = JSON.parse(raw);
         flatDays = flattenRoutine(routine);
         startDate = sd ? parseDate(sd) : (routine.fechaInicio ? parseDate(routine.fechaInicio) : new Date());
-        return true;
       }catch(e){ return false; }
+      try{ revisarRegistrosMezclados(); }catch(e){} // un registro raro no debe impedir que se abra el plan
+      return true;
     }
     return false;
   }
@@ -1704,6 +1705,82 @@
     if(!flatDays.length) return 0;
     const diff = daysBetween(startDate, new Date());
     return Math.min(Math.max(diff,0), flatDays.length-1);
+  }
+
+  // ---------- Registros al cambiar de plan ----------
+  // Los registros se guardan por posición del día en el plan (0, 1, 2…). Al cargar otro plan hay que pasarlos por fecha
+  // y por ejercicio: si no, lo hecho la semana pasada aparece como hecho en el plan nuevo.
+  const LS_LOGS_REVISADOS = 'calistenia_logsRevisados', LS_LOGS_ANTES = 'calistenia_logsAntesDeRevisar';
+  const esEjercicio = k => /^\d+$/.test(k);
+  const claveEj = ex => sinTildes(txt(ex && ex.nombre)).replace(/\s+/g, ' ').trim();
+  // Posición en "nuevos" del mismo ejercicio (si el nombre se repite en el día, el que va en el mismo orden).
+  function mismoEjercicio(viejos, i, nuevos){
+    const c = claveEj(viejos[i]); if(!c) return -1;
+    const vez = viejos.slice(0, i).filter(e=>claveEj(e)===c).length;
+    return nuevos.map((e, j)=>claveEj(e)===c ? j : -1).filter(j=>j>=0)[vez] ?? -1;
+  }
+  // Deja el registro con las series del plan. Nunca borra una serie anotada.
+  function ajustarSeries(st, ex){
+    const base = defaultExState(ex).porSerie, s = st.porSerie;
+    if(!base || !Array.isArray(s)) return st;
+    const vacia = x => !Object.values(x).some(v=>txt(v).trim()), r = Object.assign({}, st, {porSerie: s.slice()});
+    while(r.porSerie.length > base.length && vacia(r.porSerie[r.porSerie.length-1])) r.porSerie.pop();
+    if(r.porSerie.length < base.length){ r.porSerie.push(...base.slice(r.porSerie.length)); r.completado = false; }
+    return r;
+  }
+  function pasarRegistros(antes, ahora){ // {dias, inicio, logs} → registros para "ahora" {dias, inicio}
+    const salida = {}, hoy = new Date();
+    Object.keys(antes.logs).filter(esEjercicio).forEach(k=>{
+      const st = antes.logs[k], dv = antes.dias[k]; if(!isObj(st) || !dv) return;
+      const fecha = new Date(antes.inicio); fecha.setDate(fecha.getDate() + +k);
+      const n = daysBetween(ahora.inicio, fecha), dn = ahora.dias[n]; if(!dn || !dn.ejercicios.length) return;
+      const pasado = daysBetween(hoy, fecha) < 0, r = {};
+      Object.keys(st).filter(esEjercicio).forEach(i=>{
+        let j = mismoEjercicio(dv.ejercicios, +i, dn.ejercicios);
+        // Día ya pasado de una versión corregida: si solo cambió el nombre, vale la misma posición.
+        if(j < 0 && pasado && dn.ejercicios.length===dv.ejercicios.length && mismoEjercicio(dn.ejercicios, +i, dv.ejercicios) < 0) j = +i;
+        if(j >= 0 && !r[j]) r[j] = pasado ? st[i] : ajustarSeries(st[i], dn.ejercicios[j]);
+      });
+      if(!Object.keys(r).length) return;
+      if(pasado || dn.ejercicios.every((ex, i)=>r[i] && r[i].completado)) Object.keys(st).filter(x=>!esEjercicio(x)).forEach(x=>{ r[x] = st[x]; });
+      salida[n] = r;
+    });
+    return salida;
+  }
+  // Una sola vez: separa lo que versiones anteriores dejaron mezclado. Guarda antes una copia de los registros.
+  function revisarRegistrosMezclados(){
+    if(localStorage.getItem(LS_LOGS_REVISADOS)) return;
+    const logs = allLogs(), b = readBackup(), texto = JSON.stringify(logs), sinCheck = x => Object.assign({}, x, {completado: false}), igual = (x, y) => x!==undefined && JSON.stringify(x)===JSON.stringify(y);
+    let antes = null;
+    try{ if(b && b.logs && b.fechaInicio) antes = {dias: flattenRoutine(JSON.parse(b.rutina)), inicio: parseDate(b.fechaInicio), logs: JSON.parse(b.logs)}; }catch(e){}
+    // Días del plan actual que vienen tal cual del plan anterior y que en realidad eran de otra fecha o de otro ejercicio.
+    const corrido = antes ? daysBetween(antes.inicio, startDate) : 0; let mezclado = false;
+    Object.keys(logs).filter(esEjercicio).forEach(k=>{
+      const st = logs[k], d = flatDays[k]; if(!isObj(st)) return;
+      const viejo = antes && isObj(antes.logs[k]) ? antes.logs[k] : null, dv = antes && antes.dias[k];
+      // Guardado varios días antes de la fecha que le toca: es de un plan anterior.
+      const g = st.guardado && new Date(st.guardado);
+      if(!d || (g && !isNaN(g) && daysBetween(g, fechaDe(+k)) >= 4)){ delete logs[k]; mezclado = true; return; }
+      // De hoy en adelante, un registro con otra cantidad de series que el plan tampoco es de este plan.
+      if(daysBetween(new Date(), fechaDe(+k)) >= 0) Object.keys(st).filter(esEjercicio).forEach(i=>{
+        const ex = d.ejercicios[i], base = ex && defaultExState(ex).porSerie, s = isObj(st[i]) && st[i].porSerie;
+        if(!ex || (s && (!base || s.length!==base.length))){ delete st[i]; mezclado = true; }
+      });
+      if(!Object.keys(st).some(esEjercicio)){ delete logs[k]; return; }
+      if(!viejo || !dv) return;
+      let quitado = false;
+      Object.keys(st).filter(esEjercicio).forEach(i=>{
+        const ex = d.ejercicios[i], otro = corrido!==0 || mismoEjercicio(dv.ejercicios, +i, d.ejercicios)!==+i; if(!otro) return;
+        const s = st[i].porSerie, base = ex && defaultExState(ex).porSerie, noCalza = !ex || (viejo[i] && !!s!==!!base) || (viejo[i] && s && s.length!==base.length);
+        if(igual(st[i], viejo[i]) || (viejo[i] && tieneRegistro(st[i]) && igual(sinCheck(st[i]), sinCheck(viejo[i]))) || noCalza){ delete st[i]; quitado = mezclado = true; }
+      });
+      if(quitado || igual(st.guardado, viejo.guardado)) ['guardado','enviado','rpeSesion','motivoIncompleto'].forEach(x=>{ if(corrido!==0 || quitado) delete st[x]; });
+      if(!Object.keys(st).some(esEjercicio)) delete logs[k];
+    });
+    // Lo del plan anterior que sí corresponde al actual (misma fecha y mismo ejercicio) vuelve a su día.
+    if(mezclado && antes && corrido!==0) Object.entries(pasarRegistros(antes, {dias: flatDays, inicio: startDate})).forEach(([k, st])=>{ if(!logs[k]) logs[k] = st; });
+    if(JSON.stringify(logs)!==texto){ localStorage.setItem(LS_LOGS_ANTES, texto); localStorage.setItem(LS_LOGS, JSON.stringify(logs)); }
+    localStorage.setItem(LS_LOGS_REVISADOS, '1');
   }
 
   function allLogs(){ try{ return JSON.parse(localStorage.getItem(LS_LOGS)||'{}'); }catch(e){ return {}; } }
@@ -1804,6 +1881,22 @@
     const m = Math.round(totalSec/60);
     if(m<=0) return '0 min';
     return '~'+m+' min';
+  }
+  // Duración del día: la misma en Inicio y en Tu sesión. Manda la que trae el plan ("60-75 min", "1 h 15 min"); si no viene, se calcula.
+  const segundosEjercicios = lista => lista.reduce((n, ex)=>n + estimateExerciseSeconds(ex), 0);
+  function duracionTexto(d){ return d.duracionEstimada ? txt(d.duracionEstimada) : fmtMinutes(segundosEjercicios(d.ejercicios)).replace('~', ''); }
+  function minutosDeTexto(s){
+    const n = x => parseFloat(x.replace(',', '.')), t = txt(s).toLowerCase(), R = '(\\d+(?:[.,]\\d+)?)', rango = `${R}(?:\\s*(?:-|–|—|a)\\s*${R})?\\s*`;
+    const hm = t.match(/(\d+)\s*(?:h|hr|hrs|hora|horas)\s*(?:y\s*)?(\d{1,2})(?!\s*(?:h|\d))/); if(hm) return +hm[1]*60 + +hm[2];
+    const medio = m => m[2] ? (n(m[1]) + n(m[2]))/2 : n(m[1]);
+    const h = t.match(new RegExp(rango + 'h')); if(h) return medio(h)*60;
+    const m = t.match(new RegExp(rango + "(?:m|'|′|$)")); return m ? medio(m) : null;
+  }
+  // Lo que falta: la duración del día, repartida según lo que pesa cada ejercicio pendiente.
+  function tiempoRestante(d, pendientes){
+    if(pendientes.length===d.ejercicios.length) return 'Duración: ' + duracionTexto(d);
+    const seg = segundosEjercicios(pendientes), total = segundosEjercicios(d.ejercicios), plan = d.duracionEstimada ? minutosDeTexto(d.duracionEstimada) : null;
+    return 'Quedan unos ' + Math.max(1, Math.round((plan && total ? plan*60*seg/total : seg)/60)) + ' min';
   }
   function fmtMMSS(totalSec){
     const m = Math.floor(totalSec/60), s = totalSec%60;
@@ -3310,12 +3403,12 @@
       const s = diasDeSemana(viewIndex), hoyReal = rawTodayOffset();
       v = {
         semana: textoSemana(d), prev: s[0] > 0, next: s[s.length-1] < flatDays.length-1,
-        dias: s.map(i=>({i, n: flatDays[i].diaSemana, fecha: fechaDe(i), sel: i===viewIndex, descanso: !esEntreno(i), hoy: i===hoyReal})),
+        dias: s.map(i=>({i, fecha: fechaDe(i), sel: i===viewIndex, descanso: !esEntreno(i), hoy: i===hoyReal})),
         volver: viewIndex!==todayIndex, avanzado: !soloVer && viewIndex>todayIndex && esEntreno(todayIndex) && diaGuardado(todayIndex),
         foto: moodImg(descanso ? 'calma' : a.mode, viewIndex),
         detalle: `${nombreDiaLargo(fechaDe(viewIndex))} · ${descanso ? 'Recupera' : a.intensidad ? a.intensidad.texto : 'Pierna y core'}`,
         titulo: descanso ? 'Descanso' : tituloDia(d), ejercicios: total, volumen: volumenSemana(viewIndex),
-        duracion: descanso ? '—' : d.duracionEstimada ? txt(d.duracionEstimada) : fmtMinutes(d.ejercicios.reduce((n, ex)=>n + estimateExerciseSeconds(ex), 0)).replace('~', ''),
+        duracion: descanso ? '—' : duracionTexto(d),
         pie: descanso ? (viewIndex===hoyReal ? 'Hoy no entrenas' : 'Ese día no entrenas')
           : `${total} ${total===1 ? 'ejercicio' : 'ejercicios'} · ${hechos===total ? 'completada' : hechos ? `${hechos} de ${total} listos` : 'sin empezar'}`,
         aviso: planBannerHtml()
@@ -3324,7 +3417,7 @@
       const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7);
       v = {
         semana: 'Esta semana', prev: false, next: false,
-        dias: Array.from({length: 7}, (x, k)=>{ const f = new Date(lunes); f.setDate(f.getDate()+k); const es = isoDate(f)===isoDate(hoy); return {n: k+1, fecha: f, sel: es, hoy: es, fijo: true}; }),
+        dias: Array.from({length: 7}, (x, k)=>{ const f = new Date(lunes); f.setDate(f.getDate()+k); const es = isoDate(f)===isoDate(hoy); return {fecha: f, sel: es, hoy: es, fijo: true}; }),
         foto: moodImg('calma', hoy.getDate()), detalle: nombreDiaLargo(hoy), titulo: 'Sin plan cargado',
         ejercicios: 0, duracion: '0 min', volumen: 0, pie: 'Carga un plan para empezar', aviso: ''
       };
@@ -3336,7 +3429,7 @@
       <div class="ini-sup">
         <p class="ini-frase">${fraseDelDia()}</p>
         <div class="ini-semana">${flecha('prev', 'Semana anterior', v.prev, 'M15 5l-7 7 7 7')}<span aria-live="polite">${v.semana}</span>${flecha('next', 'Semana siguiente', v.next, 'M9 5l7 7-7 7')}</div>
-        <div class="ini-dias">${v.dias.map(x=>`<button type="button" class="ini-dia${x.sel ? ' sel' : ''}${x.descanso ? ' desc' : ''}" ${x.fijo ? 'disabled' : `data-dia="${x.i}"`} aria-pressed="${x.sel}" aria-label="${nombreDiaLargo(x.fecha)} ${x.fecha.getDate()}${x.hoy ? ', hoy' : ''}${x.descanso ? ', descanso' : ''}"><span>${fmtDiaCorto(x.fecha)}</span><b>${x.n}</b>${x.hoy ? '<i></i>' : ''}</button>`).join('')}</div>
+        <div class="ini-dias">${v.dias.map(x=>`<button type="button" class="ini-dia${x.sel ? ' sel' : ''}${x.descanso ? ' desc' : ''}" ${x.fijo ? 'disabled' : `data-dia="${x.i}"`} aria-pressed="${x.sel}" aria-label="${nombreDiaLargo(x.fecha)} ${x.fecha.getDate()}${x.hoy ? ', hoy' : ''}${x.descanso ? ', descanso' : ''}"><span>${fmtDiaCorto(x.fecha)}</span><b>${x.fecha.getDate()}</b>${x.hoy ? '<i></i>' : ''}</button>`).join('')}</div>
         ${v.volver ? `<div class="ini-volver">${v.avanzado ? '<span>Hoy ya registraste</span>' : ''}<button type="button" data-nav="hoy">Volver a hoy</button></div>` : ''}
         <div class="ini-titulo"><p>${escapeHtml(v.detalle)}</p><h1${v.titulo.length > 20 ? ' class="largo"' : ''}>${escapeHtml(v.titulo)}</h1></div>
       </div>
@@ -3720,16 +3813,11 @@
 
   function updateProgressBar(d){
     const total = d.ejercicios.length;
-    let done = 0, remainingSec = 0;
-    d.ejercicios.forEach((ex,i)=>{
-      const st = dayState[i];
-      if(st && st.completado){ done++; }
-      else { remainingSec += estimateExerciseSeconds(ex); }
-    });
+    const pendientes = d.ejercicios.filter((ex, i)=>!(dayState[i] && dayState[i].completado)), done = total - pendientes.length;
     const pct = total>0 ? Math.round((done/total)*100) : 0;
     el('progressFill').style.width = pct+'%';
     el('progressPct').textContent = `${done} de ${total} ${total===1 ? 'ejercicio' : 'ejercicios'}`;
-    el('progressEta').textContent = pct>=100 ? 'Sesión completa' : 'Quedan unos '+fmtMinutes(remainingSec).replace('~', '');
+    el('progressEta').textContent = pct>=100 ? 'Sesión completa' : tiempoRestante(d, pendientes);
   }
 
   // ---------- Rest timer (modo manos libres) ----------
@@ -4414,7 +4502,7 @@
           <h3>Se reemplazará tu plan actual</h3>
           «${escapeHtml(routineName(routine))}» quedará guardado como respaldo junto con tu progreso, y podrás restaurarlo desde Ajustes.
           <label class="pv-check"><input type="checkbox" id="pvKeepProgress" ${mismoPlan?'checked':''}>
-            <span>Mantener mi progreso registrado (checks, reps y notas). Úsalo si es una versión corregida del mismo plan.</span></label>
+            <span>Mantener mi progreso registrado (checks, reps y notas). Solo pasa lo que coincide en fecha y ejercicio; lo demás parte en blanco.</span></label>
         </div>`;
       }
       buttons = `<button class="ghost" id="pvCancel">Cancelar</button><button class="primary" id="pvLoad">Cargar plan</button>`;
@@ -4455,9 +4543,12 @@
     if(!pendingPlan) return;
     const keep = el('pvKeepProgress') ? el('pvKeepProgress').checked : false;
     if(routine) localStorage.setItem(LS_BACKUP, JSON.stringify(snapshotCurrent()));
+    const logs = keep ? pasarRegistros({dias: flatDays, inicio: startDate, logs: allLogs()}, {dias: flattenRoutine(pendingPlan.plan), inicio: parseDate(pendingPlan.fechaInicio)}) : {};
     localStorage.setItem(LS_ROUTINE, JSON.stringify(pendingPlan.plan));
     localStorage.setItem(LS_START, pendingPlan.fechaInicio);
-    if(!keep) localStorage.removeItem(LS_LOGS);
+    localStorage.setItem(LS_LOGS, JSON.stringify(logs));
+    localStorage.setItem(LS_LOGS_REVISADOS, '1');
+    localStorage.removeItem(LS_HECHOS_VER);
     closePreview();
     cerrarInicial();
     afterPlanChange();
