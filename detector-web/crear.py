@@ -50,17 +50,15 @@ assert n == 1, 'la cabecera del Detector cambió, revisar'
 
 # Instrucciones: solo existen en esta web.
 AYUDA = [
-    ('Cómo grabar el video', ['De perfil, no de frente ni en diagonal.', 'Con el celular fijo y a la altura del cuerpo. Para front lever y planche, en horizontal.', 'Cuerpo completo, de la cabeza a los pies, durante todo el ejercicio.', 'Con buena luz y solo tú en el cuadro.', 'Un solo ejercicio por video, de máximo 60 segundos. Deja un poco de antes y de después.']),
-    ('Qué reconoce', ['Front lever, planche y handstand: mide cuánto aguantas y los ángulos del cuerpo.', 'Dominadas, muscle up, flexiones y fondos: cuenta las repeticiones y compara su velocidad y recorrido.']),
-    ('Sus limitaciones', ['Está en prueba y se puede equivocar. Si no es el ejercicio, corrígelo en el resultado.', 'De perfil confunde piernas abiertas con juntas (straddle y full).', 'Las dominadas, muscle ups, flexiones y fondos todavía no se han probado con videos reales.', 'No distingue variantes como front lever SAT, planche maltese o muscle up en L: puede llamarlas por el ejercicio más parecido.', 'Los ángulos son aproximados: cambian con la cámara, la luz y la ropa suelta.', 'No ve las escápulas ni qué músculos usas, y no reemplaza a un entrenador.']),
+    ('Cómo grabar el video', ['De perfil, no de frente. Si es straddle, un poco en diagonal, para que se vean las dos piernas.', 'Con el celular fijo y a la altura del cuerpo. Para front lever, back lever y planche, en horizontal.', 'Cuerpo completo, de la cabeza a los pies, durante todo el ejercicio.', 'Con buena luz y solo tú en el cuadro.', 'Un solo ejercicio por video, de máximo 60 segundos. Deja un poco de antes y de después.']),
+    ('Qué reconoce', ['Front lever, back lever, planche y handstand: mide cuánto aguantas y los ángulos del cuerpo.', 'HSPU, HSPU a 90 y muscle up: cuenta las repeticiones y compara su velocidad y recorrido.', 'La progresión (tuck, adv. tuck, half, full…) la decide solo. Al final puedes corregirla.', 'Forma: cuánto tiempo mantuviste la cadera en línea y, en los holds, el tronco quieto.']),
+    ('Sus limitaciones', ['Está en prueba y se puede equivocar. Si no es el ejercicio, corrígelo en el resultado.', 'De perfil, si una pierna tapa a la otra, no distingue straddle de full y te pregunta.', 'Todavía no reconoce dominadas, flexiones ni fondos.', 'No distingue variantes como front lever SAT, planche maltese o muscle up en L: puede llamarlas por el ejercicio más parecido.', 'Los ángulos son aproximados: cambian con la cámara, la luz y la ropa suelta.', 'No ve las escápulas ni qué músculos usas, y no reemplaza a un entrenador.']),
     ('Antes de empezar', ['La primera vez descarga unos 21 MB: mejor con wifi.', 'Mientras analiza, deja la página abierta y la pantalla encendida.', 'El video no se sube a internet, y los análisis que guardes quedan solo en tu celular.']),
 ]
 ayuda = '<dialog class="ayuda" id="ayuda" aria-labelledby="ayudaT"><h1 class="ph-t" id="ayudaT" tabindex="-1" autofocus>Instrucciones</h1>' + ''.join(
     f'<section class="det-caja"><h2>{t}</h2><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></section>' for t, l in AYUDA) + '<button type="button" class="art-btn" id="ayudaCerrar">Entendido</button></dialog>'
 
 base = '''  const tabActual = 'detector';
-  const NIVELES = {tuck: 'Tuck', 'adv-tuck': 'Advanced tuck', half: 'Half', straddle: 'Straddle', full: 'Full'};
-  const nivelSkillTxt = (id, v) => NIVELES[v] || v;
   // "Atrás" del celular: vuelve un paso dentro del Detector; en la primera pantalla sale de la página.
   let guardia = !!(history.state && history.state.detector), ignorar = false;
   function ajustarAtras(){

@@ -5,7 +5,7 @@
 // a Google (odml.pa.googleapis.com). No subir de versión sin revisar eso.
 (function(raiz){
   'use strict';
-  const VERSION_REGLAS = 2; // súbela si cambia un umbral o un cálculo: queda guardada con cada resultado
+  const VERSION_REGLAS = 4; // súbela si cambia un umbral o un cálculo: queda guardada con cada resultado
   const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/';
   const MOD = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/';
   const CACHE = 'mirutina-detector-0.10.35';
@@ -301,6 +301,20 @@
       cadera: P.hombro.map((h, q)=>angulo(h, P.cadera[q], P.rodilla[q])),
       rodilla: P.cadera.map((c, q)=>angulo(c, P.rodilla[q], P.tobillo[q])),
       tronco: P.hombro.map((h, q)=>Math.atan2(h.y - P.cadera[q].y, Math.abs(P.cadera[q].x - h.x))*180/Math.PI)};
+    s.boca = suave(puntos.map(p=>p ? p[0].y - (p[7].y+p[8].y)/2 : null)); // + = cara hacia abajo
+    // Centro de masa aproximado (tablas antropométricas de Winter), solo en horizontal. Delante de las manos es +.
+    s.peso = P.hombro.map((h, q)=>{
+      const x = (a, b, f)=>P[a][q].x + (P[b][q].x - P[a][q].x)*f, c = P.cadera[q].x;
+      const m = .081*(h.x - 0.3*(c-h.x)) + .497*x('hombro', 'cadera', .5) + .056*x('hombro', 'codo', .44) + .044*x('codo', 'muneca', .6) + .2*x('cadera', 'rodilla', .43) + .122*x('rodilla', 'tobillo', .55);
+      return (m - P.muneca[q].x)*(h.x >= c ? 1 : -1);
+    });
+    s.sep = suave(puntos.map(p=>p ? Math.hypot(p[27].x-p[28].x, p[27].y-p[28].y) : null)); // distancia entre tobillos
+    s.dosPiernas = suave(puntos.map(p=>p ? Math.min(p[25].v, p[26].v, p[27].v, p[28].v) : null)); // qué tan visible es la pierna de atrás
+    // Las dos piernas por separado (izquierda, derecha), para reconocer cuando van en posiciones distintas.
+    s.piernas = [0, 1].map(l=>{
+      const g = (a, b, c)=>suave(puntos.map(p=>p ? angulo(p[PARTES[a][l]], p[PARTES[b][l]], p[PARTES[c][l]]) : null));
+      return {cadera: g('hombro', 'cadera', 'rodilla'), rodilla: g('cadera', 'rodilla', 'tobillo')};
+    });
     s.largoTronco = mediana(P.hombro.map((h, q)=>vistos[q] ? Math.hypot(h.x-P.cadera[q].x, h.y-P.cadera[q].y) : null));
     s.piso = percentil(P.tobillo.map((p, q)=>vistos[q] ? p.y : NaN), 95);
     return s;
@@ -316,28 +330,38 @@
     return mejor && mejor.seg >= U.holdMin ? mejor : null;
   }
   // Piernas según la variante. Full y half son las reglas probadas; las demás están en prueba.
+  // Una pierna estirada y la otra recogida.
+  const unaPierna = (A, B) => { const [x, y] = A.cadera > B.cadera ? [A, B] : [B, A]; return x.cadera > 140 && x.rodilla > 145 && y.cadera < 125; };
   const PIERNAS = {
+    'una-pierna': (s, i)=>unaPierna(...s.piernas.map(p=>({cadera: p.cadera[i], rodilla: p.rodilla[i]}))),
+    vertical: (s, i)=>s.cadera[i] > 150 && s.rodilla[i] > 155, // solo back lever: cuerpo recto, pero inclinado
     full: (s, i)=>s.cadera[i] > 150 && s.rodilla[i] > 155,
     half: (s, i)=>s.cadera[i] > 140,
     straddle: (s, i)=>s.cadera[i] > 140 && s.rodilla[i] > 145,      // de perfil, las piernas abiertas se ven más cortas
-    'adv-tuck': (s, i)=>s.cadera[i] > 85 && s.cadera[i] < 150 && s.rodilla[i] < 130,
-    tuck: (s, i)=>s.cadera[i] < 105 && s.rodilla[i] < 130
+    'super-adv-tuck': (s, i)=>s.cadera[i] > 95 && s.cadera[i] < 155 && s.rodilla[i] < 145,
+    'adv-tuck': (s, i)=>s.cadera[i] > 65 && s.cadera[i] < 125 && s.rodilla[i] < 130,
+    tuck: (s, i)=>s.cadera[i] < 95 && s.rodilla[i] < 130
   };
   // La regla del piso necesita que el video muestre también la subida o la bajada: ahí los pies están en su punto más
   // bajo. Si está recortado y solo se ve el elemento, no se sabe dónde está el piso. En ese caso, en vez de la altura
   // de los pies se pide que las manos estén claramente sobre los hombros: colgado de la barra, no tendido.
   const sePisa = s => s.tronco.filter(x=>x < U.troncoMin).length > U.fueraMin*s.n;
   const abajo = (a, b, i, s) => (s.P[a][i].y - s.P[b][i].y)/s.largoTronco; // cuánto más abajo está a que b, en largos de tronco
+  // Apoyado solo en las manos: con los pies en el aire, el peso tiene que caer sobre ellas; si pisa, queda bastante más atrás.
+  // Vale para cualquier posición de piernas y no depende de cuánto se despegan los pies.
+  const enManos = (i, s) => s.peso[i] > -0.3*s.largoTronco;
   const HOLDS = {
     'front-lever': (s, codoMin) => { const piso = sePisa(s); return i => s.codo[i] > codoMin && s.tronco[i] > U.troncoMin && s.tronco[i] < U.troncoMax
       && (piso ? s.piso - s.P.tobillo[i].y > U.alturaPies*s.largoTronco : abajo('hombro', 'muneca', i, s) > (codoMin < U.codoMin ? 0.35 : 0.5)); },
     // En prueba. Planche: manos bajo los hombros, tronco cerca de la horizontal y pies en el aire.
-    planche: (s, codoMin) => i => s.codo[i] > codoMin && Math.abs(s.tronco[i]) < 25 && abajo('muneca', 'hombro', i, s) > 0.4 && abajo('muneca', 'tobillo', i, s) > 0.3,
+    planche: (s, codoMin) => i => s.codo[i] > codoMin && Math.abs(s.tronco[i]) < 25 && abajo('muneca', 'hombro', i, s) > 0.4 && enManos(i, s),
+    // En prueba. Back lever: colgado, tronco cerca de la horizontal y cara hacia abajo (el front lever es cara arriba).
+    'back-lever': (s, codoMin, variante) => i => s.codo[i] > codoMin && (variante==='vertical' ? s.tronco[i] >= 30 && s.tronco[i] < 65 : Math.abs(s.tronco[i]) < 30) && abajo('hombro', 'muneca', i, s) > 0.4 && s.boca[i] > 0.04*s.largoTronco,
     // En prueba. Handstand: manos bajo los hombros, cadera sobre los hombros y pies sobre la cadera.
     handstand: s => i => abajo('muneca', 'hombro', i, s) > 0.4 && abajo('hombro', 'cadera', i, s) > 0.7 && abajo('cadera', 'tobillo', i, s) > 0.5
   };
   function medirHold(s, elemento, variante, codoMin = U.codoMin){
-    const comun = HOLDS[elemento](s, codoMin), piernas = PIERNAS[variante];
+    const comun = HOLDS[elemento](s, codoMin, variante), piernas = PIERNAS[variante];
     const h = tramoMasLargo(s, i=>comun(i) && (!piernas || piernas(s, i)));
     if(!h) throw new ErrorDetector('sinHold');
     const t = s.t.slice(h.a, h.b+1), med = a => mediana(a.slice(h.a, h.b+1));
@@ -373,7 +397,7 @@
     for(let k=1; k<giros.length; k++) if(giros[k].cima && !giros[k-1].cima){
       const a = giros[k-1].i, b = giros[k].i, amp = y[b]-y[a], M = s.P.muneca.slice(a, b+1);
       const mueve = Math.hypot(Math.max(...M.map(p=>p.x))-Math.min(...M.map(p=>p.x)), Math.max(...M.map(p=>p.y))-Math.min(...M.map(p=>p.y)))/brazo;
-      if(mueve > 0.4 || !s.valido.slice(a, b+1).every(Boolean)) continue; // las manos se soltaron: se bajó de la barra o se paró
+      if(mueve > (variante==='muscle-up' ? 0.7 : 0.4) || !s.valido.slice(a, b+1).every(Boolean)) continue; // las manos se soltaron: se bajó de la barra o se paró. En el muscle up la muñeca gira sobre la barra y la cámara suele seguir al atleta
       if(variante==='muscle-up' && y[b] < 0.3) continue;                 // no pasó por encima de la barra
       if(filtro && !filtro(a, b, y)) continue;
       let i = a, j = b; while(i < b && y[i] < y[a]+0.1*amp) i++; while(j > a && y[j] > y[a]+0.9*amp) j--;
@@ -385,25 +409,123 @@
       reps: reps.map(r=>({ini: r.ini, fin: r.fin, recorrido: Math.round(r.amp/A*100), velocidad: Math.round(r.vel/V*100)}))};
   }
 
+  // Posición de las piernas en un tramo. La misma para planche, front lever, back lever y HSPU a 90.
+  const L = {
+    separados: 0.5,   // distancia entre tobillos, en largos de tronco, para hablar de straddle
+    seVe: 0.5,        // de perfil, el modelo inventa la pierna tapada: si no se ve, su separación no cuenta
+    tuck: 80, adv: 112, abierta: 140, margen: 10 // cadera. Cortes a medio camino entre lo medido en videos y fotos: tuck 43-77°, adv 83-103°, super adv 121°
+  };
+  const tramoMed = (a, h) => mediana(a.slice(h.a, h.b+1));
+  function piernasDe(s, h){
+    const c = tramoMed(s.cadera, h), r = tramoMed(s.rodilla, h);
+    if(tramoMed(s.dosPiernas, h) >= L.seVe && unaPierna(...s.piernas.map(p=>({cadera: tramoMed(p.cadera, h), rodilla: tramoMed(p.rodilla, h)})))) return {vari: 'una-pierna', duda: false, otra: null};
+    if(c > L.abierta && r > 145){
+      const abiertas = tramoMed(s.sep, h) > L.separados*s.largoTronco, seVe = tramoMed(s.dosPiernas, h) >= L.seVe;
+      return {vari: abiertas && seVe ? 'straddle' : 'full', duda: abiertas && !seVe, otra: abiertas && !seVe ? 'straddle' : null}; // duda: podría ser straddle, no se alcanza a ver
+    }
+    // "otra": la variante vecina, si la cadera quedó cerca del corte. Sirve para preguntar, no cambia el resultado.
+    const V = ['tuck','adv-tuck','super-adv-tuck','half'], C = [L.tuck, L.adv, L.abierta], n = C.filter(x=>c > x).length;
+    const otra = n < 3 && C[n]-c < L.margen ? V[n+1] : n > 0 && c-C[n-1] < L.margen ? V[n-1] : null;
+    return {vari: V[n], duda: false, otra};
+  }
+
+  // En prueba. HSPU y HSPU a 90: handstand con brazos estirados → bajada con codos doblados → handstand, siempre
+  // apoyado en las manos y sin apoyar los pies. Solo cuentan reps enteras. Las separa cuánto se tiende el cuerpo (hombro-tobillo) abajo:
+  // cerca de la horizontal es "a 90"; casi vertical es una HSPU normal. Entre medio es una "a 90" que no llegó abajo.
+  const H = {
+    cuerpoArriba: 70, codoArriba: 140, // posición de inicio y término
+    codoAbajo: 115,                    // al menos así de doblado en el punto más bajo
+    cuerpo90: 30,                      // abajo, hasta aquí la "a 90" está completa
+    cuerpoHspu: 48,                    // abajo, desde aquí es HSPU normal. A medio camino entre lo medido: 41° (a 90 corta) y 56° (HSPU en paralelas)
+    caderaMin: 130, manosBajo: -0.2, segMin: 0.7, corte: 45
+  };
+  function medirHspu(s, variante){
+    // Con las piernas estiradas el cuerpo se mide de hombro a tobillo; con las piernas recogidas, el tronco.
+    const cuerpo = s.P.hombro.map((h, i)=>s.cadera[i] > H.caderaMin && s.rodilla[i] > 145 ? Math.atan2(h.y - s.P.tobillo[i].y, Math.abs(s.P.tobillo[i].x - h.x))*180/Math.PI : s.tronco[i]);
+    const brazo = percentil(s.P.hombro.map((h, i)=>Math.hypot(h.x-s.P.codo[i].x, h.y-s.P.codo[i].y) + Math.hypot(s.P.codo[i].x-s.P.muneca[i].x, s.P.codo[i].y-s.P.muneca[i].y)), 95);
+    const y = s.P.hombro.map((h, i)=>(s.P.muneca[i].y - h.y)/brazo);
+    const arriba = i => s.valido[i] && cuerpo[i] > H.cuerpoArriba && s.codo[i] > H.codoArriba && abajo('hombro', 'cadera', i, s) > 0.7 && abajo('muneca', 'hombro', i, s) > 0.4;
+    const reps = []; let a = -1;
+    for(let i=0; i<s.n; i++){
+      if(!arriba(i)) continue;
+      const b = i, ini = a; a = i;
+      if(ini < 0 || b-ini < 2 || s.t[b]-s.t[ini] < H.segMin) continue;
+      const rango = [...Array(b-ini+1).keys()].map(k=>k+ini);
+      if(!rango.every(k=>s.valido[k])) continue;
+      if(percentil(rango.map(k=>s.peso[k]), 5) < -0.3*s.largoTronco) continue; // bajó los pies al piso
+      if(percentil(rango.map(k=>abajo('muneca', 'hombro', k, s)), 5) < H.manosBajo) continue; // apoyado en las manos todo el rato. No se mira si la muñeca se mueve en la imagen: la cámara puede seguir al atleta
+      // El tronco no puede girar 45° en 0,2 s: es un corte de edición, no el mismo movimiento.
+      if(rango.some(k=>{ let j = k; while(j < b && s.t[j]-s.t[k] < 0.19) j++; return Math.abs(s.tronco[j]-s.tronco[k]) > H.corte; })) continue;
+      const codo = Math.min(...rango.map(k=>s.codo[k])), baja = Math.min(...rango.map(k=>cuerpo[k]));
+      if(codo > H.codoAbajo) continue;
+      const f = rango.reduce((m, k)=>y[k] < y[m] ? k : m, ini), amp = Math.max(y[ini], y[b]) - y[f];
+      let p = f, q = b; while(p < b && y[p] < y[f]+0.1*amp) p++; while(q > f && y[q] > y[f]+0.9*amp) q--;
+      // Piernas: las mismas reglas de la planche, miradas mientras el tronco va tendido. Arriba, en el handstand, se pueden abrir.
+      const tendido = rango.filter(k=>s.tronco[k] < 45), zona = tendido.length > 4 ? {a: tendido[0], b: tendido[tendido.length-1]} : {a: ini, b};
+      const pi = piernasDe(s, zona);
+      reps.push({a: ini, b, ini: s.t[ini], fin: s.t[b], amp, vel: 0.8*amp/Math.max(1/FPS, s.t[q]-s.t[p]), codo, cuerpo: baja, piernas: pi.vari, duda: pi.duda, otra: pi.otra,
+        vari: baja < H.cuerpoHspu ? 'hspu-90' : 'hspu', completa: baja >= H.cuerpoHspu || baja <= H.cuerpo90});
+    }
+    const L = reps.filter(x=>!variante || x.vari===variante);
+    if(!L.length) throw new ErrorDetector('sinReps');
+    const A = Math.max(...L.map(x=>x.amp)), V = Math.max(...L.map(x=>x.vel));
+    return {tipo: 'reps', a: L[0].a, b: L[L.length-1].b, ini: L[0].ini, fin: L[L.length-1].fin, completas: L.filter(x=>x.completa).length,
+      reps: L.map(x=>({ini: x.ini, fin: x.fin, recorrido: Math.round(x.amp/A*100), velocidad: Math.round(x.vel/V*100),
+        codoAbajo: Math.round(x.codo), cuerpoAbajo: Math.round(x.cuerpo), piernas: x.piernas, duda: x.duda, otra: x.otra, completa: x.completa}))};
+  }
+
+  // ---------- Forma: cadera sin doblar y tronco inmóvil ----------
+  // Se mide qué parte del tiempo se cumple la regla. Excelente: al menos 90% con la cadera a 20° o menos de la línea.
+  // Perfecto: lo mismo, pero a 15° o menos. Desde 25° la cadera se ve doblada en los videos y fotos revisados.
+  // En las variantes recogidas la cadera va flectada por definición: se pide que no cambie.
+  // No ve la curva de la espalda ni el giro de la pelvis: el modelo no tiene puntos en la columna.
+  const F = {perfecta: 15, recta: 20, doblada: 25, quieto: 8, parte: 0.9, entrada: 15};
+  const RECOGIDAS = ['tuck','adv-tuck','super-adv-tuck'];
+  const estadoCadera = x => x <= F.perfecta ? 'perfecta' : x <= F.recta ? 'recta' : x <= F.doblada ? 'leve' : 'doblada';
+  const nivelForma = (p15, p20) => p15 >= F.parte ? 'perfecto' : p20 >= F.parte ? 'excelente' : null;
+  function medirForma(s, elem, vari, m){
+    const abierta = i => 180 - (vari==='una-pierna' ? Math.max(s.piernas[0].cadera[i], s.piernas[1].cadera[i]) : s.cadera[i]);
+    const parte = (I, regla) => I.filter(regla).length/Math.max(1, I.length), pct = x => Math.floor(x*100 + 1e-9);
+    if(m.tipo==='reps'){
+      const reps = m.reps.map(r=>{
+        if(RECOGIDAS.includes(r.piernas) || r.piernas==='una-pierna') return {cadera: null, estado: null, cumple: null, nivel: null};
+        const I = s.t.map((t, i)=>i).filter(i=>s.t[i] >= r.ini && s.t[i] <= r.fin);
+        const p15 = parte(I, i=>abierta(i) <= F.perfecta), p20 = parte(I, i=>abierta(i) <= F.recta);
+        const x = Math.round(percentil(I.map(abierta), 90));
+        return {cadera: x, estado: estadoCadera(x), cumple: pct(p20), nivel: nivelForma(p15, p20)};
+      });
+      const M = reps.filter(r=>r.cumple!=null);
+      return {reps, medibles: M.length, excelentes: M.filter(r=>r.nivel).length, perfectas: M.filter(r=>r.nivel==='perfecto').length,
+        cumple: M.length ? Math.floor(M.reduce((n, r)=>n + r.cumple, 0)/M.length) : null};
+    }
+    // Entrar y salir de la posición no es "moverse": se sacan los bordes mientras el tronco gira a más de F.entrada grados por
+    // segundo. Una caída lenta sí queda.
+    const giro = (i, d) => { let j = i; while(j+d >= m.a && j+d <= m.b && Math.abs(s.t[j]-s.t[i]) < 0.3) j += d; return Math.abs(s.tronco[j]-s.tronco[i])/Math.max(0.1, Math.abs(s.t[j]-s.t[i])); };
+    let A = m.a, B = m.b; while(A < B && giro(A, 1) > F.entrada) A++; while(B > A && giro(B, -1) > F.entrada) B--;
+    if(s.t[B]-s.t[A] < U.holdMin){ A = m.a; B = m.b; } // nunca se detuvo: se evalúa entero
+    const recogida = RECOGIDAS.includes(vari), centro = recogida ? tramoMed(s.cadera, {a: A, b: B}) : 0;
+    const desvio = i => recogida ? Math.abs(s.cadera[i]-centro) : abierta(i);
+    const I = []; for(let i=A; i<=B; i++) I.push(i);
+    // Inmóvil: la franja de F.quieto grados donde el tronco pasa más tiempo.
+    const T = I.map(i=>s.tronco[i]), orden = T.slice().sort((a, b)=>a-b); let base = orden[0], mas = 0;
+    for(let a=0, b=0; a<orden.length; a++){ while(b < orden.length && orden[b]-orden[a] <= F.quieto) b++; if(b-a > mas){ mas = b-a; base = orden[a]; } }
+    const quieto = i => s.tronco[i] >= base && s.tronco[i] <= base + F.quieto;
+    const p15 = parte(I, i=>quieto(i) && desvio(i) <= F.perfecta), p20 = parte(I, i=>quieto(i) && desvio(i) <= F.recta);
+    const x = recogida ? null : Math.round(mediana(I.map(abierta)));
+    return {cadera: x, estado: x==null ? null : estadoCadera(x), cumple: pct(p20), nivel: nivelForma(p15, p20),
+      evaluado: s.t[B]-s.t[A], cumpleCadera: pct(parte(I, i=>desvio(i) <= F.recta)), cumpleTronco: pct(parte(I, quieto)), movimiento: Math.round(percentil(T, 95)-percentil(T, 5))};
+  }
+
   // ---------- Reconocer el ejercicio ----------
   // Prueba cada elemento conocido contra las posturas medidas y se queda con los que aparecen de verdad. No es un modelo
   // entrenado: son reglas de forma, así que solo reconoce lo que está aquí. Devuelve una lista, primero lo que más dura:
-  // [{elem, vari, seg, m, doblados}]. Lista vacía = no calza con nada conocido.
+  // [{elem, vari, seg, m, doblados, duda, otra}]. Lista vacía = no calza con nada conocido.
   const R = {
     minHold: 0.8,     // segundos de un hold para nombrarlo
     minSubida: 0.35,  // segundos que toma al menos una subida de verdad; menos es un movimiento suelto
-    codoSuelto: {'front-lever': 95, planche: 125}, // aquí se busca también con los codos doblados (touch, victorian, agarres anchos)
-    separados: 0.5,   // distancia entre tobillos, en largos de tronco, para hablar de straddle
+    codoSuelto: {'front-lever': 95, planche: 125, 'back-lever': 125}, // aquí se busca también con los codos doblados (touch, victorian, agarres anchos)
     estirado: 140, doblado: 115 // codo en los dos extremos de una repetición
   };
-  const tramoMed = (a, h) => mediana(a.slice(h.a, h.b+1));
-  function piernasDe(datos, s, h){
-    const c = tramoMed(s.cadera, h), r = tramoMed(s.rodilla, h);
-    const sep = mediana(datos.puntos.slice(h.a, h.b+1).map(p=>p ? Math.hypot(p[27].x-p[28].x, p[27].y-p[28].y)/s.largoTronco : null));
-    if(c > 140 && r > 145) return sep > R.separados ? 'straddle' : 'full';
-    if(c > 140) return 'half';
-    return c < 95 ? 'tuck' : 'adv-tuck';
-  }
   // Cara hacia arriba o hacia abajo: distingue el front lever del back lever, que de perfil tienen la misma silueta.
   const bocaAbajo = (datos, s, h) => mediana(datos.puntos.slice(h.a, h.b+1).map(p=>p ? (p[0].y - (p[7].y+p[8].y)/2)/s.largoTronco : null)) > 0.04;
   const FILTROS = {
@@ -413,7 +535,9 @@
     fondo: s => (a, b, y) => s.tronco[a] < -35 && s.tronco[b] < -45 && y[a] > -0.1 && s.codo[a] < R.doblado && s.codo[b] > R.estirado && abajo('tobillo', 'muneca', b, s) > 0.4
   };
   // Mide como el ejercicio indicado. Si con los codos estirados casi no aparece, prueba aceptándolos doblados y lo avisa.
-  function medirComo(s, elem, vari){
+  function medirComo(s, elem, vari){ const x = medirSinForma(s, elem, vari); x.m.forma = medirForma(s, elem, vari, x.m); return x; }
+  function medirSinForma(s, elem, vari){
+    if(elem==='hspu') return {m: medirHspu(s, vari), doblados: false};
     if(!HOLDS[elem]) return {m: medirReps(s, elem, vari), doblados: false};
     let m = null, n = null, error;
     try{ m = medirHold(s, elem, vari); }catch(e){ error = e; }
@@ -422,27 +546,48 @@
     if(!m) throw error;
     return {m, doblados: false};
   }
-  function reconocer(datos, s){
+  function reconocer(datos, s){ const T = reconocerTodo(datos, s); T.forEach(x=>{ x.m.forma = medirForma(s, x.elem, x.vari, x.m); }); return T; }
+  function reconocerTodo(datos, s){
     const L = [];
     for(const elem of Object.keys(HOLDS)) try{
       const suelto = R.codoSuelto[elem] || U.codoMin, h = medirHold(s, elem, null, suelto);
       if(h.seg < R.minHold || (elem==='front-lever' && bocaAbajo(datos, s, h))) continue;
-      const vari = elem==='handstand' ? null : piernasDe(datos, s, h);
+      const pi = elem==='handstand' ? {vari: null, duda: false} : piernasDe(s, h), vari = pi.vari;
       let x = null; try{ x = medirComo(s, elem, vari); }catch(e){}
       if(!x || x.m.seg < 0.5*h.seg) x = {m: h, doblados: tramoMed(s.codo, h) <= U.codoMin}; // la variante no se ve clara
-      L.push({elem, vari, seg: x.m.seg, m: x.m, doblados: x.doblados});
+      L.push({elem, vari, seg: x.m.seg, m: x.m, doblados: x.doblados, duda: pi.duda, otra: pi.otra || null});
+    }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
+    // Back lever inclinado ("vertical"): solo si no llegó a la horizontal y se sostuvo; si no, es la bajada.
+    if(!L.some(x=>x.elem==='back-lever')) try{
+      const m = medirHold(s, 'back-lever', 'vertical', R.codoSuelto['back-lever']);
+      if(m.seg >= 1.2) L.push({elem: 'back-lever', vari: 'vertical', seg: m.seg, m, doblados: tramoMed(s.codo, m) <= U.codoMin, duda: false, otra: null});
     }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
     for(const [elem, vari] of [['tiron','muscle-up'],['tiron','dominada'],['empuje','flexion'],['empuje','fondo']]) try{
       const forma = FILTROS[vari](s), m = medirReps(s, elem, vari, (a, b, y)=>s.t[b]-s.t[a] >= R.minSubida && forma(a, b, y));
       const seg = m.reps.reduce((n, r)=>n + 2*(r.fin-r.ini), 0); // subida y bajada
       if(seg >= R.minHold) L.push({elem, vari, seg, m, doblados: false});
     }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
-    return L.sort((a, b)=>b.seg-a.seg);
+    // Una HSPU siempre pasa por el handstand: si hay reps van primero, y el handstand queda solo si además se sostuvo quieto.
+    const E = [];
+    for(const vari of ['hspu-90','hspu']) try{
+      const m = medirHspu(s, vari); E.push({elem: 'hspu', vari, seg: m.reps.reduce((n, r)=>n + r.fin-r.ini, 0), m, doblados: false});
+    }catch(e){ if(!(e instanceof ErrorDetector)) throw e; }
+    L.sort((a, b)=>b.seg-a.seg);
+    if(!E.length) return L;
+    const quieto = tramoMasLargo(s, i=>HOLDS.handstand(s)(i) && s.codo[i] > U.codoMin && s.tronco[i] > 75);
+    return [...E.sort((a, b)=>b.seg-a.seg), ...L.filter(x=>x.elem!=='handstand' || (quieto && quieto.seg >= 1.5))];
   }
 
-  const medir = (s, elemento, variante) => HOLDS[elemento] ? medirHold(s, elemento, variante) : medirReps(s, elemento, variante);
+  // El usuario dice el truco y aquí se decide la progresión. Devuelve {r, otros}: r es ese truco con su variante (null si no
+  // aparece en el video) y otros, lo demás que se vio, para poder decir "no vi un front lever, parece un back lever".
+  function reconocerEn(datos, s, elem){
+    const T = reconocer(datos, s), r = T.find(x=>x.elem===elem) || null;
+    return {r, otros: T.filter(x=>x!==r)};
+  }
 
-  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, abrirArchivo, cerrarVideo, leerVideo, hayMasPersonas, serieCuerpo, medir, medirComo, reconocer, sePisa, mediana, movil, percentil, savgol, angulo};
+  const medir = (s, elemento, variante) => elemento==='hspu' ? medirHspu(s, variante) : HOLDS[elemento] ? medirHold(s, elemento, variante) : medirReps(s, elemento, variante);
+
+  const api = {VERSION_REGLAS, ARCHIVOS, U, FPS, MAX_SEG, ErrorDetector, estaDescargado, preparar, abrirArchivo, cerrarVideo, leerVideo, hayMasPersonas, serieCuerpo, medir, medirForma, medirComo, reconocer, reconocerEn, sePisa, mediana, movil, percentil, savgol, angulo};
   raiz.DetectorTecnica = api;
   if(typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

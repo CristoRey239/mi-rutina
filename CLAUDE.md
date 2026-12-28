@@ -68,10 +68,14 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 - Analiza un video en el propio dispositivo (MediaPipe); **el video nunca sale de ahí**, solo se guardan números. Para uso ocasional: calidad del elemento y recordatorios, no para registrar series.
 - `@mediapipe/tasks-vision` **fijo en 0.10.35**: desde 1.0.0 envía métricas de uso a Google; no subir sin revisar. Descarga única de 21 MB (o 42 MB, modelo preciso), verificada con SHA-256 y guardada en la caché `mirutina-detector-0.10.35`.
 - Umbrales en `U` de `detector.js`; si cambian las reglas, subir `VERSION_REGLAS`. No ajustar umbrales solo para que calce un video.
-- Verificado con video real solo front lever half y full. El resto está "En prueba": muestra mediciones, sin veredicto. No evaluar escápulas ni activación muscular; el codo no se usa para corregir. `DET_GESTOS` son recordatorios generales, no medidos.
+- Verificado (con veredicto): front lever tuck, adv, super adv, half y full. El resto está "En prueba": mediciones y forma, sin veredicto. No evaluar escápulas ni activación muscular; el codo no se usa para corregir. `DET_GESTOS` son recordatorios generales, no medidos.
 - La GPU de algunos Android no detecta a nadie sin avisar: se compara con CPU. El resultado se reproduce con cuadros guardados en memoria, porque reabrir el video quedaba en negro.
-- **Reconocer mi ejercicio** (primera opción, `det.auto`): `reconocer()` de `detector.js` prueba cada elemento con reglas de forma (`R`, `FILTROS`, `piernasDe`) y devuelve lo que vio, primero lo que más dura. Si nada calza dice que no lo reconoce; nunca adivina. Se corrige en el resultado sin releer el video (`detElegirEs` → `medirComo`), hasta guardar. Con codos doblados mide igual, pero sin veredicto (`doblados`).
-- Reconocimiento probado con 11 videos reales (front lever, planche, handstand, combos y uno sin ejercicio); dominadas, muscle up, flexiones y fondos solo con datos simulados. Pendientes, esperan videos del usuario: muscle up en L, front lever SAT, planche maltese.
+- **Reglas v4** (dic-2026, del paquete `detector-v4/` del usuario). Elementos: front lever, planche, back lever, handstand, HSPU (`hspu`, `hspu-90`) y muscle up. `node detector-v4/probar.js` corre 41 casos con puntos ya leídos: deben salir todos "OK" después de tocar `detector.js`.
+- **Dominadas, flexiones y fondos no se ofrecen ni se reconocen** (decisión del usuario: sin videos que verifiquen sus reglas). El motor aún las mide, pero la pantalla las filtra (`detOfrecido`); en `DET_TODOS` siguen (`fuera`, `oculto`) para mostrar análisis antiguos. Para reponerlas: videos, casos en `probar.js` y pasarlas a `vars`.
+- **Reconocer mi ejercicio** (primera opción, `reconocer`) o elegir solo el truco (`reconocerEn`): la progresión siempre la decide el detector (`piernasDe`). Si el truco no aparece dice qué vio; nunca adivina. Al final pregunta «¿Es la progresión correcta?» (opcional; `otra` = variante vecina, `duda` = no se ven las dos piernas). Corregir (`detElegirEs` → `medirComo`) no relee el video; si lo elegido no calza con los puntos, avisa y deja la medida anterior. Con codos doblados mide igual, sin veredicto (`doblados`).
+- **HSPU**: el resultado guardado son las reps completas; las que no llegan abajo van aparte. Las piernas de cada rep "a 90" se corrigen sin volver a medir.
+- **Forma** (`medirForma`): cadera sin doblar y tronco quieto, en % del tiempo. Límites del usuario: 15° perfecto, 20° excelente, 90% del tiempo; el de 8° de movimiento del tronco es provisorio. Va en `mediciones.forma` y, en la hoja, dentro de `consejo` (sin columnas nuevas).
+- Falta verificar: straddle (una foto de front lever en diagonal; de perfil no se distingue de full y se pregunta); back lever (un solo video, full; tuck, una pierna, half y vertical con fotos; adv y super adv usan los ángulos de planche y front lever); front lever tuck, adv y super adv (movimiento de los videos full y half, piernas con fotos); HSPU a 90 con piernas que no sean full; cada variante de planche tiene un solo video. Pendientes, esperan videos del usuario: muscle up en L, front lever SAT, planche maltese.
 - Historial en `calistenia_detector`; se envía a la hoja `Detector` al guardar. Los videos de prueba no van a git.
 
 ## Diseño
@@ -94,7 +98,7 @@ npm install          # solo la primera vez
 - Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-23 (rediseño, rama `rediseno-web`).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-28 (Detector v4, rama `rediseno-web`).
 
 ## Web solo con el Detector (para compartir con amigos)
 
@@ -120,6 +124,8 @@ npm install          # solo la primera vez
 - 23-dic: rediseño web completo en la rama `rediseno-web` (etapas 1 a 6, según `rediseno/PROMPT.md`). Publicado en Netlify y compilado en APK el mismo día. En `MainActivity`, Atrás vuelve dentro de la app (usa el historial web de `ajustarAtras`) y desde el Inicio la deja en segundo plano.
 
 - 28-dic: Inicio muestra el día del calendario; la duración sale de `duracionTexto` en Inicio y en Tu sesión, y lo que falta de `tiempoRestante` (reparte la duración del plan); registros al cambiar de plan (ver abajo).
+
+- 28-dic (tarde): Detector con reglas v4: back lever, HSPU, más progresiones, forma y elegir solo el truco. Se quitaron dominadas, flexiones y fondos.
 
 ## Registros y cambio de plan
 
