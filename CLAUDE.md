@@ -98,7 +98,7 @@ npm install          # solo la primera vez
 - Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
 - Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-29 (botón «Ver cómo se hace», rama `rediseno-web`).
+- También hay que republicarla después de cambiar `www/`. **Pendiente de publicar: el botón «Ver cómo se hace»** (29-dic: Netlify omitió la publicación por créditos agotados, «credit usage exceeded»). Última publicación: 2026-12-28 (Detector v4, rama `rediseno-web`).
 
 ## Web solo con el Detector (para compartir con amigos)
 
