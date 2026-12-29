@@ -968,6 +968,8 @@
     box-shadow:4px 4px 9px rgba(0,0,0,.28), -3px -3px 7px rgba(255,255,255,.8), inset 1px 1px 0 rgba(255,255,255,.094), inset 2px 2px 0 rgba(255,255,255,.094);
   }
   .ej .rest-btn{ width:100%; margin:2px 0 14px; }
+  .ver-ej{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:2px 0 14px; padding:8px 18px; border:2px solid var(--negro); border-radius:24px; color:var(--negro); font-size:15px; font-weight:750; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .ver-ej .ico-l{ width:20px; height:20px; } .ver-ej:active{ background:rgba(11,11,13,.12); } .ver-ej:focus-visible{ outline:3px solid var(--negro); outline-offset:3px; }
   .ej .rest-btn .ico-l{ color:var(--accent); }
   .ej .rest-btn:active, .ej .metro-play:active{ box-shadow:inset 1px 1px 0 rgba(0,0,0,.438), inset 2px 2px 0 rgba(0,0,0,.438), inset 3px 3px 0 rgba(0,0,0,.438), inset 4px 4px 0 rgba(0,0,0,.438), inset -1px -1px 0 rgba(255,255,255,.073), inset -2px -2px 0 rgba(255,255,255,.073); }
   .ej .metro-play.on{ background:var(--accent); color:var(--negro); }
@@ -1284,6 +1286,7 @@
   .mov-ej > summary::after{ content:""; flex:none; width:7px; height:7px; margin-top:-4px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
   .mov-ej[open] > summary::after{ margin-top:4px; transform:rotate(225deg); }
   .mov-ej p{ margin:0; padding:0 14px 14px; font-size:14.5px; line-height:1.5; }
+  .mov-ej .ver-ej{ margin:0 14px 14px; }
   .mov-pie{ margin:4px 4px 0; font-size:14px; line-height:1.5; color:var(--text-muted); }
   .mov summary:focus-visible, .man-sec > summary:focus-visible{ outline:3px solid var(--text); outline-offset:3px; }
 
@@ -3229,6 +3232,12 @@
   }
   el('articuloBody').addEventListener('input', e=>{ if(e.target.closest('.gtg')) el('gtgRes').innerHTML = gtgRes(el('gtgMax').value, el('gtgSeries').value); });
 
+  // «Ver cómo se hace»: abre YouTube buscando el ejercicio por su nombre, sin el prefijo del bloque ("A1. ") ni "TEST".
+  function verEjecucion(nombre, tema){
+    const n = String(nombre==null ? '' : nombre).replace(/^\s*[A-Za-z]\d+[.)]\s*/, '').replace(/^TEST\s+/, '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+    return n ? `<a class="ver-ej" href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + ' ' + tema)}" target="_blank" rel="noopener noreferrer" aria-label="Ver cómo se hace ${escapeHtml(n)} en YouTube"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>Ver cómo se hace</a>` : '';
+  }
+
   // ---------- Movilidad: ejercicios por zona ----------
   const ZONAS_MOVILIDAD = [
     {zona: 'Muñecas', ej: [
@@ -3254,7 +3263,7 @@
   ];
   // Una zona abierta a la vez; dentro, cada ejercicio muestra su descripción al tocarlo.
   el('movilidadBody').innerHTML = ZONAS_MOVILIDAD.map(z=>`<details class="mov" name="mov-zona"><summary><span><b>${z.zona}</b><small>${z.ej.length} ejercicios</small></span></summary>
-      <div class="mov-lista">${z.ej.map(([n, dosis, desc])=>`<details class="mov-ej"><summary>${n}</summary><p><b>${dosis}.</b> ${desc}</p></details>`).join('')}</div></details>`).join('')
+      <div class="mov-lista">${z.ej.map(([n, dosis, desc])=>`<details class="mov-ej"><summary>${n}</summary><p><b>${dosis}.</b> ${desc}</p>${verEjecucion(n, 'movilidad')}</details>`).join('')}</div></details>`).join('')
     + '<p class="mov-pie">Tirantez leve sí, dolor no. Si algo duele, para; y si se mantiene, consulta a un profesional de la salud.</p>';
 
   // ⓘ junto al RIR: explica qué es, sin abrir ni cerrar la tarjeta.
@@ -3606,6 +3615,7 @@
       const restSec = parseTimeToSeconds(ex.descansoEntreSeries);
       const info = `
         ${conTexto(ex.descripcion) && ex.tecnica ? `<div class="tecnica-line"><b>Técnica:</b> ${mdInline(ex.tecnica)}</div>` : ''}
+        ${verEjecucion(ex.nombre, 'calistenia')}
         ${ex.progresion ? `<div class="ex-extra"><div class="lbl">${ico('progreso')}Progresión</div>${progresionHtml(ex.progresion, d.semana)}</div>` : ''}
         ${arr(ex.cortes).length ? `<div class="ex-extra cortes"><div class="lbl">${ico('corte')}Corta la serie si…</div><ul>${arr(ex.cortes).map(c=>`<li>${md(c)}</li>`).join('')}</ul></div>` : ''}
         ${isObj(ex.test) && typeof ex.test.id==='string' ? `<div class="ex-extra test-box">${testBoxHtml(ex)}</div>` : ''}
