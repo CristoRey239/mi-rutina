@@ -93,12 +93,13 @@ npm install          # solo la primera vez
 
 `build-apk.ps1` es el equivalente antiguo de Windows. El APK para celulares reales sale de `build-apk.sh`, no del botón Run (Run marcaba `testOnly`; ahora `android.injected.testOnly=false` en `android/gradle.properties` lo evita). Después de cambiar `www/` siempre hay que volver a compilar el APK.
 
-## Versión web (Netlify)
+## Versión web (GitHub Pages)
 
-- Publicada en https://cheery-salmiakki-608448.netlify.app (site id `f4983af7-536d-4a90-a8e9-759c38756b85`).
-- Se sube **solo el contenido de `www/`** (index.html en la raíz del sitio). Con el MCP de Netlify: `deploy-site` con ese site id, y correr el comando que entrega **dentro de `www/`**. Después borrar `www/.netlify/` (lo crea el comando; no debe ir al APK ni a git).
+- Publicada en https://cristorey239.github.io/mi-rutina/ desde el 2026-12-29. El sitio anterior de Netlify (cheery-salmiakki) se borró por accidente y la cuenta agotó sus créditos gratis (15 por publicación, 300 al mes): no usar Netlify para la app.
+- Es la rama `gh-pages` del repositorio público `CristoRey239/mi-rutina`, solo con el contenido de `www/` más `.nojekyll`. Para publicar: clonar esa rama en una carpeta temporal, reemplazar todo por `git archive HEAD:www`, commit con el correo `noreply` de GitHub y push a `gh-pages`. Después comparar los archivos con `curl` (la caché dura hasta 10 min).
+- Si el repositorio se vuelve privado, la web gratis deja de funcionar. No poner ahí la web del Detector: compartiría datos y caché con la app (mismo dominio).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. **Pendiente de publicar: el botón «Ver cómo se hace»** (29-dic: Netlify omitió la publicación por créditos agotados, «credit usage exceeded»). Última publicación: 2026-12-28 (Detector v4, rama `rediseno-web`).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-29 (botón «Ver cómo se hace»).
 
 ## Web solo con el Detector (para compartir con amigos)
 
