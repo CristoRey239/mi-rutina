@@ -99,7 +99,7 @@ npm install          # solo la primera vez
 - Es la rama `gh-pages` del repositorio público `CristoRey239/mi-rutina`, solo con el contenido de `www/` más `.nojekyll`. Para publicar: clonar esa rama en una carpeta temporal, reemplazar todo por `git archive HEAD:www`, commit con el correo `noreply` de GitHub y push a `gh-pages`. Después comparar los archivos con `curl` (la caché dura hasta 10 min).
 - Si el repositorio se vuelve privado, la web gratis deja de funcionar. No poner ahí la web del Detector: compartiría datos y caché con la app (mismo dominio).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-29 (botón «Ver cómo se hace»).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-30 («Mi entrenador»).
 
 ## Web solo con el Detector (para compartir con amigos)
 
