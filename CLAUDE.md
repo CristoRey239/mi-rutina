@@ -108,7 +108,7 @@ npm install          # solo la primera vez
 
 ## Mi entrenador (dic-2026)
 
-- El usuario les manda planes a sus amigos y recibe sus registros. Script aparte: `google-sheets/Entrenador.gs` (guía en `GUIA-ENTRENADOR.md`), en una hoja «Atletas» suya; por atleta crea en Drive una carpeta con `Plan/`, `Registros/` y su planilla. **Si cambian las columnas o la hoja Detector de `Code.gs`, cambiarlas también ahí.**
+- El usuario les manda planes a sus amigos y recibe sus registros. Script aparte: `google-sheets/Entrenador.gs` (guía en `GUIA-ENTRENADOR.md`), en una hoja «Atletas» suya; por atleta usa la carpeta de Drive y la planilla que ya tenga (o las crea): subcarpeta `Plan/`, y los registros completos quedan sueltos en su carpeta. **Si cambian las columnas o la hoja Detector de `Code.gs`, cambiarlas también ahí.**
 - Invitación = URL `/exec?codigo=…`, se pega en Ajustes → Mi entrenador (`calistenia_entrenador`). No hay URL ni códigos en el repositorio, que es público.
 - La app pregunta por un plan al abrir y al volver a ella (máx. cada 10 min): `buscarPlan` → aviso `planNuevoHtml` en Inicio y Ajustes. Nunca carga sin un toque. La versión es el MD5 del archivo (`visto`).
 - «Enviar mi registro completo» manda el respaldo sin fotos ni conexiones, solo cuando el atleta lo confirma. Si no tenía otra planilla, la misma invitación queda como `calistenia_sheetsUrl`.

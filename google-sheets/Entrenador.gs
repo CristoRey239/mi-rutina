@@ -3,10 +3,10 @@
  * Entrega a cada atleta su plan, recibe su registro completo y guarda sus entrenamientos en una planilla propia.
  * Es aparte de Code.gs (ese es para la planilla personal de cada uno). Instalación: GUIA-ENTRENADOR.md.
  *
- * Todo queda en tu Google Drive, en "Mi Rutina - Atletas / <nombre>":
- *   Plan/       deja aquí el .json del plan. La app recibe siempre el último que subiste.
- *   Registros/  aquí llegan los registros completos que envía el atleta.
- *   Entrenamientos - <nombre>   planilla con sus entrenamientos y análisis del Detector.
+ * Todo queda en la carpeta de Drive de cada atleta (una que ya tengas, o una nueva en "Mi Rutina - Atletas"):
+ *   Plan/          deja aquí el .json del plan. La app recibe siempre el último que subiste.
+ *   su planilla    entrenamientos (hoja "Registro") y análisis (hoja "Detector"). Si ya hay una en la carpeta, usa esa.
+ *   registro ….json   los registros completos que envía el atleta.
  * Para quitarle el acceso a alguien, borra su fila en la hoja "Atletas".
  */
 
@@ -33,20 +33,45 @@ function agregarAtleta() {
   }
   var p = ui.prompt('Agregar atleta', 'Nombre:', ui.ButtonSet.OK_CANCEL), nombre = p.getResponseText().trim();
   if (p.getSelectedButton() !== ui.Button.OK || !nombre) return;
-  crearAtleta(nombre, url);
-  ui.alert('Listo. Copia la invitación de ' + nombre + ' desde la hoja "Atletas" y mándasela solo a esa persona.');
+  var c = ui.prompt('Carpeta de ' + nombre, 'Pega el link de su carpeta de Drive. Déjalo vacío para crear una nueva:', ui.ButtonSet.OK_CANCEL);
+  if (c.getSelectedButton() !== ui.Button.OK) return;
+  var carpeta = null, planilla = null, link = c.getResponseText().trim();
+  if (link) {
+    try { carpeta = DriveApp.getFolderById(idDe(link)); } catch (err) { ui.alert('No pude abrir esa carpeta. Copia el link desde Drive, con la carpeta abierta.'); return; }
+    var hay = planillasDe(carpeta);
+    if (hay.length === 1) planilla = hay[0];
+    if (hay.length > 1) {
+      var q = ui.prompt('Hay varias planillas', 'En la carpeta hay ' + hay.length + ' planillas. Pega el link de la que guarda sus entrenamientos:', ui.ButtonSet.OK_CANCEL);
+      if (q.getSelectedButton() !== ui.Button.OK) return;
+      planilla = hay.filter(function (f) { return f.getId() === idDe(q.getResponseText()); })[0];
+      if (!planilla) { ui.alert('Ese link no es de una planilla de la carpeta. No se agregó a nadie.'); return; }
+    }
+  }
+  crearAtleta(nombre, url, carpeta, planilla);
+  ui.alert('Listo. ' + (planilla ? 'Se usará su planilla "' + planilla.getName() + '".' : 'Se creó una planilla nueva.') +
+    '\n\nCopia la invitación de ' + nombre + ' desde la hoja "Atletas" y mándasela solo a esa persona.');
 }
 
-function crearAtleta(nombre, url) {
-  var props = PropertiesService.getScriptProperties(), idRaiz = props.getProperty('CARPETA');
-  var raiz = idRaiz ? DriveApp.getFolderById(idRaiz) : DriveApp.createFolder('Mi Rutina - Atletas');
-  if (!idRaiz) props.setProperty('CARPETA', raiz.getId());
-  var carpeta = raiz.createFolder(nombre);
-  carpeta.createFolder('Plan');
-  carpeta.createFolder('Registros');
-  var ss = SpreadsheetApp.create('Entrenamientos - ' + nombre);
-  ss.getSheets()[0].setName('Registro').appendRow(COLUMNAS);
-  DriveApp.getFileById(ss.getId()).moveTo(carpeta);
+function planillasDe(carpeta) {
+  var it = carpeta.getFilesByType(MimeType.GOOGLE_SHEETS), r = [];
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) r.push(f); }
+  return r;
+}
+
+// Con carpeta y planilla usa las que ya existen, sin borrar ni mover nada. Lo que falte, lo crea.
+function crearAtleta(nombre, url, carpeta, planilla) {
+  if (!carpeta) {
+    var props = PropertiesService.getScriptProperties(), idRaiz = props.getProperty('CARPETA');
+    var raiz = idRaiz ? DriveApp.getFolderById(idRaiz) : DriveApp.createFolder('Mi Rutina - Atletas');
+    if (!idRaiz) props.setProperty('CARPETA', raiz.getId());
+    carpeta = raiz.createFolder(nombre);
+  }
+  carpetaPlan(carpeta);
+  var ss = planilla ? SpreadsheetApp.openById(planilla.getId()) : SpreadsheetApp.create('Entrenamientos - ' + nombre);
+  if (!planilla) {
+    ss.getSheets()[0].setName('Registro').appendRow(COLUMNAS);
+    DriveApp.getFileById(ss.getId()).moveTo(carpeta);
+  }
   var codigo = Utilities.getUuid().replace(/-/g, ''); // imposible de adivinar
   hojaAtletas().appendRow([limpio(nombre), codigo, carpeta.getUrl(), ss.getUrl(),
     'Abre Mi Rutina, entra a Ajustes → Mi entrenador, pega este mensaje completo y toca Conectar: ' + url + '?codigo=' + codigo, '', '']);
@@ -70,9 +95,9 @@ function buscarAtleta(e) {
   return null;
 }
 function idDe(url) { return (String(url).match(/[-\w]{25,}/) || [''])[0]; }
-function sub(atleta, nombre) {
-  var c = DriveApp.getFolderById(atleta.carpeta), it = c.getFoldersByName(nombre);
-  return it.hasNext() ? it.next() : c.createFolder(nombre);
+function carpetaPlan(c) {
+  var it = c.getFoldersByName('Plan');
+  return it.hasNext() ? it.next() : c.createFolder('Plan');
 }
 function anotar(atleta, col) { hojaAtletas().getRange(atleta.fila, col).setValue(new Date()); }
 
@@ -89,7 +114,7 @@ function doGet(e) {
   return responder(r);
 }
 function ultimoPlan(a) {
-  var it = sub(a, 'Plan').getFiles(), mejor = null, cuando = 0;
+  var it = carpetaPlan(DriveApp.getFolderById(a.carpeta)).getFiles(), mejor = null, cuando = 0;
   while (it.hasNext()) {
     var f = it.next();
     if (f.isTrashed() || !/\.(json|txt)$/i.test(f.getName())) continue;
@@ -106,7 +131,7 @@ function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   if (data.tipo === 'registro-completo') {
     var nombre = 'registro ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm.ss') + '.json';
-    sub(a, 'Registros').createFile(nombre, JSON.stringify(data.respaldo), 'application/json');
+    DriveApp.getFolderById(a.carpeta).createFile(nombre, JSON.stringify(data.respaldo), 'application/json');
     anotar(a, COL_REGISTRO);
     return responder({ status: 'ok', recibido: 'registro-completo' });
   }

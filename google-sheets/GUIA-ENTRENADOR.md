@@ -15,17 +15,18 @@ Se hace una sola vez, en un computador, con tu cuenta de Google.
 ## Agregar un atleta
 
 1. Menú **Mi Rutina → Agregar atleta** (la primera vez te pide la URL del paso 6) y escribe su nombre.
-2. En la hoja «Atletas» copia su **Invitación** y mándasela solo a esa persona.
-3. En su app: **Ajustes → Mi entrenador**, pega el mensaje y toca **Conectar**.
+2. Pega el link de su carpeta de Drive, si ya tienes una. Si adentro está su planilla, se sigue usando esa misma, sin borrar nada. Si lo dejas vacío, se crean una carpeta y una planilla nuevas.
+3. En la hoja «Atletas» copia su **Invitación** y mándasela solo a esa persona.
+4. En su app: **Ajustes → Mi entrenador**, pega el mensaje y toca **Conectar**. Si ya guardaba en su planilla y la app pregunta si quiere cambiarla, que toque **Aceptar**.
 
 ## Enviar un plan
 
-Abre la carpeta del atleta (el link está en la hoja «Atletas»), entra a **Plan** y sube el archivo `.json`. Al abrir la app con internet verá «Tienes un plan nuevo». Siempre vale el último archivo que subiste.
+Abre la carpeta del atleta (el link está en la hoja «Atletas»), entra a la subcarpeta **Plan** (se crea sola) y sube el archivo `.json`. Al abrir la app con internet verá «Tienes un plan nuevo». Siempre vale el último archivo que subiste.
 
 ## Recibir
 
-- **Entrenamientos:** cada vez que guarda uno, llega a su planilla «Entrenamientos - Nombre».
-- **Registro completo:** cuando toca **Enviar mi registro completo**, llega un archivo a su carpeta **Registros**.
+- **Entrenamientos:** cada vez que guarda uno, llega a su planilla, en la hoja «Registro».
+- **Registro completo:** cuando toca **Enviar mi registro completo**, llega un archivo `registro (fecha).json` a su misma carpeta.
 
 ## Quitar el acceso
 
