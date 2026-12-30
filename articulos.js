@@ -685,8 +685,9 @@ window.ARTICULOS = [
       {
         "titulo": "El formato JSON",
         "contenido": [
-          "JSON es un texto ordenado con llaves y comillas. No tienes que escribirlo: el prompt ya se lo explica a la IA. Sirve conocerlo si quieres corregir algo a mano. Se arma así: plan → semanas → días → ejercicios.",
+          "JSON es un texto ordenado con llaves y comillas. No tienes que escribirlo: el prompt ya se lo explica a la IA. Sirve conocerlo si quieres corregir algo a mano. Primero va tu ficha, con tus datos y marcas, y después el plan: semanas → días → ejercicios. Al cargarlo, la app te muestra qué cambia en tu ficha antes de guardarlo.",
           { "tabla": { "cab": ["Dato", "Cómo va"], "filas": [
+            ["ficha", "Tus skills, disponibilidad y marcas con fecha"],
             ["fechaInicio", "\"2026-11-02\", siempre un lunes"],
             ["dias", "7 por semana, con los de descanso"],
             ["intensidad", "\"alta\", \"media\" o \"baja\""],
@@ -928,6 +929,28 @@ RESUMEN DEL PASO 2 (corto): objetivo de cada semana, qué se entrena cada día, 
 Responde SOLO con el JSON: sin texto antes ni después, sin comentarios y sin «…» ni «repetir semana 1». Escribe todas las semanas y todos los días completos. Si no cabe en una respuesta, avísame antes y haz un plan de menos semanas. Este es un ejemplo del formato (muestra 2 días; tú escribe 7 por semana):`,
 
   "ejemplo": `{
+  "ficha": {
+    "datos": { "nombre": "Ana", "edad": 25, "pesoKg": 62.5, "estaturaCm": 165 },
+    "objetivo": {
+      "tipos": ["skills", "fuerza"],
+      "principal": "skills",
+      "skills": [{ "id": "front-lever", "nivel": "tuck" }]
+    },
+    "experiencia": {
+      "tiempoEntrenando": "1-2a",
+      "skillsActuales": [{ "id": "handstand", "nivel": "libre-10" }]
+    },
+    "disponibilidad": {
+      "dias": [{ "dia": "lunes", "lugar": "parque" }],
+      "minutosPorSesion": 60,
+      "equipamientoPorLugar": { "parque": ["barra-alta", "bandas"] },
+      "bandas": [{ "color": "Verde", "resistenciaKg": 15 }]
+    },
+    "marcas": [
+      { "id": "dominadas-max", "valor": 8, "unidad": "reps", "fecha": "2026-10-30" },
+      { "id": "skill-front-lever", "nivel": "tuck", "valor": 10, "unidad": "s", "fecha": "2026-10-30" }
+    ]
+  },
   "programa": "Fuerza base y front lever",
   "fechaInicio": "2026-11-02",
   "manual": {
@@ -1026,6 +1049,16 @@ Responde SOLO con el JSON: sin texto antes ni después, sin comentarios y sin «
   ]
 }`,
 
+  // Los id válidos se agregan solos desde la app (idsFicha en index.html).
+  "ficha": `LA FICHA (VA PRIMERO EN EL JSON)
+Empieza el JSON con "ficha", antes de "programa". Con ella la app completa o actualiza mi ficha de atleta.
+- Escribe solo lo que sabes de mí. Lo que no sepas, omítelo: no inventes ni pongas null.
+- "experiencia.skillsActuales": las skills que ya logro, con mi nivel de hoy. "objetivo.skills": las que quiero lograr (máximo 3, en orden de prioridad), también con mi nivel de hoy.
+- "disponibilidad.dias": todos los días que entreno, cada uno con su lugar.
+- "marcas": mis máximos, cada uno con "id", "valor", "unidad" ("reps" o "s") y la "fecha" real en que lo hice. Ids: dominadas-max, fondos-max, flexiones-max, pike-max, mu-max, sentadillas-max (reps), hollow-max y lsit-max (s). Para una skill usa "skill-" y su id, más "nivel". Si no sé la fecha exacta, pregúntame. No pongas marcas estimadas.
+- No incluyas datos de salud en "ficha".
+- Usa estos valores tal cual:`,
+
   "reglas": `REGLAS DEL JSON
 1. Cada semana trae 7 días seguidos, de lunes a domingo, incluidos los de descanso ("descanso": true, sin ejercicios). "fechaInicio" (AAAA-MM-DD) es el lunes de la semana 1.
 2. "semana" y "dia" son números enteros. "series" es un entero, o null si no hay series fijas.
@@ -1040,7 +1073,8 @@ Responde SOLO con el JSON: sin texto antes ni después, sin comentarios y sin «
 11. "test" solo en ejercicios de test: el mismo "id" cada vez que se repite ese test y "etiqueta" con la semana ("S1", "S5").
 12. "banda" solo si se usa una; su "sugerida" debe existir en "manual.bandas". Si no hay bandas, omite las dos cosas.
 13. Si un ejercicio va con metrónomo, agrega "metronomo": { "bpm": 60, "subida": 1, "bajada": 1 }. Para calcular las repeticiones desde un test suma "porcentaje", "testRef" (el "id" del test) y "etiquetaRef" (su etiqueta).
-14. Comillas dobles, números y true/false sin comillas, sin comas finales. Antes de responder, revisa que el JSON sea válido y que cada semana tenga 7 días.`,
+14. Comillas dobles, números y true/false sin comillas, sin comas finales. Antes de responder, revisa que el JSON sea válido y que cada semana tenga 7 días.
+15. El orden es: "ficha", "programa", "fechaInicio", "manual" y "semanas".`,
 
   "ajuste": `Terminé un bloque del plan que hiciste para la app «Mi Rutina» y quiero que prepares el siguiente.
 
@@ -1051,6 +1085,7 @@ Te pego abajo mi registro (columnas: fecha, semana, día, nombre del día, ejerc
 3. Pregúntame lo que falte: dolores nuevos, cambios de horario, sueño y si mantengo el objetivo.
 4. Muéstrame un resumen del bloque nuevo y espera mi «dale».
 5. Entrega SOLO el JSON completo, con el mismo formato del plan anterior y la nueva "fechaInicio". Usa los mismos "id" en los tests para poder comparar.
+6. Empieza el JSON con "ficha" y pon lo nuevo: las skills que desbloqueé o en las que subí de nivel, y mis nuevos máximos en "marcas", con la fecha del registro en que los hice.
 
 MI REGISTRO:
 `
