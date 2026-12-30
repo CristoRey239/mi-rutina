@@ -485,6 +485,10 @@
   .settings-view details{ margin-top:12px; border-top:1px solid rgba(255,255,255,0.06); }
   .set-tip{ font-size:12px; color:var(--text-faint); line-height:1.5; margin:10px 0 0; }
   .set-tip b{ color:var(--text-muted); }
+  .ent-nuevo b{ display:block; margin-bottom:4px; font-size:19px; font-weight:800; color:var(--text); }
+  .ent-nuevo .save-btn{ width:100%; margin-top:14px; }
+  .ent-mas{ display:flex; justify-content:center; gap:10px; margin-top:6px; }
+  .ent-mas button{ min-height:44px; padding:0 14px; border:none; background:none; color:inherit; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
   .set-status{ font-size:12.5px; margin-top:6px; min-height:16px; color:var(--text-muted); }
   .set-status.ok{ color:var(--mint-on-dark); }
   .set-status.err{ color:var(--danger); }
@@ -1498,6 +1502,10 @@
         </div>
       </details>
       </div></details>
+      <details class="aj" id="ajEntrenador"><summary><span class="aj-txt"><b>Mi entrenador</b><small id="entInfo"></small></span></summary><div class="aj-cuerpo">
+      <div id="entBox"></div>
+      <div class="set-status" id="entStatus"></div>
+      </div></details>
       <details class="aj" id="ajRespaldo"><summary><span class="aj-txt"><b>Respaldo</b><small>Exportar o importar todo</small></span></summary><div class="aj-cuerpo">
       <button class="file-btn" id="btnExport"><i data-ico="compartir"></i>Exportar respaldo</button>
       <input type="file" id="importInput" accept="application/json,.json" style="display:none;">
@@ -1616,6 +1624,8 @@
   const LS_START = 'calistenia_fechaInicio';
   const LS_SHEETS_URL = 'calistenia_sheetsUrl';
   const LS_LOGS = 'calistenia_logsLocal';
+  const LS_ENTRENADOR = 'calistenia_entrenador'; // {url, entrenador, atleta, visto, enviado, sheetsAntes}
+  let planNuevo = null, planLuego = '', buscandoPlan = false, planBuscado = 0; // plan del entrenador que aún no se usa
 
   let routine = null, flatDays = [], startDate = null, viewIndex = 0, todayIndex = 0, dayState = {};
   const el = id => document.getElementById(id);
@@ -3515,7 +3525,7 @@
         <div class="ini-titulo"><p>${escapeHtml(v.detalle)}</p><h1${v.titulo.length > 20 ? ' class="largo"' : ''}>${escapeHtml(v.titulo)}</h1></div>
       </div>
       <div class="ini-datos">${dato('Ejercicios', v.ejercicios)}${dato('Duración', v.duracion)}${dato('Volumen sem.', v.volumen, ' <small>series</small>')}</div>
-      <div class="ini-tarjetas">${v.aviso}
+      <div class="ini-tarjetas">${planNuevo && planNuevo.version!==planLuego ? planNuevoHtml(true) : ''}${v.aviso}
         ${tarjetaIr('dia', 'Tu sesión', v.pie, ICO_PLAY, 'naranjo grande')}
         ${tarjetaIr('detector', 'Detector', 'Analiza tu técnica en video', ICO_DETECTOR)}
         ${tarjetaIr('movilidad', 'Movilidad', 'Ejercicios por zona del cuerpo', ICO_MOVILIDAD)}
@@ -4203,6 +4213,7 @@
     updateStartDateHint();
     renderBackupBox();
     renderUndoImport();
+    renderEntrenador();
     renderFichaBox();
   }
   function openSettings(){ showTab('ajustes'); }
@@ -4623,7 +4634,8 @@
 
   function loadPendingPlan(){
     if(!pendingPlan) return;
-    const keep = el('pvKeepProgress') ? el('pvKeepProgress').checked : false;
+    const {mantener, version} = pendingPlan; // solo los planes del entrenador los traen
+    const keep = mantener || (el('pvKeepProgress') ? el('pvKeepProgress').checked : false);
     if(routine) localStorage.setItem(LS_BACKUP, JSON.stringify(snapshotCurrent()));
     const logs = keep ? pasarRegistros({dias: flatDays, inicio: startDate, logs: allLogs()}, {dias: flattenRoutine(pendingPlan.plan), inicio: parseDate(pendingPlan.fechaInicio)}) : {};
     localStorage.setItem(LS_ROUTINE, JSON.stringify(pendingPlan.plan));
@@ -4631,6 +4643,7 @@
     localStorage.setItem(LS_LOGS, JSON.stringify(logs));
     localStorage.setItem(LS_LOGS_REVISADOS, '1');
     localStorage.removeItem(LS_HECHOS_VER);
+    if(version) planVisto(version);
     closePreview();
     cerrarInicial();
     afterPlanChange();
@@ -5810,6 +5823,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
         <h2 class="ph-t">Carga tu plan</h2><p class="ph-sub">Es el entrenamiento que verás cada día en Inicio.</p>${KANJI_BTN}</header>
       ${opcion('archivo', 'naranjo grande', 'Ya tengo un plan', 'Elige el archivo que te entregó tu entrenador', 'archivo')}
       ${opcion('pegar', '', 'Pegar plan', 'Desde el portapapeles', 'hoja')}
+      ${opcion('entrenador', '', 'Tengo una invitación', 'Tu entrenador te envía el plan a la app', 'copiar')}
       ${opcion('ia', '', 'Aún no tengo plan', 'Créalo con una IA en pocos minutos', 'chispa')}
       <section class="vacio"><b>Antes de cargarlo</b>Siempre verás una vista previa con las semanas, los días y los ejercicios. Nada cambia hasta que confirmes.</section>
       <button type="button" class="wz-later" data-inicial="despues">Cargarlo después</button>`);
@@ -5829,6 +5843,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     else if(k==='modo') openModoChooser();
     else if(k==='archivo') el('fileInput').click();
     else if(k==='pegar') el('btnPastePlan').click();
+    else if(k==='entrenador'){ cerrarInicial(); showTab('ajustes'); el('ajEntrenador').open = true; el('ajEntrenador').scrollIntoView({block: 'center'}); }
     else if(k==='ia') openPlanIA();
     else if(k==='despues'){ cerrarInicial(); showTab('dashboard'); }
   });
@@ -5969,6 +5984,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     renderDay();
     showTab(routine ? 'dashboard' : 'ajustes');
     sincronizarReloj();
+    planNuevo = null; buscarPlan();
   }
   function resumenRespaldo(r){
     const d = r.datos, json = k => { try{ return JSON.parse(d[k]); }catch(e){ return null; } };
@@ -6076,6 +6092,129 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(!text.trim()){ alert('El portapapeles está vacío. Copia el plan (el JSON) y vuelve a intentarlo.'); return; }
     openPlanPreview(text, 'portapapeles');
   });
+
+  // ---------- Mi entrenador ----------
+  // La invitación es una URL de google-sheets/Entrenador.gs con el código del atleta. Con ella la app recibe sus planes,
+  // manda el registro completo cuando el atleta lo pide y, si no tenía otra planilla, guarda ahí sus entrenamientos.
+  function getEntrenador(){ try{ const e = JSON.parse(localStorage.getItem(LS_ENTRENADOR)); return isObj(e) && e.url ? e : null; }catch(e){ return null; } }
+  function setEntrenador(cambios){ localStorage.setItem(LS_ENTRENADOR, JSON.stringify(Object.assign({}, getEntrenador(), cambios))); }
+  const leerInvitacion = t => (/https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[\w.-]+\/)?s\/[\w-]+\/exec\?codigo=\w+/.exec(t) || [''])[0];
+  // Sin datos pregunta por el plan; con datos los envía. Falla si el script no confirma.
+  async function hablarEntrenador(url, datos, tengo){
+    const ab = new AbortController(), reloj = setTimeout(()=>ab.abort(), datos ? 60000 : 25000);
+    try{
+      const r = await (await (datos ? fetch(url, {method: 'POST', body: JSON.stringify(datos), signal: ab.signal})
+        : fetch(url + '&tengo=' + encodeURIComponent(tengo || ''), {cache: 'no-store', signal: ab.signal}))).json();
+      if(r.status!=='ok') throw new Error(r.status);
+      return r;
+    }finally{ clearTimeout(reloj); }
+  }
+  const errorEntrenador = e => e && e.message==='sin-acceso' ? 'La invitación ya no es válida. Pídele una nueva a tu entrenador.' : 'No se pudo conectar. Revisa tu internet e intenta de nuevo.';
+  function planVisto(version){ if(getEntrenador()) setEntrenador({visto: version}); planNuevo = null; }
+  function recibirPlan(r){
+    planNuevo = null;
+    const ent = getEntrenador(); if(!ent || !r.version || !r.plan || r.version===ent.visto) return;
+    const p = parsePlanText(r.plan);
+    if(!p.error && routine && JSON.stringify(p.plan)===localStorage.getItem(LS_ROUTINE)){ planVisto(r.version); return; } // ya lo tenía cargado
+    planNuevo = {texto: r.plan, version: r.version, nombre: p.error ? '' : routineName(p.plan)};
+  }
+  async function buscarPlan(aMano){
+    const ent = getEntrenador(); if(!ent || buscandoPlan) return;
+    buscandoPlan = true; planBuscado = Date.now();
+    if(aMano) setStatus('entStatus', 'Buscando…');
+    let msg = '', ok = true;
+    try{
+      const r = await hablarEntrenador(ent.url, null, ent.visto);
+      if((getEntrenador() || {}).url===ent.url){
+        setEntrenador({entrenador: r.entrenador, atleta: r.atleta});
+        recibirPlan(r);
+        msg = planNuevo ? 'Tienes un plan nuevo.' : r.version ? 'Ya tienes el último plan.' : 'Tu entrenador todavía no te deja un plan.';
+      }
+    }catch(e){ msg = errorEntrenador(e); ok = false; }
+    buscandoPlan = false;
+    pintarEntrenador();
+    if(aMano) setStatus('entStatus', msg, ok);
+  }
+  function pintarEntrenador(){ renderEntrenador(); renderDashboard(); }
+  const planNuevoHtml = inicio => `<section class="vacio ent-nuevo"><b>Tienes un plan nuevo</b>${planNuevo.nombre ? `«${escapeHtml(planNuevo.nombre)}». ` : ''}${routine ? 'Se mantiene lo registrado que coincida con este plan, y el anterior queda como respaldo.' : ''}
+      <button type="button" class="save-btn" data-ent="usar">Usar este plan</button>
+      <div class="ent-mas"><button type="button" data-ent="ver">Verlo antes</button>${inicio ? '<button type="button" data-ent="luego">Ahora no</button>' : ''}</div></section>`;
+  function abrirPlanNuevo(directo){
+    const {texto, version} = planNuevo, p = parsePlanText(texto), revision = p.error ? null : validateRoutine(p.plan);
+    // Una corrección del mismo plan sin fecha sigue contando desde la fecha que ya tenía.
+    const fecha = !p.error && !p.plan.fechaInicio && routine && routineName(routine)===routineName(p.plan) ? localStorage.getItem(LS_START) : null;
+    if(directo && revision && !revision.errors.length){
+      pendingPlan = {plan: p.plan, fechaInicio: fecha || p.plan.fechaInicio || isoDate(new Date()), mantener: true, version};
+      loadPendingPlan();
+      return;
+    }
+    openPlanPreview(texto, 'tu entrenador', fecha);
+    if(pendingPlan) pendingPlan.version = version;
+  }
+  function renderEntrenador(){
+    const ent = getEntrenador();
+    el('entInfo').textContent = !ent ? 'Recibe tu plan y envía tu registro' : planNuevo ? 'Tienes un plan nuevo' : 'Conectado';
+    if(!ent){
+      if(!el('entInvitacion')) el('entBox').innerHTML = `<textarea id="entInvitacion" rows="3" aria-label="Invitación de tu entrenador" placeholder="Pega aquí el mensaje que te mandó tu entrenador"></textarea>
+        <button class="file-btn" data-ent="conectar">Conectar</button>
+        <p class="set-tip">Con la invitación, tus planes nuevos llegan solos a la app y puedes enviar tu registro con un botón. Tus entrenamientos y análisis del Detector también se guardarán en la planilla de tu entrenador, salvo que ya uses otra.</p>`;
+      return;
+    }
+    el('entBox').innerHTML = `${planNuevo ? planNuevoHtml(false) : ''}
+      <p class="set-tip">Conectado con <b>${escapeHtml(txt(ent.entrenador))}</b> como <b>${escapeHtml(txt(ent.atleta))}</b>. ${localStorage.getItem(LS_SHEETS_URL)===ent.url ? 'Tus entrenamientos se guardan en su planilla.' : 'Tus entrenamientos no se guardan en su planilla.'}</p>
+      <button class="file-btn" data-ent="enviar">${ico('compartir')}Enviar mi registro completo</button>
+      <button class="file-btn" data-ent="buscar">${ico('bajar')}Buscar plan nuevo</button>
+      <button class="file-btn" data-ent="salir">Desconectar</button>
+      ${ent.enviado ? `<p class="set-tip">Último registro enviado: ${new Date(ent.enviado).toLocaleString('es-CL', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</p>` : ''}`;
+  }
+  async function conectarEntrenador(){
+    const url = leerInvitacion(el('entInvitacion').value);
+    if(!url){ setStatus('entStatus', 'Eso no es una invitación. Copia el mensaje completo que te mandó tu entrenador.', false); return; }
+    setStatus('entStatus', 'Conectando…');
+    let r;
+    try{ r = await hablarEntrenador(url); }catch(e){ setStatus('entStatus', errorEntrenador(e), false); return; }
+    const antes = localStorage.getItem(LS_SHEETS_URL) || '';
+    localStorage.setItem(LS_ENTRENADOR, JSON.stringify({url, entrenador: r.entrenador, atleta: r.atleta}));
+    if(!antes || antes!==url && confirm('Ya guardas tus entrenamientos en otra Google Sheet. ¿Quieres guardarlos desde ahora en la de tu entrenador?\n\nSi cancelas, seguirás usando la tuya.')){
+      setEntrenador({sheetsAntes: antes}); localStorage.setItem(LS_SHEETS_URL, url);
+    }
+    recibirPlan(r); planBuscado = Date.now();
+    fillSettings(); renderDashboard();
+    setStatus('entStatus', planNuevo ? 'Conectado. Ya tienes un plan esperándote.' : 'Conectado. Cuando tu entrenador te deje un plan, te avisaremos en Inicio.');
+  }
+  function desconectarEntrenador(){
+    if(!confirm('¿Desconectarte de tu entrenador? Tu plan y tus registros se quedan en este celular.')) return;
+    const ent = getEntrenador();
+    if(ent && localStorage.getItem(LS_SHEETS_URL)===ent.url) setOrRemove(LS_SHEETS_URL, ent.sheetsAntes || null);
+    localStorage.removeItem(LS_ENTRENADOR); planNuevo = null;
+    fillSettings(); renderDashboard();
+    setStatus('entStatus', 'Desconectado');
+  }
+  // Mismo formato que el respaldo, sin las fotos propias ni las conexiones de este celular.
+  async function enviarRegistro(boton){
+    const ent = getEntrenador(); if(!ent) return;
+    if(!confirm(`Se enviará a ${txt(ent.entrenador)}: tu plan, tus registros con notas, tus tests, tu ficha de atleta (también lo que hayas anotado de salud) y tus análisis del Detector.\n\nNo se envían fotos ni videos.`)) return;
+    const respaldo = armarRespaldo();
+    [LS_FOTOS, LS_SHEETS_URL, LS_ENTRENADOR].forEach(k=>{ delete respaldo.datos[k]; });
+    boton.disabled = true; setStatus('entStatus', 'Enviando…');
+    try{
+      const r = await hablarEntrenador(ent.url, {tipo: 'registro-completo', respaldo});
+      if(r.recibido!=='registro-completo') throw new Error('sin confirmar');
+      setEntrenador({enviado: new Date().toISOString()});
+      renderEntrenador(); setStatus('entStatus', 'Registro enviado a tu entrenador');
+    }catch(e){ boton.disabled = false; setStatus('entStatus', e && e.message==='sin-acceso' ? errorEntrenador(e) : 'No se pudo confirmar el envío. Revisa tu internet e intenta de nuevo.', false); }
+  }
+  document.addEventListener('click', e=>{
+    const b = e.target.closest('[data-ent]'), k = b && b.dataset.ent; if(!k) return;
+    if(k==='conectar') conectarEntrenador();
+    else if(k==='buscar') buscarPlan(true);
+    else if(k==='enviar') enviarRegistro(b);
+    else if(k==='salir') desconectarEntrenador();
+    else if(!planNuevo) return;
+    else if(k==='luego'){ planLuego = planNuevo.version; renderDashboard(); }
+    else abrirPlanNuevo(k==='usar');
+  });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-planBuscado > 600000) buscarPlan(); });
 
   const SharedPlan = isNative ? window.Capacitor.Plugins.SharedPlan : null;
   if(SharedPlan){
@@ -6224,7 +6363,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     }
     statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
     try{
-      await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
+      if(url===(getEntrenador() || {}).url) await hablarEntrenador(url, payload); // confirma que llegó
+      else await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
       statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
       marcarGuardado(true); resumenSesion('Enviado a tu Google Sheet', sinBanda);
     }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
@@ -6297,6 +6437,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
   renderDay();
   renderDashboard();
   applyTabVisibility();
+  buscarPlan(); // si hay un entrenador conectado
   sincronizarReloj(); // al abrir: por si los tests cambiaron las reps objetivo o el reloj se reinstaló
   // Una sola vez: la ficha si no existe; si ya existía y nunca se eligió modo, la elección de modo.
   if(!mostrarFichaSiCorresponde() && !getOnboarding().modoElegido) openModoChooser();

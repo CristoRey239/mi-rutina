@@ -106,6 +106,13 @@ npm install          # solo la primera vez
 - Sitio aparte: https://famous-phoenix-652144.netlify.app (site id `9b9c8160-ab38-42f6-9c9d-4749dd25b9b4`). **No confundir con el de la app.** Sin plan, registros ni Google Sheets: los análisis quedan en el celular de cada persona.
 - Se genera, no se edita a mano: `python3 detector-web/crear.py` toma el Detector de `www/` y deja la página en `detector-web/sitio/` (fuera de git). Si cambia el Detector en `www/`, correrlo de nuevo y publicar esa carpeta en ese sitio. Si el script avisa que una pieza cambió, ajustarlo.
 
+## Mi entrenador (dic-2026)
+
+- El usuario les manda planes a sus amigos y recibe sus registros. Script aparte: `google-sheets/Entrenador.gs` (guía en `GUIA-ENTRENADOR.md`), en una hoja «Atletas» suya; por atleta crea en Drive una carpeta con `Plan/`, `Registros/` y su planilla. **Si cambian las columnas o la hoja Detector de `Code.gs`, cambiarlas también ahí.**
+- Invitación = URL `/exec?codigo=…`, se pega en Ajustes → Mi entrenador (`calistenia_entrenador`). No hay URL ni códigos en el repositorio, que es público.
+- La app pregunta por un plan al abrir y al volver a ella (máx. cada 10 min): `buscarPlan` → aviso `planNuevoHtml` en Inicio y Ajustes. Nunca carga sin un toque. La versión es el MD5 del archivo (`visto`).
+- «Enviar mi registro completo» manda el respaldo sin fotos ni conexiones, solo cuando el atleta lo confirma. Si no tenía otra planilla, la misma invitación queda como `calistenia_sheetsUrl`.
+
 ## Historial resumido (hasta 2026-12-23)
 
 - 13-oct: empaquetado con Capacitor; recibir plan por Compartir; vista previa y validación; tarjetas desplegables; extensión "manual" (tests, máximos, metrónomo, progresiones, bloques); bandas elásticas y RPE.
@@ -127,6 +134,8 @@ npm install          # solo la primera vez
 - 28-dic: Inicio muestra el día del calendario; la duración sale de `duracionTexto` en Inicio y en Tu sesión, y lo que falta de `tiempoRestante` (reparte la duración del plan); registros al cambiar de plan (ver abajo).
 
 - 28-dic (tarde): Detector con reglas v4: back lever, HSPU, más progresiones, forma y elegir solo el truco. Se quitaron dominadas, flexiones y fondos.
+
+- 30-dic: «Mi entrenador» (planes que llegan solos y envío del registro completo).
 
 - 29-dic: «Ver cómo se hace» en cada ejercicio de Tu sesión (Registro y Ver) y de Movilidad (`verEjecucion`): abre YouTube buscando el nombre. Solo sale el nombre del ejercicio, y solo al tocarlo.
 
