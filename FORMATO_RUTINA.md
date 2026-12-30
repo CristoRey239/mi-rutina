@@ -36,7 +36,8 @@ Reglas generales:
 > 11. Marca los tests con `test` (mismo `id` en todas las semanas de test, `etiqueta` como `"S10"`) y, en los ejercicios que dependen de un test, agrega `metronomo` con `porcentaje`, `testRef` y `etiquetaRef`. **Todo ejercicio que se haga con metrónomo lleva el objeto `metronomo`, también los tests** (ej: `{ "bpm": 60, "subida": 1, "bajada": 1 }`, sin `porcentaje`): sin él, la app no muestra el botón para hacerlo sonar. Si la cadencia aún no se conoce, pon solo `bpm`.
 > 12. Incluye en `manual.bandas` el catálogo de bandas elásticas y, en los ejercicios asistidos, `banda` con `registrar: true` (y `sugerida` con el `id` de la banda del plan). Activa el RPE con `"registro": { "rpeSesion": true }`.
 > 13. Si te paso mi **ficha de atleta** (archivo `ficha-<nombre>-AAAA-MM-DD.json` o el texto "FICHA DE ATLETA" que copia la app), úsala como base según la [sección 11](#11-ficha-del-atleta-v2). La ficha es corta a propósito: **pregúntame lo que no trae**, siempre incluidos dolores, lesiones y condiciones de salud. Si no hay tests recientes, empieza el plan con **una semana de test**.
-> 14. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
+> 14. Empieza siempre el JSON con **`ficha`**, antes de `programa` y de todo el plan: son los datos del atleta y sus marcas, según la [sección 12](#12-ficha-dentro-del-plan). La app completa o actualiza con ella su ficha. En un plan nuevo para alguien que ya entrena, incluye lo que **desbloqueó o mejoró** desde el plan anterior, cada marca con la fecha real en que la hizo. Usa solo los `id` de esa sección, no inventes datos y no incluyas salud.
+> 15. Antes de responder, revisa que el JSON sea válido: comillas dobles, sin comas finales y sin comentarios.
 
 ---
 
@@ -44,6 +45,7 @@ Reglas generales:
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
+| `ficha` | objeto [Ficha](#12-ficha-dentro-del-plan) | No, pero **recomendado** | Va **primero**. Datos del atleta y sus marcas: completa o actualiza su ficha al cargar el plan. |
 | `programa` | texto | No | Nombre del plan. Se muestra en la vista previa. Si falta: "Sin nombre". |
 | `fechaInicio` | texto `"AAAA-MM-DD"` | No | Fecha real del **primer día** del plan (ej: `"2026-10-12"`). Debe ser una fecha válida. Si falta, se usa el día en que se carga el plan. |
 | `manual` | objeto [Manual](#7-manual-del-plan) | No | Información general del plan. Se muestra en la pantalla de Inicio. |
@@ -387,6 +389,7 @@ todas las filas del día. Motivo sin completar se llena cuando se guarda a mano 
 | Advertencia: `el bloque "A" no va seguido de sus otros ejercicios` | Ejercicios del bloque separados | Ordenarlos juntos |
 | Advertencia: `la(s) semana(s) N no existen en el plan` | Semanas del manual fuera del plan | Corregir los números de semana |
 | Advertencia: `… › duracionEstimada: debe ser un tiempo con unidad` | `"58"` | `"58 min"` |
+| Advertencia: `Ficha › …: … se ignorará` | Un `id`, nivel, número o fecha de la `ficha` no es válido | Usar los valores de la [sección 12](#12-ficha-dentro-del-plan). El plan y el resto de la ficha se cargan igual |
 | Advertencia: `N ejercicios piden registrar la banda, pero el plan no trae "manual.bandas"` | Falta el catálogo | Agregar `manual.bandas` |
 | Advertencia: `… › banda: la sugerida "…" no está en "manual.bandas"` | `id` distinto al del catálogo | Usar el mismo `id` |
 | Advertencia: `"testRef" "dominadas_max" no corresponde a ningún "test.id"` | Id del test mal escrito | Usar exactamente el mismo `id` del ejercicio con `test` (o los de la sección 11.3) |
@@ -539,3 +542,128 @@ metrónomo muestra sus `repeticiones` tal cual.
 
 La ficha antigua también puede traer `analisisEntrada` (indicadores orientativos calculados en esa sesión:
 prerrequisitos, brechas, puntos fuertes y prioridades). Es información a revisar, no un diagnóstico.
+
+---
+
+## 12. Ficha dentro del plan
+
+El plan puede traer la ficha del atleta en `ficha`, **al principio del archivo**. Al cargarlo, la app muestra qué va a
+cambiar («Dominadas: 12 reps → 15 reps»), la persona lo acepta y se guardan la ficha y el plan juntos.
+
+```json
+{
+  "ficha": {
+    "datos": { "nombre": "Ana", "edad": 25, "pesoKg": 62.5, "estaturaCm": 165 },
+    "objetivo": {
+      "tipos": ["skills", "fuerza"],
+      "principal": "skills",
+      "skills": [{ "id": "front-lever", "nivel": "tuck" }]
+    },
+    "experiencia": {
+      "tiempoEntrenando": "1-2a",
+      "skillsActuales": [{ "id": "handstand", "nivel": "libre-10" }]
+    },
+    "disponibilidad": {
+      "dias": [{ "dia": "lunes", "lugar": "parque" }],
+      "minutosPorSesion": 60,
+      "equipamientoPorLugar": { "parque": ["barra-alta", "bandas"] },
+      "bandas": [{ "color": "Verde", "resistenciaKg": 15 }]
+    },
+    "marcas": [
+      { "id": "dominadas-max", "valor": 8, "unidad": "reps", "fecha": "2026-10-30" },
+      { "id": "skill-front-lever", "nivel": "tuck", "valor": 10, "unidad": "s", "fecha": "2026-10-30" }
+    ]
+  },
+  "programa": "…",
+  "fechaInicio": "2026-11-02",
+  "manual": { },
+  "semanas": [ ]
+}
+```
+
+Reglas:
+
+- **Todo es opcional.** Lo que no viene, o viene en `null`, queda como estaba. Escribe solo lo que sabes; no inventes.
+- `datos` solo **completa lo que falta**: si la persona ya puso su edad o su peso, no se cambian.
+- `objetivo`, `disponibilidad` y `experiencia` **reemplazan** cada campo que venga. Una lista reemplaza a la anterior completa
+  (ej: `objetivo.skills`, máximo 3 y en orden de prioridad; `disponibilidad.dias`, con todos los días).
+- `experiencia.skillsActuales` **se suma**: actualiza el nivel de las skills que vengan y conserva las demás. Aquí va lo que
+  la persona **ya logra**; en `objetivo.skills`, lo que quiere lograr, con su nivel de hoy.
+- `marcas` **se suma** al historial y aparece en Progreso. Nunca borra las anteriores.
+- La **salud no va aquí**: la app la ignora. Dolores y lesiones se tratan en el plan (`manual.notas`, variantes).
+- Un valor que no se entiende se ignora con una advertencia; no bloquea el plan.
+- Si el nombre no coincide con el de la ficha guardada, la app avisa y no marca la actualización por defecto.
+- También acepta en `ficha` el contenido de un archivo `ficha-<nombre>.json` exportado por la app.
+
+### 12.1 Marcas
+
+`{ "id", "valor", "unidad", "fecha" }`, todos obligatorios. `valor` es un número, `unidad` es `"reps"` o `"s"` y `fecha` es el
+día real en que la hizo (`"AAAA-MM-DD"`, no futura).
+
+| `id` | Qué es | Unidad |
+|---|---|---|
+| `dominadas-max`, `fondos-max`, `flexiones-max`, `pike-max`, `mu-max`, `sentadillas-max` | Máximo de repeticiones | `reps` |
+| `hollow-max`, `lsit-max` | Máximo de segundos | `s` |
+| `skill-<id de la skill>` (ej: `skill-front-lever`) | Skill en una progresión. Lleva también `nivel` (obligatorio) | `s` o `reps` |
+| Otro `id` del plan (el mismo `test.id`) | Cualquier otro test; agrega `nombre` | `reps` o `s` |
+
+Un ejercicio con `metronomo` puede usar una marca como referencia: `testRef` con el mismo `id`, sin `etiquetaRef` (o con
+`"entrenador"`, la etiqueta con que la app las guarda).
+
+### 12.2 Valores válidos
+
+Escribe los valores tal cual, en minúsculas y sin tildes.
+
+| Campo | Valores |
+|---|---|
+| `objetivo.tipos` y `objetivo.principal` | `competencia-reps`, `competencia-freestyle`, `competencia-lastre`, `skills`, `fuerza`, `resistencia`, `salud`, `otro` |
+| `objetivo.objetivoFisico` | `fuerza`, `masa`, `repeticiones`, `bienestar` |
+| `experiencia.tiempoEntrenando` | `<6m`, `6-12m`, `1-2a`, `2-4a`, `4+a` |
+| `experiencia.nivel` | `principiante`, `intermedio`, `intermedio-resistencia`, `avanzado` |
+| `datos.sexo` | `mujer`, `hombre`, `no-dice` |
+| `lugar` | `parque`, `casa`, `gimnasio` |
+| `horario` | `manana`, `tarde`, `noche`, `varia` |
+| `equipamientoPorLugar` | `barra-alta`, `barra-baja`, `paralelas`, `paralelas-piso`, `anillas`, `barra-puerta`, `barra-vertical`, `bandas`, `lastre`, `mancuernas`, `ninguno` |
+| `lastre.tipo` | `fijo`, `ajustable` |
+| `competenciaReps.ejercicios` | `dominadas`, `fondos`, `muscle-up`, `flexiones`, `sentadillas`, `otro` |
+| `competenciaReps.formato` | `fallo`, `tiempo`, `metronomo`, `no-se` |
+| `competenciaReps.estandar` | `estricto`, `semi-estricto`, `kipping`, `no-se` |
+| `competenciaReps.pausas` | `si`, `no`, `no-se` |
+| `competenciaReps.descansoCategorias` | `<5`, `5-15`, `15+`, `no-se` |
+| `freestyle.categoria` | `freestyle`, `power`, `ambas`, `no-se` |
+| `freestyle.estilos` | `estaticos`, `dinamicos-barra`, `flow-paralelas`, `power`, `combos`, `no-se` |
+| `freestyle.dinamicos[].estado` | `no-tengo`, `en-proceso`, `lo-tengo` |
+| `freestyle.experienciaAcrobatica` | `ninguna`, `algo`, `bastante` |
+| `competenciaLastre.ejercicios` y `maximos[].ejercicio` | `dominada-lastrada`, `fondo-lastrado`, `muscle-up-lastrado`, `sentadilla-lastrada`, `otro` |
+| `competenciaLastre.formato` | `1rm`, `reps-peso-fijo`, `no-se` |
+| `freestyle.dinamicos[].id` | `pull-over`, `barspin`, `pasa-vallas`, `columpio`, `180`, `360`, `swing-360`, `muscle-up-360`, `ole`, `super-ole`, `mega-ole`, `geinger`, `shrimpflip`, `backflip-barra`, `suicida`, `salida-mortal`, `hefesto`, `entrada-angel`, `subida-mono`, `flow-paralelas`, `fondos-180`, `flexion-palmada`, `flexion-palmada-atras`, `acrobacias` |
+
+Números: `edad` 10-99, `pesoKg` 25-250, `estaturaCm` 100-230, `minutosPorSesion` 10-240. `dia`: `lunes` a `domingo`, sin tildes.
+`fechaLimite` es una fecha; `zonaCaidaBlanda`, `true` o `false`; `otro`, `skillsOtras` y `reglamento`, texto. `objetivo.otro` se usa con
+el tipo `otro`.
+
+### 12.3 Skills
+
+Para `objetivo.skills`, `experiencia.skillsActuales` y las marcas `skill-…`. Además existen `no-tengo` y `no-se` (no en marcas).
+
+| Skill (`id`) | `nivel`, de más fácil a más difícil | `variantes` (opcional) |
+|---|---|---|
+| Front lever: `front-lever` | `skin-the-cat` → `tuck` → `adv-tuck` → `super-adv-tuck` → `una-pierna` → `straddle` → `half-lay` → `full` | `raises`: `tuck`, `adv-tuck`, `super-adv-tuck`, `una-pierna`, `straddle`, `half-lay`, `full`; `pullups`: `tuck`, `adv-tuck`, `super-adv-tuck`, `una-pierna`, `straddle`, `half-lay`, `full`, `arquera`, `una-mano`; `touch`: `tuck`, `adv-tuck`, `super-adv-tuck`, `straddle`, `half-lay`, `full`; `una-mano`: `tuck`, `adv-tuck`, `straddle`, `full`; `trucos` (lista): `vuelta-al-mundo`, `ice-cream-maker` |
+| Victorian: `victorian` | `tuck` → `adv-tuck` → `straddle` → `half-lay` → `full` | — |
+| Back lever: `back-lever` | `german-hang` → `tuck` → `adv-tuck` → `straddle` → `half-lay` → `full` | `raises`: `tuck`, `straddle`, `full`; `una-mano`: `tuck`, `straddle`, `full` |
+| Planche: `planche` | `lean` → `rana` → `tuck` → `adv-tuck` → `straddle` → `half-lay` → `full` | `pushups`: `pseudo`, `tuck`, `adv-tuck`, `straddle`, `half-lay`, `full`; `press`: `tuck`, `adv-tuck`, `straddle`, `full`; `una-mano`: `dedos`, `straddle`, `full`; `trucos` (lista): `maltese` |
+| Bandera (human flag): `human-flag` | `vertical` → `tuck` → `straddle` → `full` | `raises`: `straddle`, `full` |
+| Handstand: `handstand` | `pike-hold` → `pared` → `salidas` → `libre-10` → `libre-10-30` → `libre-30` | `formas` (lista): `barra`, `straddle`, `tuck`, `caminata`, `pirueta`, `hollowback` |
+| Handstand a una mano (OAHS): `oahs` | `cambio-peso` → `dedos` → `straddle` → `vela` → `paralelas` | `formas` (lista): `figura`, `tuck`, `bandera` |
+| Press a handstand: `press-handstand` | `pies-elevados` → `libre-abiertas` → `libre-juntas` → `barra` → `desde-lsit` | `fuerza` (lista): `frog`, `straddle`, `tuck`, `tiger-bend`, `elbow-lever` |
+| HSPU: `hspu` | `pike` → `pike-elevado` → `pared-completa` → `libre` → `profunda` → `barra` | `90`: `hold`, `hspu`, `profunda`, `agarres`; `90-barra`: `hold`, `hspu`, `hold-supino`, `hspu-supina` |
+| Muscle up: `muscle-up` | `pecho-barra` → `fondos-barra` → `negativo` → `kipping` → `estricto` → `lento` → `lastrado` → `a-handstand` | `anillas`: `normal`, `estricto`; `freestyle` (lista): `explosivo`, `360` |
+| Dominadas: `dominada-una-mano` | `dominada` → `lastrada` → `typewriter` → `arquera` → `asistida` → `completa` | `remos`: `normal`, `pies-elevados`, `una-mano` |
+| Flexiones: `flexion-un-brazo` | `flexion` → `diamante` → `arquera` → `completa` | — |
+| Fondos: `fondos` | `paralelas` → `lastrados` → `coreanos` → `anillas` | — |
+| Hefesto: `hefesto` | `dislocaciones` → `pies` → `banda` → `negativo` → `completo` → `back-lever` → `abierto` | — |
+| Entrada de ángel: `entrada-angel` | `dislocacion` → `banda` → `completa` | — |
+| L-sit, V-sit o manna: `lsit` | `compresion` → `tuck` → `una-pierna` → `lsit` → `vsit` → `manna` | — |
+| Dragon flag: `dragon-flag` | `hollow` → `negativas` → `full` | — |
+| Core colgado: `core-colgado` | `rodillas` → `toes-to-bar` → `limpiaparabrisas` | — |
+| Pierna: `pistol` | `sentadilla` → `bulgara` → `completa` → `shrimp` | `posterior` (lista): `hip-thrust`, `peso-muerto`, `nordic`; `gemelo`: `dos-pies`, `un-pie` |

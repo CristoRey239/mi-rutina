@@ -4292,7 +4292,7 @@
   const BANDAS_SHAPE = S.list(S.obj({id:S.str, nombre:S.str, resistencia:S.str}, ['id']));
   const REGISTRO_SHAPE = S.obj({rpeSesion:S.bool});
 
-  function validateExtension(r, warnings){
+  function validateExtension(r, warnings, marcas){
     const semanasPlan = new Set(r.semanas.map(s=>s.semana));
     const fueraDelPlan = (lista, path)=>{
       if(!Array.isArray(lista)) return;
@@ -4356,6 +4356,7 @@
     // Máximos de la sesión de entrada de la ficha: existen fuera del plan (etiqueta "entrada").
     const IDS_ENTRADA = ['dominadas-max','fondos-max','flexiones-max','pike-max','mu-max','hollow-max','lsit-max','sentadillas-max'];
     refs.forEach(({ref, etiqueta, path})=>{
+      if(marcas.has(ref) && (etiqueta==null || etiqueta==='entrenador') && !testsEtiqueta.has(ref+'|'+etiqueta)) return; // marca de la ficha del plan
       if((IDS_ENTRADA.includes(ref) || /^skill-/.test(ref)) && (etiqueta==null || etiqueta==='entrada') && !testsEtiqueta.has(ref+'|'+etiqueta)) return;
       if(!tests.has(ref)) warnings.push(`${path} › metronomo: "testRef" ${JSON.stringify(ref)} no corresponde a ningún "test.id" del plan.`);
       else if(etiqueta!=null && !testsEtiqueta.has(ref+'|'+etiqueta)) warnings.push(`${path} › metronomo: no hay un test ${JSON.stringify(ref)} con etiqueta ${JSON.stringify(etiqueta)} en el plan.`);
@@ -4410,7 +4411,7 @@
   }
 
   // Devuelve {errors, warnings}. Los errores impiden cargar el plan; las advertencias no.
-  function validateRoutine(r){
+  function validateRoutine(r, ficha){ // ficha: la que venía en el mismo archivo, ya separada
     const errors = [], warnings = [];
     let sinIntensidad = 0;
     const q = v => JSON.stringify(v);
@@ -4464,7 +4465,7 @@
         });
       });
     });
-    if(!errors.length) validateExtension(r, warnings);
+    if(!errors.length) validateExtension(r, warnings, new Set(arr(ficha && ficha.marcas).map(m=>m.id)));
     if(sinIntensidad) warnings.push(`${sinIntensidad} ${sinIntensidad===1 ? 'día de entrenamiento no trae' : 'días de entrenamiento no traen'} "intensidad"; la imagen (intenso/calma) se deducirá del nombre del día y del RIR.`);
     return {errors, warnings};
   }
@@ -4508,7 +4509,8 @@
     pendingPlan = null;
     const parsed = parsePlanText(text);
     if(!parsed.error && esRespaldo(parsed.plan)){ openImportPreview(parsed.plan, origen); return; }
-    const {errors, warnings} = parsed.error ? {errors:[parsed.error], warnings:[]} : validateRoutine(parsed.plan);
+    const sep = parsed.error ? null : separarFicha(parsed.plan);
+    const {errors, warnings} = parsed.error ? {errors:[parsed.error], warnings:[]} : validateRoutine(sep.plan, sep.ficha);
 
     let html = `<h2>Vista previa del plan</h2><p class="sub">Origen: ${escapeHtml(origen)}</p>`;
     let buttons;
@@ -4517,11 +4519,12 @@
       html += `<p class="sub">${routine ? 'Tu plan actual no se modificó. ' : ''}Corrige el JSON (o pídele a tu entrenador que lo corrija) y vuelve a compartirlo.</p>`;
       buttons = `<button class="ghost" id="pvCancel">Cerrar</button>`;
     } else {
-      const plan = parsed.plan;
+      const plan = sep.plan, cf = cambiosFicha(sep.ficha);
+      warnings.push(...sep.avisos);
       const s = summarizeRoutine(plan);
       const fecha = fechaElegida || plan.fechaInicio || isoDate(new Date());
       const fechaNota = fechaElegida ? ' (elegida en Ajustes)' : (plan.fechaInicio ? '' : ' (no viene en el plan: se usa hoy)');
-      pendingPlan = {plan, fechaInicio: fecha};
+      pendingPlan = {plan, fechaInicio: fecha, ficha: cf};
 
       html += `<div class="pv-stats">
         <div class="pv-stat full"><div class="k">Plan</div><div class="v">${escapeHtml(s.nombre)}</div></div>
@@ -4542,6 +4545,7 @@
       ].filter(Boolean);
       if(extras.length) html += `<div class="pv-box info"><h3>Información adicional del plan</h3>${extras.join(' · ')}</div>`;
 
+      if(cf) html += fichaPlanHtml(cf);
       if(warnings.length) html += listBox('warn', 'Advertencias (se puede cargar igual)', warnings, 12);
 
       if(s.primerDia){
@@ -4602,7 +4606,8 @@
 
   function loadPendingPlan(){
     if(!pendingPlan) return;
-    const {mantener, version} = pendingPlan; // solo los planes del entrenador los traen
+    const {mantener, version, ficha} = pendingPlan; // mantener y version: solo en los planes del entrenador
+    if(ficha && el('pvFicha') && el('pvFicha').checked) guardarCambiosFicha(ficha);
     const keep = mantener || (el('pvKeepProgress') ? el('pvKeepProgress').checked : false);
     if(routine) localStorage.setItem(LS_BACKUP, JSON.stringify(snapshotCurrent()));
     const logs = keep ? pasarRegistros({dias: flatDays, inicio: startDate, logs: allLogs()}, {dias: flattenRoutine(pendingPlan.plan), inicio: parseDate(pendingPlan.fechaInicio)}) : {};
@@ -4623,6 +4628,12 @@
   // ---------- Crear un plan con IA ----------
   // Instrucciones para pegar en ChatGPT / Claude / Gemini: pregunta lo necesario y responde con el JSON que la app valida.
   // Los textos están en articulos.js (PLAN_IA). Con ficha, el prompt ya lleva los datos y no vuelve a preguntarlos.
+  // Valores que acepta la ficha de un plan, desde los mismos catálogos que la validan.
+  function idsFicha(){
+    const op = (campo, k) => `  ${campo}: ${OPC[k].map(x=>x[0]).join(', ')}`;
+    return [op('objetivo.tipos y principal', 'tipos'), op('objetivo.objetivoFisico', 'fisico'), op('experiencia.tiempoEntrenando', 'tiempo'), op('experiencia.nivel', 'nivel'), op('datos.sexo', 'sexo'),
+      op('lugar', 'lugar'), op('horario', 'horario'), op('equipamientoPorLugar', 'equipo'), '- Skills, con sus niveles de más fácil a más difícil:'].concat(CAT_SKILLS.map(s=>`  ${s.id}: ${s.niveles.map(n=>n[0]).join(', ')}`)).join('\n');
+  }
   function promptIA(){
     const P = window.PLAN_IA, f = getFicha(), partes = [P.inicio];
     if(f){
@@ -4631,7 +4642,7 @@
       if(f.estado.sesionEntrada) partes.push('Los máximos con etiqueta "entrada" ya están guardados en la app: para calcular repeticiones con metrónomo desde ellos usa "testRef" (dominadas-max, fondos-max, flexiones-max, pike-max, mu-max, hollow-max, lsit-max, sentadillas-max o skill-<id>) con "etiquetaRef": "entrada".');
     }
     partes.push(`PREGUNTAS DEL PASO 1\nHazlas en un solo mensaje, numeradas y agrupadas por tema. ${f ? 'No repitas lo que ya sale en mis datos. ' : ''}Si una respuesta es vaga o se contradice con otra, vuelve a preguntar antes de seguir.\n\n${f ? '' : P.preguntasBase + '\n\n'}${P.preguntas}`,
-      P.criterios, P.formato, P.ejemplo, P.reglas);
+      P.criterios, P.formato, P.ejemplo, P.ficha + '\n' + idsFicha(), P.reglas);
     return partes.join('\n\n');
   }
 
@@ -5009,6 +5020,163 @@
       bandas: equipamiento.includes('bandas') ? dr.bandas.filter(b=>String(b.color).trim() || String(b.kg).trim()).map(b=>({color: txtN(b.color), resistenciaKg: numN(b.kg)})) : null,
       lastre: equipamiento.includes('lastre') && (String(dr.lastreKg).trim() || dr.lastreTipo) ? {kg: numN(dr.lastreKg), tipo: dr.lastreTipo || null} : null});
     return f;
+  }
+
+  // ---- Ficha que viene dentro de un plan ("ficha", al principio del JSON; FORMATO_RUTINA.md §12) ----
+  // Usa los mismos campos de la ficha, todos opcionales. Lo que no viene, viene en null o no se entiende, no se toca.
+  // Los datos personales solo se completan si faltan. La salud no se recibe por aquí. Las marcas se suman, nunca se borran.
+  const F = {
+    texto: max=>(v, mal)=>typeof v==='string' ? v.trim().slice(0, max || 300) || undefined : mal('debe ser texto'),
+    num: (min, max, entero)=>(v, mal)=>typeof v==='number' && v>=min && v<=max && (!entero || Number.isInteger(v)) ? v : mal(`debe ser un número${entero ? ' entero' : ''} entre ${min} y ${max}, sin comillas`),
+    bool: (v, mal)=>typeof v==='boolean' ? v : mal('debe ser true o false'),
+    fecha: (v, mal)=>isValidIsoDate(v) ? v : mal('debe ser una fecha "AAAA-MM-DD"'),
+    pasada: (v, mal)=>!isValidIsoDate(v) ? mal('debe ser una fecha "AAAA-MM-DD"') : v > isoDate(new Date()) ? mal('es una fecha futura') : v,
+    uno: ids=>(v, mal)=>ids().includes(v) ? v : mal(`"${txt(v)}" no es un id válido`),
+    op: k=>F.uno(()=>OPC[k].map(x=>x[0])),
+    lista: (de, max)=>(v, mal)=>{ if(!Array.isArray(v)) return mal('debe ser una lista [ ... ]'); const r = v.map((x, i)=>de(x, (m, sub='')=>mal(m, ` #${i+1}${sub}`))).filter(x=>x!==undefined); return max ? r.slice(0, max) : r; },
+    // req: sin esos campos, el elemento completo se ignora.
+    obj: (campos, req=[])=>(v, mal)=>{
+      if(!isObj(v)) return mal('debe ser un objeto { ... }');
+      const r = {};
+      Object.keys(campos).forEach(k=>{ if(v[k]==null) return; const x = campos[k](v[k], (m, sub='')=>mal(m, ` › ${k}${sub}`)); if(x!==undefined) r[k] = x; });
+      const falta = req.find(k=>r[k]===undefined);
+      if(falta) return v[falta]==null ? mal(`falta "${falta}"`) : undefined;
+      return Object.keys(r).length ? r : undefined;
+    }
+  };
+  // Una skill con su nivel y sus variantes, según CAT_SKILLS.
+  function leerSkillPlan(v, mal){
+    const s = isObj(v) && catSkill(v.id); if(!s) return mal(`skill "${txt(isObj(v) ? v.id : v)}" desconocida`);
+    const r = {id: s.id};
+    if(v.nivel!=null){
+      if(['no-tengo','no-se'].includes(v.nivel) || s.niveles.some(n=>n[0]===v.nivel) || NIVELES_ANTES[s.id+':'+v.nivel]) r.nivel = v.nivel;
+      else return mal(`"${txt(v.nivel)}" no es un nivel de ${s.t}`);
+    }
+    if(isObj(v.variantes)) Object.entries(v.variantes).forEach(([k, x])=>{
+      const rama = arr(s.ramas).find(z=>z[0]===k), ids = [].concat(x==null ? [] : x);
+      if(!rama || ids.some(id=>!rama[2].some(o=>o[0]===id))){ mal(`la variante "${k}: ${ids.join(', ')}" no existe en ${s.t}`); return; }
+      if(ids.length) (r.variantes = r.variantes || {})[k] = rama[3] ? ids : ids[ids.length-1];
+    });
+    return r;
+  }
+  // Marca: {id, valor, unidad, fecha} y, en las skills ("skill-<id>"), "nivel".
+  const leerMarcaBase = F.obj({id: F.texto(60), valor: F.num(0, 2000), unidad: F.uno(()=>['reps','s']), fecha: F.pasada, nombre: F.texto(80), nivel: F.texto(40)}, ['id', 'valor', 'unidad', 'fecha']);
+  const MARCAS_NOMBRE = {'dominadas-max': 'Dominadas', 'fondos-max': 'Fondos en paralelas', 'flexiones-max': 'Flexiones', 'pike-max': 'Flexiones de pica', 'mu-max': 'Muscle up', 'hollow-max': 'Hollow body', 'lsit-max': 'L-sit', 'sentadillas-max': 'Sentadillas'};
+  function leerMarcaPlan(v, mal){
+    const m = leerMarcaBase(v, mal); if(!m) return undefined;
+    if(!/^[a-z0-9][a-z0-9_-]*$/.test(m.id)) return mal(`"${m.id}" no es un id válido (minúsculas, números y guiones)`);
+    const s = /^skill-/.test(m.id) && catSkill(m.id.slice(6));
+    if(/^skill-/.test(m.id)){
+      if(!s) return mal(`skill "${m.id.slice(6)}" desconocida`);
+      if(!s.niveles.some(n=>n[0]===m.nivel)) return mal(`falta el "nivel" de ${s.t}, o no existe`);
+    }
+    return {id: m.id, valor: m.valor, unidad: m.unidad, fecha: m.fecha,
+      nombre: s ? `${s.t} ${nivelSkillTxt(s.id, m.nivel).toLowerCase()}` : MARCAS_NOMBRE[m.id] || m.nombre || m.id};
+  }
+  const leerFicha = F.obj({
+    datos: F.obj({nombre: F.texto(60), edad: F.num(10, 99, true), pesoKg: F.num(25, 250), estaturaCm: F.num(100, 230, true), sexo: F.op('sexo')}),
+    objetivo: F.obj({tipos: F.lista(F.op('tipos'), 3), otro: F.texto(), principal: F.op('tipos'), fechaLimite: F.fecha, skills: F.lista(leerSkillPlan, 3), skillsOtras: F.texto(), objetivoFisico: F.op('fisico'),
+      competenciaReps: F.obj({fecha: F.fecha, fechaFin: F.fecha, ejercicios: F.lista(F.op('repsEj')), otro: F.texto(), formato: F.op('repsFormato'), tiempoLimiteSeg: F.num(5, 1800, true), metronomo: F.texto(),
+        estandar: F.op('estandar'), pausas: F.op('sinoNs'), descansoCategorias: F.op('descanso'), reglamento: F.texto(1000)}),
+      freestyle: F.obj({categoria: F.op('fsCategoria'), estilos: F.lista(F.op('fsEstilos')), dinamicos: F.lista(F.obj({id: F.uno(()=>DIN_TODOS.map(x=>x[0])), estado: F.op('dinEstado')}, ['id', 'estado'])),
+        experienciaAcrobatica: F.op('acro'), duracionRutinaSeg: F.num(10, 1200, true)}),
+      competenciaLastre: F.obj({fecha: F.fecha, ejercicios: F.lista(F.op('lastreEj')), otro: F.texto(), formato: F.op('lastreFormato'), pesoFijoKg: F.num(1, 200), categoriaPeso: F.texto(60),
+        maximos: F.lista(F.obj({ejercicio: F.op('lastreEj'), kg: F.num(0, 250), reps: F.num(1, 100, true)}, ['ejercicio']))})}),
+    experiencia: F.obj({tiempoEntrenando: F.op('tiempo'), nivel: F.op('nivel'), skillsActuales: F.lista(leerSkillPlan)}),
+    disponibilidad: F.obj({dias: F.lista(F.obj({dia: F.uno(()=>DIAS_SEM.map(x=>x[0])), lugar: F.op('lugar')}, ['dia', 'lugar']), 7), minutosPorSesion: F.num(10, 240, true), horario: F.op('horario'),
+      equipamientoPorLugar: F.obj({parque: F.lista(F.op('equipo')), casa: F.lista(F.op('equipo')), gimnasio: F.lista(F.op('equipo'))}), zonaCaidaBlanda: F.bool,
+      bandas: F.lista(F.obj({color: F.texto(40), resistenciaKg: F.num(1, 150)}), 12), lastre: F.obj({kg: F.num(1, 200), tipo: F.op('lastreTipo')})}),
+    marcas: F.lista(leerMarcaPlan)
+  });
+  // {plan sin la ficha, ficha limpia o null, avisos}. También acepta el contenido de una ficha exportada.
+  function separarFicha(completo){
+    if(!isObj(completo) || completo.ficha==null) return {plan: completo, ficha: null, avisos: []};
+    const plan = Object.assign({}, completo), avisos = []; delete plan.ficha;
+    const c = isObj(completo.ficha) && isObj(completo.ficha.ficha) ? completo.ficha.ficha : completo.ficha;
+    const mal = (m, ruta='')=>{ avisos.push(`Ficha${ruta}: ${m}; se ignorará.`); };
+    const ficha = leerFicha(c, mal) || null;
+    // Tests anotados en una ficha guardada por la app: solo los de fechas que falten.
+    const tests = arr(isObj(c) && c.tests).filter(t=>isObj(t) && isValidIsoDate(t.fecha) && t.etiqueta!=='entrada').map(t=>{
+      const x = {fecha: t.fecha, skills: {}};
+      TESTS_CAMPOS.forEach(([k])=>{ if(esEntero(t[k], 0, 300)) x[k] = +t[k]; });
+      SKILLS.forEach(s=>{ const v = isObj(t.skills) && t.skills[s.k]; if(isObj(v) && skillNivel(s.k, v.nivel).i>=0 && esEntero(v.seg, 1, 600)) x.skills[s.k] = {nivel: v.nivel, seg: +v.seg}; });
+      return x;
+    });
+    return {plan, ficha: tests.length ? Object.assign({}, ficha, {tests}) : ficha, avisos};
+  }
+  // Calcula cómo quedaría la ficha, sin guardar nada: {ficha, marcas, cambios: [[qué, antes, ahora]], creada, otroNombre} o null si no cambia.
+  function cambiosFicha(nueva){
+    if(!nueva) return null;
+    const previa = getFicha(), f = previa ? JSON.parse(JSON.stringify(previa)) : fichaVacia(), n = JSON.parse(JSON.stringify(nueva));
+    const d = n.datos || {}, o = n.objetivo || {}, x = n.experiencia || {}, di = n.disponibilidad || {}, vacio = v=>v==null || v==='';
+    Object.keys(d).forEach(k=>{ if(vacio(f.datos[k])) f.datos[k] = d[k]; });
+    ['competenciaReps','freestyle','competenciaLastre'].forEach(k=>{
+      if(!o[k]) return;
+      const base = {competenciaReps: {fecha: null, fechaFin: null, ejercicios: [], otro: null, formato: 'no-se', tiempoLimiteSeg: null, metronomo: null, estandar: 'no-se', pausas: null, descansoCategorias: null, reglamento: null},
+        freestyle: {categoria: 'no-se', estilos: [], dinamicos: [], experienciaAcrobatica: null, rutinaYTrucos: null, duracionRutinaSeg: null},
+        competenciaLastre: {fecha: null, ejercicios: [], otro: null, formato: 'no-se', pesoFijoKg: null, categoriaPeso: null, maximos: []}}[k];
+      o[k] = Object.assign(base, f.objetivo[k], o[k]);
+    });
+    if(o.skills) o.skills = o.skills.map((s, i)=>({id: s.id, prioridad: i+1, nivel: s.nivel || (arr(x.skillsActuales).concat(arr(f.experiencia.skillsActuales), f.objetivo.skills).find(z=>z.id===s.id && z.nivel) || {nivel: 'no-se'}).nivel}));
+    if(o.tipos && !o.tipos.length) delete o.tipos;
+    Object.assign(f.objetivo, o);
+    if(!f.objetivo.tipos.includes(f.objetivo.principal)) f.objetivo.principal = f.objetivo.tipos[0] || null;
+    arr(x.skillsActuales).forEach(s=>{
+      const ya = arr(f.experiencia.skillsActuales).find(z=>z.id===s.id);
+      if(!ya){ f.experiencia.skillsActuales = arr(f.experiencia.skillsActuales).concat(Object.assign({nivel: 'no-se'}, s)); return; }
+      if(s.nivel) ya.nivel = s.nivel;
+      if(s.variantes) ya.variantes = Object.assign({}, ya.variantes, Object.fromEntries(Object.entries(s.variantes).map(([k, v])=>[k, Array.isArray(v) ? [...new Set([].concat((ya.variantes || {})[k] || [], v))] : v])));
+    });
+    if(x.tiempoEntrenando) f.experiencia.tiempoEntrenando = x.tiempoEntrenando;
+    if(x.nivel && x.nivel!==f.experiencia.nivel) Object.assign(f.experiencia, {nivel: x.nivel, nivelFuente: 'entrenador'});
+    const D = f.disponibilidad, porLugar = Object.assign({}, D.equipamientoPorLugar, di.equipamientoPorLugar);
+    Object.assign(D, di, {equipamientoPorLugar: porLugar});
+    if(arr(di.dias).length){
+      D.dias = DIAS_SEM.map(z=>di.dias.find(y=>y.dia===z[0])).filter(Boolean); D.diasPorSemana = D.dias.length;
+      D.lugares = LUGARES.filter(l=>D.dias.some(z=>z.lugar===l));
+    } else if(previa) D.dias = previa.disponibilidad.dias; else D.dias = null;
+    if(di.dias || di.equipamientoPorLugar) D.equipamiento = OPC.equipo.map(e=>e[0]).filter(e=>e!=='ninguno' && LUGARES.some(l=>arr(porLugar[l]).includes(e)));
+    const testsNuevos = arr(n.tests).filter(t=>!arr(f.tests).some(z=>z.fecha===t.fecha));
+    if(testsNuevos.length) f.tests = arr(f.tests).concat(testsNuevos).sort((a, b)=>a.fecha<b.fecha ? -1 : 1);
+    // Qué cambia, con las mismas palabras de Mi ficha.
+    const cambios = [], res = z=>new Map(z ? resumenFicha(z) : []), A = res(previa), B = res(f);
+    if((previa ? previa.datos.nombre : '')!==f.datos.nombre) cambios.push(['Nombre', '', f.datos.nombre]);
+    B.forEach((v, k)=>{ if(A.get(k)!==v && v!=='Sin definir') cambios.push([k, A.get(k) || '', v]); });
+    A.forEach((v, k)=>{ if(!B.has(k)) cambios.push([k, v, 'sin definir']); });
+    if(testsNuevos.length) cambios.push(['Tests anteriores', '', `${testsNuevos.length} ${testsNuevos.length===1 ? 'fecha' : 'fechas'}`]);
+    // Marcas: solo las que no estén ya anotadas ese día con ese valor.
+    const todos = allTests(), series = seriesProgreso();
+    const marcas = arr(n.marcas).filter(m=>!Object.values(isObj(todos[m.id]) ? todos[m.id] : {}).some(porF=>{ const r = isObj(porF) && porF[m.fecha]; return r && r.valor===m.valor && (r.unidad || 'reps')===m.unidad && (!/^skill-/.test(m.id) || r.nombre===m.nombre); }));
+    marcas.forEach(m=>{
+      const s = series.find(z=>z.clave.startsWith(m.id+'|'+m.unidad+'|') && (!/^skill-/.test(m.id) || z.nombre.toLowerCase()===m.nombre.toLowerCase())), u = s && s.puntos.filter(p=>p.fecha<=m.fecha).pop();
+      cambios.push([m.nombre, u ? valorCL(u.valor, m.unidad) : '', `${valorCL(m.valor, m.unidad)} (${fmtDate(parseDate(m.fecha))})`]);
+    });
+    if(!cambios.length) return null;
+    const clave = z=>sinTildes(txt(z).trim().split(/\s+/)[0] || '');
+    return {ficha: f, marcas, cambios, creada: !previa, otroNombre: !!(previa && d.nombre && clave(d.nombre)!==clave(previa.datos.nombre) && clave(previa.datos.nombre))};
+  }
+  function guardarCambiosFicha(c){
+    const ahora = new Date().toISOString(), soloMarcas = c.creada && c.cambios.length===c.marcas.length;
+    if(!soloMarcas){
+      c.ficha.creada = c.ficha.creada || ahora; c.ficha.actualizada = ahora; c.ficha.estado.inicio = c.ficha.estado.inicio || ahora;
+      localStorage.setItem(LS_FICHA, JSON.stringify(c.ficha));
+      setOnboarding({fichaMostrada: true});
+    }
+    if(!c.marcas.length) return;
+    const all = allTests();
+    c.marcas.forEach(m=>{
+      const porId = all[m.id] = isObj(all[m.id]) ? all[m.id] : {}, porEt = porId.entrenador = isObj(porId.entrenador) ? porId.entrenador : {};
+      porEt[m.fecha] = {valor: m.valor, unidad: m.unidad, nombre: m.nombre};
+    });
+    localStorage.setItem(LS_TESTS, JSON.stringify(all));
+  }
+  function fichaPlanHtml(c){
+    const uno = ([k, a, b])=>`<li><b>${escapeHtml(k)}:</b> ${a ? escapeHtml(a) + ' → ' : ''}${escapeHtml(b)}</li>`, corte = 8;
+    return `<div class="pv-box ${c.otroNombre ? 'warn' : 'info'}"><h3>${c.creada ? 'También trae tu ficha de atleta' : 'También actualiza tu ficha de atleta'}</h3>
+      ${c.otroNombre ? '<p style="margin:0 0 8px;">Ojo: el nombre de esta ficha no es el tuyo. Revisa que el plan sea para ti.</p>' : ''}
+      <ul>${c.cambios.slice(0, corte).map(uno).join('')}</ul>
+      ${c.cambios.length > corte ? `<details><summary>Ver ${c.cambios.length-corte} más</summary><ul>${c.cambios.slice(corte).map(uno).join('')}</ul></details>` : ''}
+      <label class="pv-check"><input type="checkbox" id="pvFicha" ${c.otroNombre ? '' : 'checked'}><span>Guardar estos datos en mi ficha. Tus marcas anteriores no se borran.</span></label></div>`;
   }
 
   // ---- Pantallas del registro ----
@@ -5465,7 +5633,7 @@
     const d = f.datos, o = f.objetivo, x = f.experiencia, di = f.disponibilidad;
     if(f.estado.sesionEntrada) add('Sesión de entrada', fecha(f.estado.sesionEntrada.slice(0, 10)));
     if(isObj(f.movilidad)) add('Movilidad', MOVILIDAD.filter(m=>f.movilidad[m.k]).map(m=>`${m.t.toLowerCase()} ${et('movilidad', f.movilidad[m.k]).toLowerCase()}`).join(', '));
-    add('Datos', `${d.edad} años · ${String(d.pesoKg).replace('.', ',')} kg · ${d.estaturaCm} cm${d.sexo && d.sexo!=='no-dice' ? ' · ' + min(et('sexo', d.sexo)) : ''}`);
+    add('Datos', [d.edad && d.edad + ' años', d.pesoKg && String(d.pesoKg).replace('.', ',') + ' kg', d.estaturaCm && d.estaturaCm + ' cm', d.sexo && d.sexo!=='no-dice' && min(et('sexo', d.sexo))].filter(Boolean).join(' · '));
     const objTxt = t => t==='otro' && o.otro ? o.otro : et('tipos', t);
     add('Objetivo principal', o.principal ? objTxt(o.principal) : 'Sin definir');
     add('También', o.tipos.filter(t=>t!==o.principal).map(objTxt).join(', '));
@@ -5498,7 +5666,7 @@
     add('Otras skills', o.skillsOtras);
     add('Lo que más le importa', o.objetivoFisico ? et('fisico', o.objetivoFisico) : '');
     add('Experiencia', (x.tiempoEntrenando ? et('tiempo', x.tiempoEntrenando) + ' entrenando calistenia' : '')
-      + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : x.nivelFuente==='sesion-entrada' ? ' (calculado en la sesión de entrada)' : ''}` : ''));
+      + (x.nivel ? ` · nivel ${min(et('nivel', x.nivel))}${x.nivelFuente==='autopercibido' ? ' (autopercibido)' : x.nivelFuente==='sesion-entrada' ? ' (calculado en la sesión de entrada)' : x.nivelFuente==='entrenador' ? ' (según tu entrenador)' : ''}` : ''));
     add('Días', arr(di.dias).length ? di.dias.map(z=>`${diaTxt(z.dia)} (${min(et('lugar', z.lugar))})`).join(', ') : (di.diasPorSemana ? `${di.diasPorSemana} por semana` : ''));
     add('Minutos por sesión', di.minutosPorSesion ? di.minutosPorSesion + ' min' : '');
     add('Horario', di.horario ? et('horario', di.horario) : '');
@@ -5672,6 +5840,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     box.innerHTML = `
       ${faltan.length ? `<div class="pv-box warn">A tu ficha le faltan datos en: <b>${faltan.join(', ')}</b>. Toca <b>Editar ficha</b> para completarlos.</div>` : ''}
       ${resumenFicha(f).map(([k, v])=>`<div class="ficha-row"><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join('')}
+      ${(ms=>ms.length ? `<div class="ficha-row"><span>Últimas marcas</span><b>${ms.map(s=>`${md(s.nombre)} ${valorCL(s.puntos[s.puntos.length-1].valor, s.unidad)}`).join('<br>')}</b></div>` : '')(seriesProgreso())}
       <details${tests.length ? ' open' : ''}><summary>Tests (${tests.length} ${tests.length===1 ? 'medición' : 'mediciones'})</summary>${testsHistorialHtml(tests)}</details>
       <button class="file-btn" id="fbTests" style="margin-top:12px;">${ico('test')}Registrar nuevos tests</button>
       <button class="file-btn" id="fbEditar">${ico('lapiz')}Editar ficha</button>
@@ -6083,8 +6252,9 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     planNuevo = null;
     const ent = getEntrenador(); if(!ent || !r.version || !r.plan || r.version===ent.visto) return;
     const p = parsePlanText(r.plan);
-    if(!p.error && routine && JSON.stringify(p.plan)===localStorage.getItem(LS_ROUTINE)){ planVisto(r.version); return; } // ya lo tenía cargado
-    planNuevo = {texto: r.plan, version: r.version, nombre: p.error ? '' : routineName(p.plan)};
+    const sep = p.error ? null : separarFicha(p.plan), conFicha = !!(sep && cambiosFicha(sep.ficha));
+    if(sep && !conFicha && routine && JSON.stringify(sep.plan)===localStorage.getItem(LS_ROUTINE)){ planVisto(r.version); return; } // ya lo tenía cargado
+    planNuevo = {texto: r.plan, version: r.version, nombre: p.error ? '' : routineName(p.plan), conFicha};
   }
   async function buscarPlan(aMano){
     const ent = getEntrenador(); if(!ent || buscandoPlan) return;
@@ -6104,20 +6274,22 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(aMano) setStatus('entStatus', msg, ok);
   }
   function pintarEntrenador(){ renderEntrenador(); renderDashboard(); }
-  const planNuevoHtml = inicio => `<section class="vacio ent-nuevo"><b>Tienes un plan nuevo</b>${planNuevo.nombre ? `«${escapeHtml(planNuevo.nombre)}». ` : ''}${routine ? 'Se mantiene lo registrado que coincida con este plan, y el anterior queda como respaldo.' : ''}
+  const planNuevoHtml = inicio => `<section class="vacio ent-nuevo"><b>Tienes un plan nuevo</b>${planNuevo.nombre ? `«${escapeHtml(planNuevo.nombre)}». ` : ''}${planNuevo.conFicha ? 'También trae datos para tu ficha. ' : ''}${routine ? 'Se mantiene lo registrado que coincida con este plan, y el anterior queda como respaldo.' : ''}
       <button type="button" class="save-btn" data-ent="usar">Usar este plan</button>
       <div class="ent-mas"><button type="button" data-ent="ver">Verlo antes</button>${inicio ? '<button type="button" data-ent="luego">Ahora no</button>' : ''}</div></section>`;
   function abrirPlanNuevo(directo){
-    const {texto, version} = planNuevo, p = parsePlanText(texto), revision = p.error ? null : validateRoutine(p.plan);
+    const {texto, version} = planNuevo, p = parsePlanText(texto), sep = p.error ? null : separarFicha(p.plan), revision = sep && validateRoutine(sep.plan, sep.ficha);
     // Una corrección del mismo plan sin fecha sigue contando desde la fecha que ya tenía.
     const fecha = !p.error && !p.plan.fechaInicio && routine && routineName(routine)===routineName(p.plan) ? localStorage.getItem(LS_START) : null;
-    if(directo && revision && !revision.errors.length){
-      pendingPlan = {plan: p.plan, fechaInicio: fecha || p.plan.fechaInicio || isoDate(new Date()), mantener: true, version};
+    // Si cambia la ficha, primero se muestra qué cambia.
+    if(directo && revision && !revision.errors.length && !cambiosFicha(sep.ficha)){
+      pendingPlan = {plan: sep.plan, fechaInicio: fecha || p.plan.fechaInicio || isoDate(new Date()), mantener: true, version};
       loadPendingPlan();
       return;
     }
     openPlanPreview(texto, 'tu entrenador', fecha);
     if(pendingPlan) pendingPlan.version = version;
+    if(directo && el('pvKeepProgress')) el('pvKeepProgress').checked = true;
   }
   function renderEntrenador(){
     const ent = getEntrenador();

@@ -61,6 +61,7 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 
 - Pide solo lo justo: datos, objetivo (con «Otra» y texto libre), competencia si aplica, skills, tiempo entrenando, días y equipamiento. **Lo específico y la salud los pregunta la IA** con el prompt. Una ficha antigua conserva sus datos (`draftToFicha` no toca lo que ya no se pregunta).
 - Skills en `CAT_SKILLS`, según la hoja de ruta del usuario: nivel principal + `ramas` (variantes). No cambiar ids; los niveles retirados van en `NIVELES_ANTES`.
+- **Ficha dentro del plan** (30-dic): el JSON puede empezar con `ficha` (`separarFicha` → `cambiosFicha` → `guardarCambiosFicha`; FORMATO §12). Muestra los cambios antes de guardar, nunca bloquea el plan ni queda guardada dentro de él. `datos` solo completa lo vacío, `skillsActuales` y `marcas` se suman (etiqueta `entrenador` en los tests), salud se ignora. Los ids del prompt salen de los catálogos (`idsFicha`).
 - Ya no existe la sesión de entrada. Sus resultados guardados se siguen viendo en la ficha y en Progreso, y `etiquetaRef: "entrada"` sigue funcionando.
 
 ## Detector de técnica
@@ -135,6 +136,8 @@ npm install          # solo la primera vez
 - 28-dic: Inicio muestra el día del calendario; la duración sale de `duracionTexto` en Inicio y en Tu sesión, y lo que falta de `tiempoRestante` (reparte la duración del plan); registros al cambiar de plan (ver abajo).
 
 - 28-dic (tarde): Detector con reglas v4: back lever, HSPU, más progresiones, forma y elegir solo el truco. Se quitaron dominadas, flexiones y fondos.
+
+- 30-dic: ficha y plan en un solo JSON (ver «Ficha de atleta»).
 
 - 30-dic: «Mi entrenador» (planes que llegan solos y envío del registro completo).
 
