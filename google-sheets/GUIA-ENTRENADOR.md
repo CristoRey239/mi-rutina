@@ -1,39 +1,66 @@
 # Guía: enviar planes a tus atletas y recibir sus registros
 
-Se hace una sola vez, en un computador, con tu cuenta de Google.
+La idea: una hoja de Google tuya, «Mis atletas», conecta la app de cada persona con su carpeta de tu Drive.
+Las partes 1 a 3 se hacen una sola vez. Usa el computador y siempre la misma cuenta de Google, la que tiene las carpetas.
 
-## Instalar
+## Parte 1. Crear la hoja y pegar el código
 
-1. En Google Sheets crea una hoja nueva, por ejemplo «Mis atletas». No uses la planilla de tus propios entrenamientos.
-2. **Extensiones → Apps Script**. Borra lo que aparece, pega todo `Entrenador.gs` y guarda.
-3. Si quieres, cambia tu nombre en la línea `var ENTRENADOR = 'tu entrenador';`. Así te verán en la app.
-4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**.
-5. Google pide permiso para usar tu Drive y tus planillas. Si avisa que la app no está verificada, es porque el script es tuyo: **Configuración avanzada → Ir a…**
-6. Copia la URL que termina en `/exec`.
-7. Vuelve a la hoja y recárgala: aparece el menú **Mi Rutina**.
+**Dónde: Google Sheets, en el computador**
 
-## Agregar un atleta
+1. Entra a https://sheets.new. Se abre una hoja vacía: ponle de nombre «Mis atletas». No uses la planilla de tus entrenamientos ni la de un atleta.
+2. En el menú de arriba de esa hoja: **Extensiones → Apps Script**. Se abre otra pestaña, con un editor de código.
 
-1. Menú **Mi Rutina → Agregar atleta** (la primera vez te pide la URL del paso 6) y escribe su nombre.
-2. Pega el link de su carpeta de Drive, si ya tienes una. Si adentro está su planilla, se sigue usando esa misma, sin borrar nada. Si lo dejas vacío, se crean una carpeta y una planilla nuevas.
-3. En la hoja «Atletas» copia su **Invitación** y mándasela solo a esa persona.
-4. En su app: **Ajustes → Mi entrenador**, pega el mensaje y toca **Conectar**. Si ya guardaba en su planilla y la app pregunta si quiere cambiarla, que toque **Aceptar**.
+**Dónde: la pestaña de Apps Script**
 
-## Enviar un plan
+3. Borra todo el texto que aparece (`function myFunction()…`).
+4. Abre el archivo `google-sheets/Entrenador.gs` del proyecto, copia todo y pégalo ahí.
+5. Opcional: en la línea `var ENTRENADOR = 'tu entrenador';` cambia lo que está entre comillas por tu nombre. Así te verán en la app.
+6. Guarda con el ícono del disquete.
 
-Abre la carpeta del atleta (el link está en la hoja «Atletas»), entra a la subcarpeta **Plan** (se crea sola) y sube el archivo `.json`. Al abrir la app con internet verá «Tienes un plan nuevo». Siempre vale el último archivo que subiste.
+## Parte 2. Activarlo
 
-## Recibir
+**Dónde: la misma pestaña de Apps Script**
 
-- **Entrenamientos:** cada vez que guarda uno, llega a su planilla, en la hoja «Registro».
-- **Registro completo:** cuando toca **Enviar mi registro completo**, llega un archivo `registro (fecha).json` a su misma carpeta.
+1. Arriba a la derecha: **Implementar → Nueva implementación**.
+2. Toca el engranaje junto a «Seleccionar tipo» y elige **Aplicación web**.
+3. En «Ejecutar como» elige **Yo**. En «Quién tiene acceso» elige **Cualquier usuario** (no «Cualquier usuario con cuenta de Google»).
+4. Toca **Implementar** y luego **Autorizar acceso**. Elige tu cuenta.
+5. Si Google dice que no verificó la app, es normal, porque el código es tuyo: **Configuración avanzada → Ir a… (no seguro)**. Marca todos los permisos y continúa.
+6. Copia la **URL de la aplicación web**. Termina en `/exec`.
 
-## Quitar el acceso
+## Parte 3. Volver a la hoja
 
-Borra su fila en «Atletas». La invitación deja de funcionar; sus archivos quedan en tu Drive.
+**Dónde: la pestaña de la hoja «Mis atletas»**
+
+1. Recarga la página y espera unos segundos. Arriba, junto a «Ayuda», aparece un menú nuevo: **Mi Rutina**.
+
+## Parte 4. Agregar a una persona
+
+**Dónde: la hoja «Mis atletas»**
+
+1. **Mi Rutina → Agregar atleta**. Si vuelve a pedir permiso, acéptalo y toca de nuevo «Agregar atleta».
+2. La primera vez pide la URL: pega la que termina en `/exec`.
+3. Escribe el nombre de la persona.
+4. Pide el link de su carpeta. En Google Drive abre la carpeta de esa persona, copia la dirección de la barra del navegador y pégala. Si su planilla está adentro, se usa esa misma, sin borrar nada. Si lo dejas vacío, se crean una carpeta y una planilla nuevas.
+5. Abajo aparece una pestaña «Atletas», con una fila por persona. Copia la celda **Invitación** y mándasela solo a ella, por ejemplo por WhatsApp.
+
+## Parte 5. Conectar su app
+
+**Dónde: el celular de la persona**
+
+1. Copia el mensaje completo que le mandaste.
+2. En Mi Rutina: **Ajustes → Mi entrenador**, lo pega y toca **Conectar**.
+3. Si pregunta si quiere cambiar de planilla, toca **Aceptar**.
+
+## Uso de todos los días
+
+- **Mandar un plan:** en Drive, abre la carpeta de la persona, entra a **Plan** y sube el archivo `.json`. Al abrir la app verá «Tienes un plan nuevo». Vale siempre el último que subiste.
+- **Ver sus entrenamientos:** en su planilla, hoja «Registro». Llegan solos cuando guarda.
+- **Ver su registro completo:** en su carpeta aparece `registro (fecha).json` cuando toca **Enviar mi registro completo**.
+- **Quitarle el acceso:** borra su fila en «Atletas». Sus archivos quedan en tu Drive.
 
 ## Cuidados
 
 - La invitación es personal: quien la tenga puede ver ese plan y enviar datos a esa carpeta.
 - El registro completo puede traer datos de salud. No compartas esas carpetas.
-- Si cambias el script: **Implementar → Gestionar implementaciones → Editar → Nueva versión**. Así la URL no cambia.
+- Si algún día cambias el código: **Implementar → Gestionar implementaciones → lápiz → Nueva versión**. Así la URL sigue siendo la misma.
