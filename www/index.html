@@ -1429,7 +1429,7 @@
       <div id="dayBody"></div>
       <div class="save-bar" id="saveBar" style="display:none;">
         <button class="save-btn" id="btnSave">Guardar entrenamiento</button>
-        <p class="save-hint" id="saveHint">Se guarda solo cuando completas todos los ejercicios.</p>
+        <p class="save-hint" id="saveHint">Cuando termines, toca el botón para guardar tu entrenamiento.</p>
         <div class="save-status" id="saveStatus"></div>
       </div>
       <button class="coach-btn" id="btnCoach"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4Z"/></svg><span>Preguntar a mi entrenador</span></button>
@@ -1811,7 +1811,7 @@
     const d = flatDays[viewIndex];
     el('btnSave').textContent = 'Guardar entrenamiento';
     if(!d || d.descanso || !d.ejercicios.length || soloVer){ el('saveBar').style.display = 'none'; return; }
-    el('saveHint').textContent = dayState.guardado ? 'Ya guardaste este día. Si cambias algo, vuelve a guardar.' : 'Se guarda solo cuando completas todos los ejercicios' + (rpeActivo() ? ' y marcas el RPE.' : '.');
+    el('saveHint').textContent = dayState.guardado ? 'Ya guardaste este día. Si cambias algo, vuelve a guardar.' : 'Cuando termines, toca el botón para guardar tu entrenamiento.';
     el('saveBar').style.display = 'block';
   }
 
@@ -2435,7 +2435,6 @@
       if(dayState.rpeSesion===v) delete dayState.rpeSesion; else dayState.rpeSesion = v;
       saveDayState(viewIndex, dayState);
       rpeBtn.closest('.rpe-card').innerHTML = rpeCardInner(dayState.rpeSesion);
-      if(dayState.rpeSesion!=null) revisarAutoguardado();
     }
   });
 
@@ -3728,7 +3727,6 @@
         idx.forEach(i=>{ dayState[i] = dayState[i] || defaultExState(d.ejercicios[i]); dayState[i].completado = !todos; });
         guardarEstadoDia(viewIndex, dayState);
         refrescarTarjeta(btn.closest('.exercise'));
-        if(!todos) revisarAutoguardado();
       });
     });
     body.querySelectorAll('.done-btn:not(.blk-done)').forEach(btn=>{
@@ -3739,7 +3737,6 @@
         dayState[i].completado = !dayState[i].completado;
         guardarEstadoDia(viewIndex, dayState);
         refrescarTarjeta(btn.closest('.exercise'));
-        if(dayState[i].completado) revisarAutoguardado();
       });
     });
     // Ejercicio de test: guardar el máximo y refrescar su recuadro mientras se escribe.
@@ -3830,23 +3827,6 @@
     saveDayState(viewIndex, dayState);
     const card = el('dayBody').querySelector(`.exercise[data-key="${grupo.length>1 ? 'b'+grupo[0] : 'e'+i}"]`);
     if(card) refrescarTarjeta(card);
-    revisarAutoguardado();
-  }
-  // Todo completado (y el RPE, si el plan lo pide) → se guarda solo, una vez por día.
-  let autoguardadoPendiente = null;
-  function revisarAutoguardado(){
-    const d = flatDays[viewIndex];
-    if(soloVer || !d || d.descanso || !d.ejercicios.length || dayState.guardado) return;
-    if(!d.ejercicios.every((ex,i)=>dayState[i] && dayState[i].completado)) return;
-    if(rpeActivo() && dayState.rpeSesion==null){
-      el('saveStatus').textContent = 'Todo completado. Marca el RPE de la sesión y se guardará solo.';
-      el('saveStatus').className = 'save-status';
-      return;
-    }
-    clearTimeout(autoguardadoPendiente);
-    el('saveStatus').textContent = 'Todo completado. Guardando automáticamente…';
-    el('saveStatus').className = 'save-status';
-    autoguardadoPendiente = setTimeout(()=>{ if(!dayState.guardado) el('btnSave').click(); }, 900);
   }
 
   // Acordeón: abrir una tarjeta cierra la anterior.

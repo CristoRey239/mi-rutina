@@ -137,6 +137,8 @@ npm install          # solo la primera vez
 
 - 28-dic (tarde): Detector con reglas v4: back lever, HSPU, más progresiones, forma y elegir solo el truco. Se quitaron dominadas, flexiones y fondos.
 
+- 30-dic: sin autoguardado (pedido del usuario): el entrenamiento se guarda y se envía solo al tocar «Guardar entrenamiento». Lo que se anota sigue quedando en el celular mientras tanto.
+
 - 30-dic: ficha y plan en un solo JSON (ver «Ficha de atleta»).
 
 - 30-dic: «Mi entrenador» (planes que llegan solos y envío del registro completo).
