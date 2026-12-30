@@ -15,7 +15,7 @@ Todo en español de Chile. Textos de la interfaz en español neutro-chileno, sin
 ## Estructura
 
 - `www/index.html` — **la app** (HTML + CSS + JS, ~7.500 líneas). Datos en `localStorage` (claves `calistenia_*`, constantes `LS_*`). El respaldo toma todas las claves `calistenia_*`.
-- `www/articulos.js` — textos de Aprende (`window.ARTICULOS`) y del prompt para crear planes con IA (`window.PLAN_IA`, única fuente: lo usan el botón y el artículo; cambiarlo junto con `FORMATO_RUTINA.md`). `www/hoja-google.txt` — copia exacta de `google-sheets/Code.gs` para copiarla desde Aprende: **si cambia uno, copiar al otro**. `www/detector.js` — motor del Detector (`window.DetectorTecnica`), sin interfaz.
+- `www/articulos.js` — textos de Aprende (`window.ARTICULOS`) y del prompt para crear planes con IA (`window.PLAN_IA`, única fuente: lo usan el botón y el artículo; cambiarlo junto con `FORMATO_RUTINA.md`). `www/detector.js` — motor del Detector (`window.DetectorTecnica`), sin interfaz.
 - `www/sw.js` — uso sin internet de la versión web. Al agregar un archivo a `www/`, sumarlo a su lista y subir el número de `CACHE`.
 - `www/assets/` — imágenes del día (`intenso-*`, `calma-*`, `pierna-*`) e íconos.
 - `FORMATO_RUTINA.md` — contrato del JSON del plan (y de la ficha de atleta). **Si cambia lo que acepta la app, actualizar este archivo en el mismo cambio.**
@@ -99,7 +99,7 @@ npm install          # solo la primera vez
 - Es la rama `gh-pages` del repositorio público `CristoRey239/mi-rutina`, solo con el contenido de `www/` más `.nojekyll`. Para publicar: clonar esa rama en una carpeta temporal, reemplazar todo por `git archive HEAD:www`, commit con el correo `noreply` de GitHub y push a `gh-pages`. Después comparar los archivos con `curl` (la caché dura hasta 10 min).
 - Si el repositorio se vuelve privado, la web gratis deja de funcionar. No poner ahí la web del Detector: compartiría datos y caché con la app (mismo dominio).
 - `sw.js` guarda la app en el celular: con internet se ve siempre lo último publicado; sin internet (o si tarda más de 3 s), lo guardado. Solo corre en https, no en el APK.
-- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-30 («Mi entrenador» y «Ver cómo se hace» en Google).
+- También hay que republicarla después de cambiar `www/`. Última publicación: 2026-12-30 (sin el apartado de Google Sheets).
 
 ## Web solo con el Detector (para compartir con amigos)
 
@@ -108,6 +108,7 @@ npm install          # solo la primera vez
 
 ## Mi entrenador (dic-2026)
 
+- Es la única forma de conectar una planilla: Ajustes ya no pide la URL de Google Sheets ni Aprende explica cómo crear una (30-dic). Quien ya tenía la suya conectada sigue enviando (`calistenia_sheetsUrl` no se toca); `Code.gs` queda para esas planillas.
 - El usuario les manda planes a sus amigos y recibe sus registros. Script aparte: `google-sheets/Entrenador.gs` (guía en `GUIA-ENTRENADOR.md`), en una hoja «Atletas» suya; por atleta usa la carpeta de Drive y la planilla que ya tenga (o las crea): subcarpeta `Plan/`, y los registros completos quedan sueltos en su carpeta. **Si cambian las columnas o la hoja Detector de `Code.gs`, cambiarlas también ahí.**
 - Invitación = URL `/exec?codigo=…`, se pega en Ajustes → Mi entrenador (`calistenia_entrenador`). No hay URL ni códigos en el repositorio, que es público.
 - La app pregunta por un plan al abrir y al volver a ella (máx. cada 10 min): `buscarPlan` → aviso `planNuevoHtml` en Inicio y Ajustes. Nunca carga sin un toque. La versión es el MD5 del archivo (`visto`).

@@ -1487,21 +1487,6 @@
       <div class="set-status" id="relojStatus"></div>
       <p class="set-tip">El plan y la fecha de inicio se envían solos cada vez que cambian. Usa este botón si el reloj no muestra lo mismo que el celular.</p>
       </div></details>
-      <details class="aj" id="ajSheets"><summary><span class="aj-txt"><b>Google Sheets</b><small id="sheetsInfo">Dónde se guardan tus registros</small></span></summary><div class="aj-cuerpo">
-      <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-      <button class="file-btn" id="btnSaveSheets">Guardar URL</button>
-      <div class="set-status" id="sheetsStatus"></div>
-      <details>
-        <summary>Cómo conectar tu Google Sheet</summary>
-        <div class="help">
-          1. Crea una hoja de cálculo nueva en Google Sheets.<br>
-          2. Ve a <code>Extensiones → Apps Script</code> y pega el código que está en <b>Aprende → Crea tu entrenamiento con IA</b>.<br>
-          3. <code>Implementar → Nueva implementación → Aplicación web</code>.<br>
-          4. "Quién tiene acceso": <code>Cualquier usuario</code>. "Ejecutar como": tu cuenta.<br>
-          5. Copia la URL que termina en <code>/exec</code> y pégala arriba.
-        </div>
-      </details>
-      </div></details>
       <details class="aj" id="ajEntrenador"><summary><span class="aj-txt"><b>Mi entrenador</b><small id="entInfo"></small></span></summary><div class="aj-cuerpo">
       <div id="entBox"></div>
       <div class="set-status" id="entStatus"></div>
@@ -1529,7 +1514,7 @@
           <li>En <b>Inicio</b> ves el día: tipo de sesión, intensidad, objetivos y ejercicios. Con ‹ › pasas entre entrenamientos.</li>
           <li>En <b>Tu sesión</b> anotas el entrenamiento del día elegido: toca un ejercicio para abrirlo.</li>
           <li>Anota <b>reps y RIR</b> de cada serie, usa <b>Iniciar descanso</b> y marca el ejercicio como completado.</li>
-          <li>Al terminar, toca <b>Guardar entrenamiento</b> (se envía a tu Google Sheet si la conectaste).</li>
+          <li>Al terminar, toca <b>Guardar entrenamiento</b> (le llega a tu entrenador si te conectaste con su invitación).</li>
           <li>¿Solo quieres ver tu plan, sin anotar? Arriba, en <b>Tu sesión</b>, elige <b>Ver</b>.</li>
         </ol>
       </details>
@@ -1562,8 +1547,8 @@
         </div>
       </details>
       </div></details>
-      <details class="aj" id="ajBorrar"><summary><span class="aj-txt"><b>Borrar mi progreso</b><small>No afecta tu Google Sheet</small></span></summary><div class="aj-cuerpo">
-      <div class="help" style="margin-top:0;">Borra el checklist, reps y RIR guardados en este celular (no afecta tu Google Sheet).</div>
+      <details class="aj" id="ajBorrar"><summary><span class="aj-txt"><b>Borrar mi progreso</b><small>Solo lo guardado en este celular</small></span></summary><div class="aj-cuerpo">
+      <div class="help" style="margin-top:0;">Borra el checklist, reps y RIR guardados en este celular (no afecta lo que ya se envió).</div>
       <button class="file-btn" id="btnResetProgress" style="margin-top:10px;border-color:var(--danger);color:var(--danger);">Borrar todo mi progreso local</button>
       </div></details>
     </section>
@@ -3125,7 +3110,7 @@
   function detEstado(x){
     if(detEnvios[x.id]==='enviando') return 'Enviando a tu Google Sheet…';
     if(x.enviado) return 'Está en tu Google Sheet, en la hoja «Detector».';
-    if(!localStorage.getItem(LS_SHEETS_URL)) return 'Guardado en este celular. Si conectas tu Google Sheet en Ajustes, también podrás enviarlo.';
+    if(!localStorage.getItem(LS_SHEETS_URL)) return 'Guardado en este celular. Si te conectas con tu entrenador en Ajustes, también podrás enviárselo.';
     return detEnvios[x.id]==='fallo' ? 'Guardado en este celular, pero la hoja no confirmó. Revisa tu internet y que el script de tu Google Sheet esté actualizado.' : 'Guardado en este celular. Aún no se envía a tu Google Sheet.';
   }
   const detBotones = x => `${!x.enviado && localStorage.getItem(LS_SHEETS_URL) && detEnvios[x.id]!=='enviando' ? `<button type="button" class="wz-btn ghost det-sec" data-det-enviar="${escapeHtml(x.id)}">Enviar a Google Sheets</button>` : ''}`;
@@ -3189,18 +3174,11 @@
   }
   // Textos largos de los artículos: se copian con un botón y se pueden leer desplegándolos.
   const COPIABLES = {prompt: ['Copiar el prompt', 'Leer el prompt'], ejemplo: ['Copiar el JSON de ejemplo', 'Ver el JSON de ejemplo'],
-    script: ['Copiar el código', 'Ver el código'], ajuste: ['Copiar el prompt de ajuste', 'Leer el prompt de ajuste']};
-  let codigoHoja = ''; // hoja-google.txt: se pide al abrir el artículo, para que copiar sea inmediato
-  const textoCopiable = k => k==='prompt' ? promptIA() : k==='script' ? codigoHoja || 'No se pudo cargar el código. Revisa tu conexión y vuelve a abrir este artículo.' : window.PLAN_IA[k];
-  async function cargarCodigoHoja(){
-    if(codigoHoja) return;
-    try{ const r = await fetch('hoja-google.txt'); if(!r.ok) return; codigoHoja = await r.text(); }catch(e){ return; }
-    const b = document.querySelector('#articuloBody [data-copiar="script"]'); if(b) b.parentNode.querySelector('pre').textContent = codigoHoja;
-  }
+    ajuste: ['Copiar el prompt de ajuste', 'Leer el prompt de ajuste']};
+  const textoCopiable = k => k==='prompt' ? promptIA() : window.PLAN_IA[k];
   el('articuloBody').addEventListener('click', async e=>{
     const b = e.target.closest('[data-copiar]'); if(!b) return;
     const k = b.dataset.copiar, caja = b.parentNode, st = caja.querySelector('.set-status');
-    if(k==='script' && !codigoHoja){ st.textContent = textoCopiable(k); cargarCodigoHoja(); return; }
     try{ await copiarTexto(textoCopiable(k)); st.textContent = 'Copiado. Ya puedes pegarlo.'; }
     catch(err){
       const pre = caja.querySelector('pre'); caja.querySelector('details').open = true; getSelection().selectAllChildren(pre);
@@ -3232,7 +3210,6 @@
   }
   function renderArticulo(){
     const a = articuloActual; if(!a){ showTab('aprende'); return; }
-    if(a.id==='ia') cargarCodigoHoja();
     el('artTitulo').textContent = a.titulo; el('artSub').textContent = a.bajada;
     ponerHtml(el('articuloBody'), `<section class="art-simple"><h2>En simple</h2><p>${artTxt(a.simple)}</p></section>` + a.secciones.map(s=>{
         const cuerpo = `<div class="art">${s.contenido.map(b=>artBloque(b, /^Errores/.test(s.titulo))).join('')}</div>`;
@@ -4199,17 +4176,15 @@
   // Rellena la pestaña Ajustes con los valores guardados.
   function fillSettings(){
     renderFotosBox();
-    el('sheetsUrlInput').value = localStorage.getItem(LS_SHEETS_URL) || '';
     settingsInitialStart = localStorage.getItem(LS_START) || (routine && routine.fechaInicio) || '';
     el('startDateInput').value = settingsInitialStart;
     el('planActualInfo').innerHTML = routine && flatDays.length
       ? `Actual: <b>${escapeHtml(routineName(routine))}</b> · ${flatDays.length} días desde el ${fmtDate(startDate)}`
       : 'Todavía no has cargado un plan.';
     el('fechaInfo').innerHTML = settingsInitialStart && isValidIsoDate(settingsInitialStart) ? `Tu plan parte el <b>${fmtDate(parseDate(settingsInitialStart))}</b>` : 'Desde cuándo cuenta tu plan';
-    el('sheetsInfo').textContent = localStorage.getItem(LS_SHEETS_URL) ? 'Conectada: ahí se guardan tus registros' : 'Dónde se guardan tus registros';
     const rec = getRec();
     el('recInfo').textContent = !isNative ? 'Solo en la app de Android' : [rec.revisar.on && 'Revisar, ' + rec.revisar.hora, rec.guardar.on && 'Guardar, ' + rec.guardar.hora].filter(Boolean).join(' · ') || 'Desactivados';
-    ['startStatus','sheetsStatus'].forEach(id=>{ el(id).textContent = ''; });
+    el('startStatus').textContent = '';
     updateStartDateHint();
     renderBackupBox();
     renderUndoImport();
@@ -4231,17 +4206,10 @@
     fillSettings();
     setStatus('startStatus', 'Fecha guardada');
   });
-  el('btnSaveSheets').addEventListener('click', ()=>{
-    const su = el('sheetsUrlInput').value.trim();
-    if(su && !/^https:\/\/script\.google\.com\//.test(su)){ setStatus('sheetsStatus', 'La URL debe empezar con https://script.google.com/ y terminar en /exec.', false); return; }
-    if(su) localStorage.setItem(LS_SHEETS_URL, su); else localStorage.removeItem(LS_SHEETS_URL);
-    setStatus('sheetsStatus', su ? 'URL guardada' : 'URL borrada: los entrenamientos se guardarán solo en el celular.');
-    el('sheetsInfo').textContent = su ? 'Conectada: ahí se guardan tus registros' : 'Dónde se guardan tus registros';
-  });
   el('startDateInput').addEventListener('input', updateStartDateHint);
   el('startDateInput').addEventListener('change', updateStartDateHint);
   el('btnResetProgress').addEventListener('click', ()=>{
-    if(confirm('¿Seguro que quieres borrar todo tu progreso guardado en este celular? Esto no se puede deshacer (tu Google Sheet no se ve afectado).')){
+    if(confirm('¿Seguro que quieres borrar todo tu progreso guardado en este celular? Esto no se puede deshacer (lo que ya se envió no se borra).')){
       localStorage.removeItem(LS_LOGS);
       dayState = {};
       renderDay();
@@ -5813,7 +5781,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     pintarInicial('', 'Elige cómo usar la app', `
       ${saludo ? `<div class="mc-hello">${saludo}</div>` : ''}
       <header class="ph"><h2 class="ph-t">¿Cómo quieres usar la app?</h2><p class="ph-sub">Puedes cambiarlo cuando quieras dentro de Tu sesión.</p>${KANJI_BTN}</header>
-      ${tarjeta('registrar', 'naranjo', 'Modo registro', 'lapiz', 'Anotas cómo te fue y la app guarda tu avance.', ['Reps y RIR de cada serie', 'Se envía a tu Google Sheet', 'Alimenta la pestaña Progreso'])}
+      ${tarjeta('registrar', 'naranjo', 'Modo registro', 'lapiz', 'Anotas cómo te fue y la app guarda tu avance.', ['Reps y RIR de cada serie', 'Le llega a tu entrenador, si te conectas', 'Alimenta la pestaña Progreso'])}
       ${tarjeta('ver', '', 'Modo ver', 'ojo', 'Solo sigues tu entrenamiento, sin anotar nada.', ['Técnica y descansos', 'Una marca para guiarte'])}`);
   }
   function openCargaPlan(){
@@ -6157,7 +6125,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     if(!ent){
       if(!el('entInvitacion')) el('entBox').innerHTML = `<textarea id="entInvitacion" rows="3" aria-label="Invitación de tu entrenador" placeholder="Pega aquí el mensaje que te mandó tu entrenador"></textarea>
         <button class="file-btn" data-ent="conectar">Conectar</button>
-        <p class="set-tip">Con la invitación, tus planes nuevos llegan solos a la app y puedes enviar tu registro con un botón. Tus entrenamientos y análisis del Detector también se guardarán en la planilla de tu entrenador, salvo que ya uses otra.</p>`;
+        <p class="set-tip">Con la invitación, tus planes nuevos llegan solos a la app y puedes enviar tu registro con un botón. Tus entrenamientos y análisis del Detector también se guardarán en la planilla de tu entrenador, salvo que ya uses otra.</p>
+        ${localStorage.getItem(LS_SHEETS_URL) ? '<p class="set-tip">Hoy tus entrenamientos se envían a la Google Sheet que ya tenías conectada.</p>' : ''}`;
       return;
     }
     el('entBox').innerHTML = `${planNuevo ? planNuevoHtml(false) : ''}
@@ -6259,7 +6228,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       </div>
       ${dayState.motivoIncompleto ? `<p class="set-tip" style="margin:0 0 8px;">Sin completar: ${escapeHtml(dayState.motivoIncompleto)}</p>` : ''}
       <p class="set-tip" style="margin:0 0 12px;">${escapeHtml(estado)}${sinBanda.length ? '<br>¿Qué banda usaste? Falta en: '+sinBanda.map(ex=>escapeHtml(ex.nombre)).join(', ') : ''}</p>
-      ${enviado===false ? '<button type="button" class="quick-btn" id="resSheets">Conectar Google Sheets</button>' : ''}
+      ${enviado===false ? '<button type="button" class="quick-btn" id="resSheets">Conectar con mi entrenador</button>' : ''}
       ${prox}
       <button class="save-btn" id="resIr">${n>=0 ? 'Ver próximo entrenamiento' : 'Ir al Inicio'}</button>`);
     let hecho = false;
@@ -6270,7 +6239,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     };
     el('resIr').addEventListener('click', ()=>{ closeInfoSheet(); avanzar(); });
     el('infoClose').addEventListener('click', avanzar);
-    if(enviado===false) el('resSheets').addEventListener('click', ()=>{ hecho = true; closeInfoSheet(); showTab('ajustes'); el('sheetsUrlInput').scrollIntoView({block: 'center'}); });
+    if(enviado===false) el('resSheets').addEventListener('click', ()=>{ hecho = true; closeInfoSheet(); showTab('ajustes'); el('ajEntrenador').open = true; el('ajEntrenador').scrollIntoView({block: 'center'}); });
   }
 
   // Ejercicios o bloques sin completar (un bloque cuenta como uno solo).
@@ -6358,8 +6327,8 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
     const sinBanda = d.ejercicios.filter((ex,i)=> isObj(ex.banda) && ex.banda.registrar===true && !(dayState[i]||{}).banda && ((dayState[i]||{}).completado || tieneRegistro(dayState[i])));
     const avisoBanda = sinBanda.length ? ' · ¿Qué banda usaste? Falta en: ' + sinBanda.map(ex=>ex.nombre).join(', ') : '';
     if(!url){
-      statusEl.textContent = 'Guardado solo en este celular: no hay una Google Sheet conectada.' + avisoBanda; statusEl.className = 'save-status';
-      marcarGuardado(false); resumenSesion('No se envió a Google Sheets, porque no hay una planilla conectada. Cuando la conectes, abre este día y toca «Guardar entrenamiento» para enviarlo.', sinBanda, false); return;
+      statusEl.textContent = 'Guardado solo en este celular.' + avisoBanda; statusEl.className = 'save-status';
+      marcarGuardado(false); resumenSesion('Si tienes una invitación de tu entrenador, conéctate en Ajustes. Después abre este día y toca «Guardar entrenamiento» para enviárselo.', sinBanda, false); return;
     }
     statusEl.textContent = 'Guardando...'; statusEl.className='save-status';
     try{
@@ -6367,7 +6336,7 @@ ${tp.length ? tp.join('\n') : '- Aún no hay tests de planes.'}`;
       else await fetch(url, {method:'POST', mode:'no-cors', body: JSON.stringify(payload)});
       statusEl.textContent = 'Entrenamiento guardado en tu Google Sheet' + avisoBanda; statusEl.className = avisoBanda ? 'save-status' : 'save-status ok';
       marcarGuardado(true); resumenSesion('Enviado a tu Google Sheet', sinBanda);
-    }catch(err){ statusEl.textContent = 'No se pudo guardar en Sheets. Revisa la URL en Ajustes.'; statusEl.className='save-status err'; }
+    }catch(err){ statusEl.textContent = 'No se pudo enviar a la planilla. Revisa tu internet y vuelve a guardar.'; statusEl.className='save-status err'; }
   }
 
   // ---------- Reloj Wear OS ----------

@@ -10,7 +10,7 @@
  * 5. Tipo: Aplicación web.
  *    - Ejecutar como: Yo (tu cuenta)
  *    - Quién tiene acceso: Cualquier usuario
- * 6. Copia la URL que termina en /exec y pégala en la app, en ⚙ Configurar.
+ * 6. La app ya no pide esta URL: las planillas nuevas se conectan con Entrenador.gs. Este archivo queda para las ya conectadas.
  *
  * CÓMO ACTUALIZARLO (si ya lo tenías instalado) sin cambiar la URL:
  * 1. Pega este archivo completo en Code.gs y guarda.
