@@ -1,6 +1,6 @@
 // Artículos de Aprende. Solo contenido: la pantalla los dibuja en index.html (renderArticulo).
 // Para agregar uno, copia la forma de los demás. En los textos sirven **negrita**, *cursiva* y [enlace](https://…).
-// contenido: texto · {lista} · {pasos} · {tabla:{cab, filas}} · {cita} · {datos} · {preguntas} · {calculadora:'gtg'} · {faseActual:true} · {copiar:'prompt'|'ejemplo'|'script'|'ajuste'}
+// contenido: texto · {lista} · {pasos} · {tabla:{cab, filas}} · {cita} · {datos} · {preguntas} · {calculadora:'gtg'} · {faseActual:true} · {copiar:'prompt'|'ejemplo'|'ajuste'}
 // Una sección con "abierta" se ve siempre completa; las demás se despliegan al tocarlas.
 window.ARTICULOS = [
   {
@@ -702,27 +702,9 @@ window.ARTICULOS = [
         ]
       },
       {
-        "titulo": "Guarda tus registros en una Google Sheet",
-        "contenido": [
-          "Es opcional. Sin hoja, tus registros igual quedan en el celular. Con ella tienes una fila por ejercicio y puedes pasarle ese historial a la IA. Hazlo en un computador:",
-          { "pasos": [
-            "Crea una hoja nueva en Google Sheets.",
-            "Entra a **Extensiones → Apps Script** y borra lo que aparezca.",
-            "Copia el código de abajo, pégalo y guarda.",
-            "Toca **Implementar → Nueva implementación** y elige el tipo **Aplicación web**.",
-            "En «Ejecutar como» elige **Yo**. En «Quién tiene acceso», **Cualquier usuario**.",
-            "Autoriza el permiso con tu cuenta. Google puede avisar que no verificó la app: es tu propio código.",
-            "Copia la dirección que termina en **/exec** y pégala en Ajustes → **Google Sheets**. Toca Guardar URL.",
-            "Completa un entrenamiento en modo Registro y revisa que aparezca la fila."
-          ] },
-          { "copiar": "script" },
-          "Guarda esa dirección como una clave: quien la tenga puede escribir en tu hoja. No la pegues en la IA."
-        ]
-      },
-      {
         "titulo": "Al terminar el bloque: ajusta con tus datos",
         "contenido": [
-          "Aquí es donde el plan se vuelve realmente tuyo. Copia las filas de tu Google Sheet y pégalas después de este segundo prompt, de preferencia en el mismo chat.",
+          "Aquí es donde el plan se vuelve realmente tuyo. Copia las filas de la planilla donde se guardan tus entrenamientos (pídesela a tu entrenador) y pégalas después de este segundo prompt, de preferencia en el mismo chat.",
           { "copiar": "ajuste" }
         ]
       },
