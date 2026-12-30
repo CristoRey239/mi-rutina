@@ -3242,10 +3242,10 @@
   }
   el('articuloBody').addEventListener('input', e=>{ if(e.target.closest('.gtg')) el('gtgRes').innerHTML = gtgRes(el('gtgMax').value, el('gtgSeries').value); });
 
-  // «Ver cómo se hace»: abre YouTube buscando el ejercicio por su nombre, sin el prefijo del bloque ("A1. ") ni "TEST".
+  // «Ver cómo se hace»: abre el navegador y busca el ejercicio en Google por su nombre, sin el prefijo del bloque ("A1. ") ni "TEST".
   function verEjecucion(nombre, tema){
     const n = String(nombre==null ? '' : nombre).replace(/^\s*[A-Za-z]\d+[.)]\s*/, '').replace(/^TEST\s+/, '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
-    return n ? `<a class="ver-ej" href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + ' ' + tema)}" target="_blank" rel="noopener noreferrer" aria-label="Ver cómo se hace ${escapeHtml(n)} en YouTube"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>Ver cómo se hace</a>` : '';
+    return n ? `<a class="ver-ej" href="https://www.google.com/search?q=${encodeURIComponent(n + ' ' + tema + ' cómo se hace')}" target="_blank" rel="noopener noreferrer" aria-label="Buscar en internet cómo se hace ${escapeHtml(n)}"><svg class="ico-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Ver cómo se hace</a>` : '';
   }
 
   // ---------- Movilidad: ejercicios por zona ----------
